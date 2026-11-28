@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.152.1](https://github.com/cheminfo/react-cheminfo/compare/v0.152.0...v0.152.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **storage:** keep drafts written after a restart, and leave a draft another tab took ([0d12100](https://github.com/cheminfo/react-cheminfo/commit/0d1210035f42a731c120f6e2525e68093869d75f))
+
 ## [0.152.0](https://github.com/cheminfo/react-cheminfo/compare/v0.151.0...v0.152.0) (2026-11-28)
 
 
