@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.152.2](https://github.com/cheminfo/react-cheminfo/compare/v0.152.1...v0.152.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* **drawing:** keep a loading icon's place, so nothing moves when it arrives ([0cbc151](https://github.com/cheminfo/react-cheminfo/commit/0cbc1515c29fc7a3ba18ebbdfd581e8ec8064bb5))
+* **structure:** keep the door importable from a Web Worker ([f74673f](https://github.com/cheminfo/react-cheminfo/commit/f74673ffca5855e9b9a691163b4e5f3dcc56aa92))
+
 ## [0.152.1](https://github.com/cheminfo/react-cheminfo/compare/v0.152.0...v0.152.1) (2026-11-28)
 
 
