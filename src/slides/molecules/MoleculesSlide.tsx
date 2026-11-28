@@ -4,11 +4,7 @@ import { Suspense, lazy, useMemo } from 'react';
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import { parseMoleculeList } from '../core/moleculeList.ts';
 import { takeSlideMarker } from '../core/slideMarker.ts';
-import {
-  FigureLoading,
-  FigureMessage,
-  FigureSlide,
-} from '../ui/FigureSlide.tsx';
+import { FigureLoading, FigureMessage } from '../ui/FigureStatus.tsx';
 import type { SlideLayoutProps } from '../ui/Slide.tsx';
 
 // The drawing is the one file that value-imports openchemlib and react-ocl, so
@@ -16,6 +12,14 @@ import type { SlideLayoutProps } from '../ui/Slide.tsx';
 const MoleculeGrid = lazy(async () => {
   const { MoleculeGrid: Grid } = await import('./MoleculeGrid.tsx');
   return { default: Grid };
+});
+
+// The slide's text is Markdown, whose renderer writes to the page's document as
+// it loads: kept out of this door's imports, a Web Worker can import
+// react-cheminfo/structure for its molfile helpers.
+const FigureSlide = lazy(async () => {
+  const { FigureSlide: Slide } = await import('../ui/FigureSlide.tsx');
+  return { default: Slide };
 });
 
 /**
@@ -40,5 +44,9 @@ export function MoleculesSlide(props: SlideLayoutProps): ReactElement {
       </Suspense>
     );
 
-  return <FigureSlide {...props} body={body} figure={figure} />;
+  return (
+    <Suspense fallback={null}>
+      <FigureSlide {...props} body={body} figure={figure} />
+    </Suspense>
+  );
 }

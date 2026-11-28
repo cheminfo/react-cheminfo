@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 
-import { FigureLoading, FigureMessage, FigureSlide } from '../FigureSlide.tsx';
+import { FigureSlide } from '../FigureSlide.tsx';
+import { FigureLoading, FigureMessage } from '../FigureStatus.tsx';
 
 const SLIDE_PROPS = {
   talkId: '20261113_proton_nmr',
