@@ -258,10 +258,11 @@
 }
 
 /* An icon is fetched the first time it is drawn (`loadIconsOneByOne`). Until
-   it arrives Blueprint shows its glyph from the icon font, and that font is not
-   shipped, so the space stays blank instead of holding a missing-glyph box. */
+   it arrives Blueprint holds its place with its glyph from the icon font, which
+   a site may not ship: the glyph is hidden, so the place stays blank rather
+   than holding a missing-glyph box, and nothing moves when the icon comes in. */
 span.bp6-icon:empty::before {
-  content: none;
+  visibility: hidden;
 }
 
 /* The body of a panel, and the row of its own actions under its title, as
