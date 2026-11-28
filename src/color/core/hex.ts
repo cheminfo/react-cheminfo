@@ -63,6 +63,17 @@ export function normalizeHexColor(value: unknown): string | null {
 }
 
 /**
+ * What a `type="color"` input is given for a colour: the six hex digits it
+ * takes, or a stand-in when the colour is not a hex one.
+ * @param color - The colour, in any form.
+ * @param fallback - What a colour that is not a hex one is shown as.
+ * @returns A lower-case `#rrggbb`.
+ */
+export function colorInputValue(color: string, fallback = '#000000'): string {
+  return normalizeHexColor(color) ?? fallback;
+}
+
+/**
  * One channel as {@link toHexColor} writes it: rounded half up and held inside
  * 0..255, a value that is not a number reading as 0.
  * @param value - The channel, as an interpolation leaves it.

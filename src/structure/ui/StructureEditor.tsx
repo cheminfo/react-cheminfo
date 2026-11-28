@@ -104,7 +104,7 @@ export function StructureEditor(props: StructureEditorProps): ReactElement {
       }
       style={{ ...ROOT_STYLE, minHeight, ...style }}
       onPointerDownCapture={guided ? press.onPointerDownCapture : undefined}
-      {...drop.targetProps}
+      {...drop.handlers}
     >
       <Suspense
         fallback={
@@ -160,7 +160,7 @@ export function StructureEditor(props: StructureEditorProps): ReactElement {
       {drop.over ? (
         <DropOverlay
           label={t('structure.import.drop')}
-          handlers={drop.overlayProps}
+          handlers={drop.overlayHandlers}
         />
       ) : null}
     </div>

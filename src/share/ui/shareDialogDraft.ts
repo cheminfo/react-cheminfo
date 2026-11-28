@@ -13,11 +13,11 @@ import type {
 } from '../core/index.ts';
 import {
   applySharePreset,
-  canOpenSealedAddresses,
   isShareConfigured,
   parseShareConfig,
   suggestedShareConfig,
 } from '../core/index.ts';
+import { canOpenSealedAddresses } from '../core/sealedAddress.ts';
 
 /**
  * The configuration a link hands out: a sealed page is always embedded,

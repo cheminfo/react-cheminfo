@@ -10,10 +10,10 @@ export type { BackupToolbarItemsProps } from './BackupToolbarItems.tsx';
 export { BackupToolbarItems } from './BackupToolbarItems.tsx';
 export type { DocumentPlaceLineProps } from './DocumentPlaceLine.tsx';
 export { DocumentPlaceLine } from './DocumentPlaceLine.tsx';
-export { PLACE_ICONS, TARGET_ICONS } from './placeIcons.ts';
-export { moveMessage, placeDetail, placeSummary } from './placeMessages.ts';
+export { PLACE_ICONS } from './placeIcons.ts';
 export type { DocumentNameDialogProps } from './DocumentNameDialog.tsx';
 export { DocumentNameDialog } from './DocumentNameDialog.tsx';
+export { takenNames } from './savedDocumentsState.ts';
 export type {
   ExampleCategory,
   ExamplesSectionProps,
@@ -45,10 +45,5 @@ export type { SaveInFolderItemProps } from './SaveInFolderItem.tsx';
 export type { SaveToolbarItemsProps } from './SaveToolbarItems.tsx';
 export { SaveToolbarItems } from './SaveToolbarItems.tsx';
 export { SaveInFolderItem } from './SaveInFolderItem.tsx';
-export type { SaveSettingsViewProps } from './SaveSettingsView.tsx';
-export { SaveSettingsView } from './SaveSettingsView.tsx';
-export { useFolderLabel, useFolderVersion } from './useFolderLabel.ts';
-export type { SaveInPlace } from './useSaveInPlace.tsx';
-export { useSaveInPlace } from './useSaveInPlace.tsx';
 export type { SaveSettings } from './useSaveSettings.tsx';
 export { useSaveSettings } from './useSaveSettings.tsx';

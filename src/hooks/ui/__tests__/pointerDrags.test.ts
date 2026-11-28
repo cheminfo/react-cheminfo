@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { expect, test } from 'vitest';
 
-import type { PointerDragHandlers } from '../pointerDrag.ts';
-import { startPointerDrag } from '../pointerDrag.ts';
+import type { DragHandlers } from '../followPointer.ts';
+import { followPress } from '../followPointer.ts';
 import { createPointerDrags } from '../pointerDrags.ts';
 
 import { pointer, surface } from './captureSurface.ts';
 
 /**
- * The drags of a surface, followed by `startPointerDrag`, each telling what
+ * The drags of a surface, followed by `followPress`, each telling what
  * it does under the name of its pointer.
  * @param tracked - The pointers the browser tracks.
  * @returns The drags, what each pointer's press does, what they told, and the
@@ -16,14 +16,14 @@ import { pointer, surface } from './captureSurface.ts';
  */
 function dragsOn(tracked: readonly number[]) {
   const { element, held } = surface(tracked);
-  const drags = createPointerDrags(startPointerDrag);
+  const drags = createPointerDrags(followPress);
   const told: string[] = [];
   const follow = (pointerId: number, name = String(pointerId)) =>
     drags.follow(
       { currentTarget: element, pointerId },
       {
-        onMove: (event) => told.push(`${name} move ${event.clientX}`),
-        onEnd: (how, event) =>
+        move: (event) => told.push(`${name} move ${event.clientX}`),
+        end: (how, event) =>
           told.push(`${name} ${how} ${event?.type ?? 'with no event'}`),
       },
     );
@@ -99,7 +99,7 @@ test('stopping ends every drag that runs telling nothing, its pointer let go', (
 });
 
 test('a stand-in follows presses no browser makes, its drags handed only what a gesture reads of an event', () => {
-  const handlers = new Map<number, PointerDragHandlers<{ clientX: number }>>();
+  const handlers = new Map<number, DragHandlers<{ clientX: number }>>();
   const stopped: number[] = [];
   const drags = createPointerDrags<{ pointerId: number }, { clientX: number }>(
     (press, told) => {
@@ -108,8 +108,8 @@ test('a stand-in follows presses no browser makes, its drags handed only what a 
     },
   );
   const moves: number[] = [];
-  drags.follow({ pointerId: 4 }, { onMove: (at) => moves.push(at.clientX) });
-  handlers.get(4)?.onMove({ clientX: 9 });
+  drags.follow({ pointerId: 4 }, { move: (at) => moves.push(at.clientX) });
+  handlers.get(4)?.move({ clientX: 9 });
   drags.stop();
 
   expect([moves, stopped, drags.count()]).toStrictEqual([[9], [4], 0]);

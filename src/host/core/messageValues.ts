@@ -3,6 +3,8 @@
  * on either side of the frame boundary.
  */
 
+import { isRecord } from '../../values/core/values.ts';
+
 import type { HostItem, ToolSettings } from './protocol.ts';
 
 /** How many items one message may carry; the rest are dropped. */
@@ -63,13 +65,4 @@ export function readSettings(value: unknown): ToolSettings {
     if (settings.length === MAX_ITEMS) break;
   }
   return Object.fromEntries(settings);
-}
-
-/**
- * Whether a value is a plain object, as every message is.
- * @param value - The value.
- * @returns `true` for an object that is not an array.
- */
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

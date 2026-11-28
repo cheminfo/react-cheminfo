@@ -1,3 +1,8 @@
+/**
+ * The parts of the shell a site describes in a record of their own: a slot of
+ * the bar, the About and the footer.
+ */
+
 import type { ReactNode } from 'react';
 
 import type { AboutContent } from '../../about/core/about.ts';

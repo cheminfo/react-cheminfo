@@ -1,19 +1,19 @@
-export { copyCitation, copyCitations } from './clipboard.ts';
-export { downloadCitation, downloadCitations } from './download.ts';
-export type {
-  CitationDownload,
-  CitationFormat,
-  CitationFormatId,
-} from './formats.ts';
+export { downloadCitations } from './download.ts';
+export type { CitationFormatId } from './formats.ts';
 export {
-  CITATION_DOWNLOADS,
-  CITATION_FORMATS,
   DEFAULT_CITATION_STYLE,
-  citationFilename,
   formatCitation,
   formatEach,
 } from './formats.ts';
 export { GFN2_XTB_PAPER, GFN2_XTB_WORK } from './gfn2Paper.ts';
+export { INCHI_PAPER, INCHI_WORK } from './inchiPaper.ts';
+export {
+  MMFF94S_PAPER,
+  MMFF94S_WORK,
+  MMFF94_PAPER,
+  MMFF94_WORK,
+} from './mmff94Paper.ts';
+export { MOLSTAR_PAPER, MOLSTAR_WORK } from './molstarPaper.ts';
 export {
   OPEN_CHEMISTRY_PAPER,
   OPEN_CHEMISTRY_WORK,

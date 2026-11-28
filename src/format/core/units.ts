@@ -1,4 +1,8 @@
+import type { Language } from '../../i18n/core/languages.ts';
+import { DEFAULT_LANGUAGE } from '../../i18n/core/languages.ts';
+
 import { MISSING_VALUE } from './missing.ts';
+import { formatDecimal, withDecimalSeparator } from './numbers.ts';
 import { UNIT_SPACE } from './unitSpace.ts';
 
 const BYTE_UNITS = ['B', 'kB', 'MB', 'GB', 'TB', 'PB'] as const;
@@ -58,11 +62,13 @@ export interface FormatDurationOptions {
  * Bytes are whole; every larger unit keeps one decimal until the number
  * reaches a hundred, where the decimal stops carrying information.
  * @param bytes - The size in bytes.
+ * @param language - The language of the page, which writes the decimal separator. Defaults to English.
  * @param options - See {@link FormatBytesOptions}.
  * @returns The size and its unit, or the missing marker when there is no finite, non-negative size.
  */
 export function formatBytes(
   bytes: number | undefined,
+  language: Language = DEFAULT_LANGUAGE,
   options: FormatBytesOptions = {},
 ): string {
   if (bytes === undefined || !Number.isFinite(bytes) || bytes < 0) {
@@ -76,7 +82,7 @@ export function formatBytes(
     unitIndex += 1;
   }
   const digits = unitIndex === 0 || value >= 100 ? 0 : 1;
-  return `${value.toFixed(digits)}${UNIT_SPACE}${BYTE_UNITS[unitIndex] ?? 'B'}`;
+  return `${withDecimalSeparator(value.toFixed(digits), language)}${UNIT_SPACE}${BYTE_UNITS[unitIndex] ?? 'B'}`;
 }
 
 /**
@@ -85,11 +91,14 @@ export function formatBytes(
  * number and its unit are joined by a no-break space.
  * @param milliseconds - The duration in milliseconds.
  * @param options - See {@link FormatDurationOptions}.
+ * @param language - The language of the page, which writes the decimal of a
+ * duration under a minute: `2.3 s`, `2,3 s`. Defaults to English.
  * @returns The duration, or the missing marker when there is no finite, non-negative duration.
  */
 export function formatDuration(
   milliseconds: number | undefined,
   options: FormatDurationOptions = {},
+  language: Language = DEFAULT_LANGUAGE,
 ): string {
   if (
     milliseconds === undefined ||
@@ -106,7 +115,7 @@ export function formatDuration(
     if (whole < MILLISECONDS_PER_SECOND) return `${whole}${names.millisecond}`;
     const tenths = Math.round(milliseconds / 100);
     if (tenths < TENTHS_PER_MINUTE) {
-      return `${(tenths / 10).toFixed(1)}${names.second}`;
+      return `${formatDecimal(tenths / 10, 1, language)}${names.second}`;
     }
   }
 

@@ -52,6 +52,7 @@ export type SiteId =
   | 'glassware'
   | 'write'
   | 'nmr'
+  | 'electrochemistry'
   | 'image';
 
 /** A site's name, split the way its own wordmark splits it. */

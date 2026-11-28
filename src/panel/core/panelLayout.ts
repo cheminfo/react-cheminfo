@@ -1,4 +1,4 @@
-import { isOneOf } from '../../drawing/core/values.ts';
+import { isOneOf } from '../../values/core/values.ts';
 
 /**
  * How each panel of an editor stands: left out of the rail, offered by its

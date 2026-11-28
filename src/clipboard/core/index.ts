@@ -1,4 +1,8 @@
-export { clipboardSupports, pictureRefusal } from './clipboardItem.ts';
+export {
+  clipboardSupports,
+  pictureRefusal,
+  writeClipboardItem,
+} from './clipboardItem.ts';
 export type { CopyOutcome } from './copyOutcome.ts';
 export { isCopied } from './copyOutcome.ts';
 export type { WriteBlobToClipboardOptions } from './writeBlobToClipboard.ts';
@@ -9,10 +13,4 @@ export type {
   ClipboardNoticeOptions,
   ClipboardNoticeTone,
 } from './showClipboardNotice.ts';
-export {
-  CLIPBOARD_NOTICE_CLASS,
-  CLIPBOARD_NOTICE_LEAVE,
-  CLIPBOARD_NOTICE_TIME,
-  hideClipboardNotice,
-  showClipboardNotice,
-} from './showClipboardNotice.ts';
+export { showClipboardNotice } from './showClipboardNotice.ts';

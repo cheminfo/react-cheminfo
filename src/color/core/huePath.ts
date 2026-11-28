@@ -32,7 +32,11 @@ export function huePath(
   interpolation: ColorInterpolation,
   count: number,
 ): HuePath {
-  return { interpolation, turn: longTurn(first, last), whole: count === PAIR };
+  return {
+    interpolation,
+    turn: interpolation === 'hsv-long' ? longTurn(first, last) : 1,
+    whole: count === PAIR,
+  };
 }
 
 /**

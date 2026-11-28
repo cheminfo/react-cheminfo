@@ -26,7 +26,7 @@ test('a refusal is written in the family’s danger colour, its words cut as the
     </massStateContext.Provider>,
   );
 
-  expect(html).toContain('color:var(--danger)');
+  expect(html).toContain('color:var(--danger, #dc2626)');
   expect(html).toContain(
     '<span style="display:block;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1">That file is not a spectrum.</span>',
   );

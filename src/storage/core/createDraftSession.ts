@@ -1,8 +1,8 @@
-import { formatRelativeTime } from '../../format/core/relativeTime.ts';
 import type { ChromeKey } from '../../i18n/core/chromeCatalog.ts';
 import { CHROME_CATALOG } from '../../i18n/core/chromeCatalog.ts';
 import type { MessageValues } from '../../i18n/core/messageValues.ts';
 
+import type { Autosave } from './createAutosave.ts';
 import { createAutosave } from './createAutosave.ts';
 import type { Draft } from './createDraftStore.ts';
 import { createRestoreGuard } from './createRestoreGuard.ts';
@@ -16,8 +16,10 @@ import {
   draftFile,
   tidyDrafts,
 } from './draftFiles.ts';
+import { keepStarted } from './draftKeeping.ts';
 import type { DraftSession, DraftSessionOptions } from './draftSessionTypes.ts';
 import { requestPersistentStorage } from './persistentStorage.ts';
+import { reopenLastWork } from './reopenLastWork.ts';
 
 /**
  * Keep every document a page shows as a draft while it changes, from its
@@ -61,14 +63,20 @@ export function createDraftSession<D>(
     options.notify(CHROME_CATALOG.translate(key, language, { values }), intent);
   }
 
-  const autosave = createAutosave<Kept<D>>({
-    write: writeKept,
-    onError: (error) => {
-      if (warned) return;
-      warned = true;
-      notify('drafts.failed', { message: error.message }, 'danger');
-    },
-  });
+  function newAutosave(): Autosave<Kept<D>> {
+    return createAutosave<Kept<D>>({
+      write: writeKept,
+      onError: (error) => {
+        if (warned) return;
+        warned = true;
+        notify('drafts.failed', { message: error.message }, 'danger');
+      },
+    });
+  }
+
+  // Each start keeps in an autosave of its own: a disposed one no longer
+  // writes what is pending as the page is left.
+  let autosave = newAutosave();
 
   function changed(): void {
     status.version.value += 1;
@@ -120,7 +128,9 @@ export function createDraftSession<D>(
         claims.release(heldId);
       }
       heldId = id;
-      void claims.claim(id);
+      void claims.claim(id).then((claimed) => {
+        if (!claimed) leaveTo(id);
+      });
       claims.remember(id);
     }
     const unchanged =
@@ -137,6 +147,16 @@ export function createDraftSession<D>(
     };
     autosave.schedule(lastKept);
     if (before && before.file !== file) void autosave.flush(); // just saved
+  }
+
+  // A draft another tab took while this one let it go is never written over:
+  // what is on screen goes on in a draft of its own.
+  function leaveTo(id: string): void {
+    if (heldId !== id || cells.draftId.peek() !== id) return;
+    heldId = undefined;
+    autosave.cancel();
+    lastKept = undefined;
+    cells.draftId.value = crypto.randomUUID();
   }
 
   async function writeKept(kept: Kept<D>): Promise<void> {
@@ -171,67 +191,50 @@ export function createDraftSession<D>(
     if (await tidyDrafts(store, stays, limit)) changed();
   }
 
-  async function reopenLastWork(): Promise<void> {
-    const remembered = claims.remembered();
-    if (remembered !== undefined) {
-      if (skipCrashed(remembered)) return;
-      // A duplicated tab finds its draft held by the original, and starts empty.
-      await open(remembered, { quiet: true });
-      return;
+  const start: DraftSession['start'] = async ({ linked }) => {
+    try {
+      const available = await store.isAvailable();
+      status.available.value = available;
+      if (!available) return () => undefined;
+      if (!linked) {
+        reopening ??= reopenLastWork({
+          claims,
+          guard,
+          store,
+          holdsWork: () => !isEmpty(cells.document.peek()),
+          open,
+          notify,
+          language: () => options.language?.() ?? 'en',
+        });
+        await reopening;
+      }
+      // Copies kept before a document was kept once go too; best effort.
+      void tidy(cells.draftId.peek()).catch(() => undefined);
+    } finally {
+      status.settled.value = true;
     }
-    const held = await claims.held();
-    if (held === undefined) return;
-    const kept = await store.list();
-    const orphan = kept.find((draft) => !held.has(draft.id));
-    if (!orphan || !isEmpty(cells.document.peek())) return;
-    if (skipCrashed(orphan.id)) return;
-    if (await open(orphan.id, { quiet: true })) {
-      const language = options.language?.() ?? 'en';
-      notify('drafts.reopened', {
-        when: formatRelativeTime(orphan.updatedAt, { locale: language }),
+    const stop = signals.effect(() => {
+      const document = cells.document.value;
+      const file = cells.file.value;
+      const id = cells.draftId.value;
+      signals.untracked(() => {
+        keep(document, file, id);
       });
-    }
-  }
-
-  // Skipped once: the mark is cleared, so a reload tries the draft again.
-  function skipCrashed(id: string): boolean {
-    if (!guard.crashedOn(id)) return false;
-    guard.finish(id);
-    notify('drafts.crashed', undefined, 'danger');
-    return true;
-  }
+    });
+    return () => {
+      stop();
+      const ending = autosave;
+      autosave = newAutosave();
+      void ending.dispose().then(() => {
+        if (heldId !== undefined) claims.release(heldId);
+        heldId = undefined;
+      });
+    };
+  };
 
   return {
-    start: async ({ linked }) => {
-      try {
-        const available = await store.isAvailable();
-        status.available.value = available;
-        if (!available) return () => undefined;
-        if (!linked) {
-          reopening ??= reopenLastWork();
-          await reopening;
-        }
-        // Copies kept before a document was kept once go too; best effort.
-        void tidy(cells.draftId.peek()).catch(() => undefined);
-      } finally {
-        status.settled.value = true;
-      }
-      const stop = signals.effect(() => {
-        const document = cells.document.value;
-        const file = cells.file.value;
-        const id = cells.draftId.value;
-        signals.untracked(() => {
-          keep(document, file, id);
-        });
-      });
-      return () => {
-        stop();
-        void autosave.dispose().then(() => {
-          if (heldId !== undefined) claims.release(heldId);
-          heldId = undefined;
-        });
-      };
-    },
+    start,
+    keep: (keepOptions) => keepStarted(start, keepOptions),
     flush: () => autosave.flush(),
     discardPending: () => {
       autosave.cancel();

@@ -1,7 +1,7 @@
 /**
  * A page's shortcuts in layers, read by one listener on the window — after
  * every control's own handlers —, a key offered to each layer in its order
- * until one takes it. Whose key it is (`keyBelongsToFocus`) is asked once,
+ * until one takes it. Whose key it is (`isTypingTarget`) is asked once,
  * the same way for every layer: a layer reads a key the focused control owns
  * — a text field's typing, a button's Space — only when it says so, and no
  * layer reads a key something else already handled. A stage, its tool, the
@@ -11,7 +11,7 @@
 
 import { useEffect, useEffectEvent } from 'react';
 
-import { keyBelongsToFocus } from './focusKeys.ts';
+import { isTypingTarget } from '../../panel/core/editorKeys.ts';
 
 /** One layer of a page's shortcuts. */
 export interface KeyLayer {
@@ -80,7 +80,7 @@ export function useKeyLayer(layer: KeyLayer | null): void {
  */
 export function offerKey(event: KeyboardEvent): boolean {
   if (event.defaultPrevented) return false;
-  const focused = keyBelongsToFocus(event);
+  const focused = isTypingTarget(event.target, event.key);
   for (const layer of layers) {
     if (focused && layer.overFocus !== true) continue;
     if (!layer.onKey(event)) continue;

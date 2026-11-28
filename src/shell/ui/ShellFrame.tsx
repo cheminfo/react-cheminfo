@@ -42,13 +42,13 @@ export function ShellFrame<Codecs extends ShareParamCodecs, Tab extends string>(
     renderNavItem,
     navPart = 'tabs',
     width = 'page',
+    fit = false,
     embedded = false,
     hidden,
     about = false,
     contact,
     belowHeader,
     mainClassName,
-    fillWindow = false,
     mainTestId,
     mainElement: Main = 'main',
     footer = {},
@@ -69,7 +69,7 @@ export function ShellFrame<Codecs extends ShareParamCodecs, Tab extends string>(
       <div
         className={joinClassNames(
           'site-shell',
-          fillWindow ? 'site-shell--window' : undefined,
+          fit === false ? undefined : 'site-shell--fit',
         )}
       >
         <SiteHeader
@@ -94,6 +94,8 @@ export function ShellFrame<Codecs extends ShareParamCodecs, Tab extends string>(
           className={joinClassNames(
             'site-shell__main',
             width === 'full' ? 'site-shell__main--full' : undefined,
+            fit === false ? undefined : 'site-shell__main--fit',
+            fit === 'row' ? 'site-shell__main--fit-row' : undefined,
             embedded ? 'site-shell__main--embedded' : undefined,
             mainClassName,
           )}

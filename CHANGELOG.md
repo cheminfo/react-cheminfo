@@ -1,5 +1,132 @@
 # Changelog
 
+## [0.152.1](https://github.com/cheminfo/react-cheminfo/compare/v0.152.0...v0.152.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **storage:** keep drafts written after a restart, and leave a draft another tab took ([0d12100](https://github.com/cheminfo/react-cheminfo/commit/0d1210035f42a731c120f6e2525e68093869d75f))
+
+## [0.152.0](https://github.com/cheminfo/react-cheminfo/compare/v0.151.0...v0.152.0) (2026-11-28)
+
+
+### Features
+
+* **card:** CardAnswer, CardFoot and the tool-server routes the sites wrote by hand ([8fcc6b0](https://github.com/cheminfo/react-cheminfo/commit/8fcc6b0acce446c9907529f2f5e669bbf86e928d))
+* generate the 404 page, mount the site and route page content from react-cheminfo ([ee74647](https://github.com/cheminfo/react-cheminfo/commit/ee7464710e05e66675ddac612d519deceba7078f))
+* **playwright:** share the split, page-error, canvas, host and card helpers of the site suites ([d7b105d](https://github.com/cheminfo/react-cheminfo/commit/d7b105d987b1f5309095f52cc8690315a274a6d9))
+* share the draw and glassware editor kit, with a pdf door for figure PDFs ([597c4fd](https://github.com/cheminfo/react-cheminfo/commit/597c4fd45b004b2dc2e2d10692b96226278618a8))
+* share the editor shell's file bar, status line, panels and palette gesture ([6509d4f](https://github.com/cheminfo/react-cheminfo/commit/6509d4f59299658d3035ccdba63108cb1b57908f))
+* share the editor shell's router, documents, figure, panels and camera ([9167ec0](https://github.com/cheminfo/react-cheminfo/commit/9167ec0c8818ad22ca50ea0c93e59315425ce0e4))
+* share the remaining site helpers: fetch retries, OSIRIS, filters, pager, host spectra ([bfe8d35](https://github.com/cheminfo/react-cheminfo/commit/bfe8d353e3127db540b910ec6c07635c3ad4bd77))
+* **slides:** a site's talks route, deck catalog and figure slides, written once ([d36c1ea](https://github.com/cheminfo/react-cheminfo/commit/d36c1eaa94f8a94f19cecca810f496db0d5edf5d))
+
+## [0.151.0](https://github.com/cheminfo/react-cheminfo/compare/v0.150.0...v0.151.0) (2026-11-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* the periodic grid Cell of /core is now GridCell (Cell is the signal cell); /mass drops MassStackPanel, isMassHostPanel and massStackPanels; IrSidePanelProps and MassSidePanelProps lose panels, and side is required.
+* exports no site imports are removed from /core, /ui, /storage, /host, /vite, /server, /crystal, /crystal3d, /orbital, /slides, /card, /csl and /translate.
+* exports no site imports are removed from /xps, /ir, /uvvis, /mass, /demo, /ui, /core, /structure, /conformers, /caption-editor, /molecule3d and /drawing.
+
+### Features
+
+* **download:** save, copy and send a figure in grey or in black and white ([a110233](https://github.com/cheminfo/react-cheminfo/commit/a110233971f36be69c9f2c99ccb8330839bf2f5b))
+* **ecosystem:** list electrochemistry.cheminfo.org under Physics ([5c36454](https://github.com/cheminfo/react-cheminfo/commit/5c364545cf226c7f353e7bacbafaede208ea96a1))
+
+
+### Bug Fixes
+
+* mount a page with no &lt;base&gt; at the root ([4f114d5](https://github.com/cheminfo/react-cheminfo/commit/4f114d5990f23739578b0fa4548c3873b1bb13fe))
+
+
+### Code Refactoring
+
+* remove duplicated and unused code from the spectra, chart, drawing and structure modules ([721cc75](https://github.com/cheminfo/react-cheminfo/commit/721cc75f39ee0c907fcfe574c7fb6e634816292a))
+* remove duplicated and unused code from the storage, share, host, crystal and slides modules ([b9eacba](https://github.com/cheminfo/react-cheminfo/commit/b9eacbae0eab5471f7111929aff0c00d1be2f49d))
+* share the spectrum viewers chrome, the record guard and the help vocabulary ([2fca151](https://github.com/cheminfo/react-cheminfo/commit/2fca15176246038e8a916480a5c3a18f282f9dfe))
+
+## [0.150.0](https://github.com/cheminfo/react-cheminfo/compare/v0.149.1...v0.150.0) (2026-11-27)
+
+
+### Features
+
+* add GuidedTour, a card beside what to do next that moves on when it is done ([64b1c95](https://github.com/cheminfo/react-cheminfo/commit/64b1c9581a2a12f92238c27f3895bf3945aca6fb))
+
+
+### Bug Fixes
+
+* show the guided tour card as a pale yellow note ([d981b61](https://github.com/cheminfo/react-cheminfo/commit/d981b61a24cf3416459b57e5335e100449b594c5))
+
+## [0.149.1](https://github.com/cheminfo/react-cheminfo/compare/v0.149.0...v0.149.1) (2026-11-27)
+
+
+### Bug Fixes
+
+* let a focused code editor keep Ctrl+C instead of copying the figure ([488289d](https://github.com/cheminfo/react-cheminfo/commit/488289dbc16c6547d9f338ec25061fce0cdef1be))
+
+## [0.149.0](https://github.com/cheminfo/react-cheminfo/compare/v0.148.2...v0.149.0) (2026-11-26)
+
+
+### Features
+
+* **ecosystem:** add electrochemistry.cheminfo.org ([79a7ce9](https://github.com/cheminfo/react-cheminfo/commit/79a7ce9d4007f9239a517715f73820a3079185cf))
+* **format:** format numbers in the page's language ([31faf84](https://github.com/cheminfo/react-cheminfo/commit/31faf842d56ea5d24fe485ad6e2178e678a2940d))
+* **pedagogy:** draw a series round-robin across its kinds ([a318252](https://github.com/cheminfo/react-cheminfo/commit/a31825260dc99bcc035deb3760744df058aef09c))
+* **pedagogy:** offer answer choices, question tags and level names ([6af0969](https://github.com/cheminfo/react-cheminfo/commit/6af09693ba96c7668debd75acfb3c1e26dcdf892))
+* **pedagogy:** read answers written in scientific notation ([552abfd](https://github.com/cheminfo/react-cheminfo/commit/552abfd340166b89a90d130a71b42d65328e4542))
+* **settings:** let a site name its workspaces ([1643c77](https://github.com/cheminfo/react-cheminfo/commit/1643c77838260ae76adfc02fe2c2da75de40427c))
+
+## [0.148.2](https://github.com/cheminfo/react-cheminfo/compare/v0.148.1...v0.148.2) (2026-11-26)
+
+
+### Bug Fixes
+
+* depend on fastify and @fastify/static, which the server loads on its first call ([04870c3](https://github.com/cheminfo/react-cheminfo/commit/04870c3d8a8ea58467d7c068940b54979f210595))
+* never let a CDN keep a missing file ([ce7001f](https://github.com/cheminfo/react-cheminfo/commit/ce7001f5a256f22f9df32ca2fae0ad82955642d4))
+
+## [0.148.1](https://github.com/cheminfo/react-cheminfo/compare/v0.148.0...v0.148.1) (2026-11-26)
+
+
+### Bug Fixes
+
+* name the zoom bar's fit button "Zoom to fit", as its tooltip does ([2e07a52](https://github.com/cheminfo/react-cheminfo/commit/2e07a522a1e6ddf6501ead95273cced8fa8eb193))
+
+## [0.148.0](https://github.com/cheminfo/react-cheminfo/compare/v0.147.0...v0.148.0) (2026-11-25)
+
+
+### Features
+
+* **about:** name only its own people on a project outside the family ([7b6788c](https://github.com/cheminfo/react-cheminfo/commit/7b6788cb4965367b8281c98d128ed62946a4a2f1))
+* **ecosystem:** offer draw for a structure, to draw it or cut it into fragments ([56d0c00](https://github.com/cheminfo/react-cheminfo/commit/56d0c001d8ffaab1ffed4d72dcd36d63afae94a3))
+* **projection:** draw the ten strongest components of the explained shares ([035fb9a](https://github.com/cheminfo/react-cheminfo/commit/035fb9aca206bd1dfcbe8315dedaacbf376376b1))
+* **structure:** show the structure search inline with StructureSearchPanel ([0c74e06](https://github.com/cheminfo/react-cheminfo/commit/0c74e061165b67da1da015b49d212e21d2e47e7f))
+
+
+### Bug Fixes
+
+* **seo:** let a failed build report its own error, not the prerender's ([3370ab6](https://github.com/cheminfo/react-cheminfo/commit/3370ab64fc51b87f3b5cda601e13460898d6231c))
+
+## [0.147.0](https://github.com/cheminfo/react-cheminfo/compare/v0.146.0...v0.147.0) (2026-11-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* CaptionSelectionStyle has a new required `latin` field.
+
+### Features
+
+* draw no focus ring, ever, from the shared stylesheet ([8b84356](https://github.com/cheminfo/react-cheminfo/commit/8b84356a2f696dcb511b8b5fd372f6798fb90f24))
+* read Raman spectra with loadRamanSpectra ([4fa71a2](https://github.com/cheminfo/react-cheminfo/commit/4fa71a2ee542965d2215191b87c8570d3ad67da6))
+* type Greek letters and signs into a caption from a symbol palette ([307627d](https://github.com/cheminfo/react-cheminfo/commit/307627d470894cd2273ee15bd57890a74f209bff))
+
+
+### Bug Fixes
+
+* draw a site written to finite precision once per image ([fcee2be](https://github.com/cheminfo/react-cheminfo/commit/fcee2be9d55b61548e88011d4fa8d3ffd499f822))
+* save in a folder under a name a file can take, and say when the folder is gone ([c98745c](https://github.com/cheminfo/react-cheminfo/commit/c98745cb90addf76717b25d23b291d11d3ba3247))
+
 ## [0.146.0](https://github.com/cheminfo/react-cheminfo/compare/v0.145.0...v0.146.0) (2026-11-23)
 
 

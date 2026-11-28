@@ -16,6 +16,7 @@ export * from './download/ui/index.ts';
 export * from './dropzone/ui/index.ts';
 export * from './ecosystem/ui/index.ts';
 export * from './error/ui/index.ts';
+export * from './filter/ui/index.ts';
 export * from './guide/ui/index.ts';
 export * from './format/ui/index.ts';
 export * from './help/ui/index.ts';
@@ -28,6 +29,7 @@ export * from './moleculesSources/ui/index.ts';
 export * from './moleculesToken/ui/index.ts';
 export * from './number/ui/index.ts';
 export * from './overlay/ui/index.ts';
+export * from './pager/ui/index.ts';
 export * from './panel/ui/index.ts';
 export * from './parallel/ui/index.ts';
 export * from './pedagogy/ui/index.ts';
@@ -44,6 +46,7 @@ export * from './shared/ui/index.ts';
 export * from './shell/ui/index.ts';
 export * from './split/ui/index.ts';
 export * from './taxonomy/ui/index.ts';
+export * from './tour/ui/index.ts';
 // The conformer table, from the structure module's file rather than its
 // barrel: `structure/ui/index.ts` is the door that must never reach react-ocl,
 // and this component does not, but `react-cheminfo/conformers` is imported by

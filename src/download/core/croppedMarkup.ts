@@ -4,10 +4,44 @@
  * part of it.
  */
 
+import { viewBoxAttribute } from '../../chart/core/viewTransform.ts';
+import { escapeAttribute } from '../../share/core/escape.ts';
+
 import type { FigurePixels } from './figureScale.ts';
 import type { FigureSvg } from './figureSvg.ts';
 import type { SvgBox } from './svgBounds.ts';
-import { svgAttribute, svgRootTag, svgViewBox } from './svgMarkup.ts';
+import {
+  svgAttribute,
+  svgNumber,
+  svgRootTag,
+  svgViewBox,
+} from './svgMarkup.ts';
+import { SVG_NAMESPACE } from './svgNamespace.ts';
+
+/** The pixel size of a rendered image. */
+export interface ImageSize {
+  width: number;
+  height: number;
+}
+
+/**
+ * An SVG document holding one raster image at its own size: the inverse of
+ * {@link rasterFigureSource}.
+ *
+ * A picture rendered by WebGL has no vector form, so its SVG is the picture
+ * itself, embedded: it opens in every editor and can be placed beside vector
+ * artwork, but it does not stay sharp past the resolution it was rendered at.
+ * The image is named once, as `xlink:href`, which every browser and every
+ * editor reads; naming it a second time as `href` would carry it twice.
+ * @param dataUri - The image, as a `data:` URI.
+ * @param size - Its pixel size.
+ * @returns The SVG markup.
+ */
+export function rasterSvgMarkup(dataUri: string, size: ImageSize): string {
+  const { width, height } = size;
+  const href = escapeAttribute(dataUri);
+  return `<svg xmlns="${SVG_NAMESPACE}" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><image width="${width}" height="${height}" xlink:href="${href}"/></svg>`;
+}
 
 /** An SVG whose only element is one image. */
 const ONLY_IMAGE =
@@ -99,16 +133,14 @@ export function croppedSvgMarkup(
   const unitsX = view.width / figure.width;
   const unitsY = view.height / figure.height;
   if (Math.abs(unitsX - unitsY) > 0.01 * unitsX) return null;
-  const width = rounded(box.width);
-  const height = rounded(box.height);
-  const cropped = [
-    view.x + box.x * unitsX,
-    view.y + box.y * unitsY,
-    box.width * unitsX,
-    box.height * unitsY,
-  ]
-    .map((value) => rounded(value))
-    .join(' ');
+  const width = svgNumber(box.width);
+  const height = svgNumber(box.height);
+  const cropped = viewBoxAttribute({
+    x: view.x + box.x * unitsX,
+    y: view.y + box.y * unitsY,
+    width: box.width * unitsX,
+    height: box.height * unitsY,
+  });
   const fixed = root
     .replaceAll(SIZE_ATTRIBUTES, '')
     .replace(
@@ -140,11 +172,9 @@ export function resizedSvgFigure(
     width: figure.width,
     height: figure.height,
   };
-  const width = rounded(size.width);
-  const height = rounded(size.height);
-  const box = [view.x, view.y, view.width, view.height]
-    .map((value) => rounded(value))
-    .join(' ');
+  const width = svgNumber(size.width);
+  const height = svgNumber(size.height);
+  const box = viewBoxAttribute(view);
   const fixed = root
     .replaceAll(SIZE_ATTRIBUTES, '')
     .replace(
@@ -152,16 +182,6 @@ export function resizedSvgFigure(
       `<svg width="${width}" height="${height}" viewBox="${box}"`,
     );
   return { markup: figure.markup.replace(root, () => fixed), width, height };
-}
-
-/**
- * A number as SVG writes it: at most two decimals.
- * @param value - The number.
- * @returns The rounded number.
- */
-export function rounded(value: number): number {
-  const result = Math.round(value * 100) / 100;
-  return Object.is(result, -0) ? 0 : result;
 }
 
 function pixels(value: string | undefined): number | undefined {

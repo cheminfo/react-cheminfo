@@ -8,6 +8,8 @@
  * of them needs.
  */
 
+import { TOKEN } from '../../tokens/core/familyTokens.ts';
+
 /** The strip itself: one row, a rule above it, nothing wrapping. */
 export const statusBarStyle = {
   display: 'flex',
@@ -44,6 +46,26 @@ export const statusCutStyle = {
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
   flexShrink: 1,
+} as const;
+
+/** The name of the spectrum selected, cut short rather than wrapped. */
+export const statusNameStyle = {
+  ...statusCutStyle,
+  maxWidth: '32%',
+  fontWeight: 600,
+} as const;
+
+/**
+ * The one red in the shell: a refusal, and nothing else, is written in it —
+ * the glyph, then its words, cut as the bar's other long items are
+ * ({@link statusCutStyle} on the words).
+ */
+export const statusErrorStyle = {
+  ...statusItemStyle,
+  gap: 4,
+  color: TOKEN.danger,
+  minWidth: 0,
+  maxWidth: '60%',
 } as const;
 
 /**

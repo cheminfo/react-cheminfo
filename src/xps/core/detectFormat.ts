@@ -14,6 +14,14 @@
  * megabytes of digits that nothing would be learned from.
  */
 
+import {
+  acceptOf,
+  formatFromExtension,
+  readFileHeader,
+  startsJcamp,
+  stripByteOrderMark,
+} from '../../format/core/fileHeader.ts';
+
 import type { XpsFormat } from './xpsSpectrum.ts';
 
 /** How much of the file the decision is taken on. */
@@ -29,15 +37,6 @@ const HEADER_BYTES = 2048;
  */
 const VAMAS_MAGIC =
   'VAMAS Surface Chemical Analysis Standard Data Transfer Format';
-
-/**
- * How far into the file a JCAMP record may sit and still name the format.
- *
- * `##TITLE=` is required to be first, but exporters put a comment line or a
- * blank one above it often enough that insisting on the very first line loses
- * real files.
- */
-const JCAMP_LINES = 5;
 
 /**
  * How many lines of numbers make a two-column paste.
@@ -74,12 +73,7 @@ const EXTENSIONS = new Map<string, XpsFormat>([
  * picker offers first, while a file it does not name is still read by its
  * content.
  */
-export const XPS_FILE_ACCEPT = [...EXTENSIONS.keys()]
-  .map((extension) => `.${extension}`)
-  .join(',');
-
-/** The one decoder the header is read through, kept rather than rebuilt. */
-const DECODER = new TextDecoder();
+export const XPS_FILE_ACCEPT = acceptOf(EXTENSIONS);
 
 /**
  * Decide what a dropped file is, from its first bytes and only then its name.
@@ -96,56 +90,16 @@ export function detectFormat(
   data: ArrayBuffer | Uint8Array | string,
   fileName?: string,
 ): XpsFormat | null {
-  const header = stripByteOrderMark(readHeader(data)).trimStart();
+  const header = stripByteOrderMark(
+    readFileHeader(data, HEADER_BYTES),
+  ).trimStart();
   if (header.startsWith(VAMAS_MAGIC)) return 'vamas';
   if (startsJcamp(header)) return 'jcamp';
 
-  const named = formatFromExtension(fileName);
+  const named = formatFromExtension(EXTENSIONS, fileName);
   if (named !== undefined) return named;
   if (hasNumberColumns(header)) return 'text';
   return null;
-}
-
-/**
- * The first bytes of the file, as text.
- * @param data - The file, or the pasted text.
- * @returns The decoded prefix; a byte sequence cut in half at the end decodes
- * to a replacement character, which no marker looked for here contains.
- */
-function readHeader(data: ArrayBuffer | Uint8Array | string): string {
-  if (typeof data === 'string') return data.slice(0, HEADER_BYTES);
-  const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
-  return DECODER.decode(bytes.subarray(0, HEADER_BYTES));
-}
-
-/**
- * Drop a leading UTF-8 byte order mark.
- *
- * This is the whole reason the header is normalised before it is tested: a
- * `U+FEFF` in front of `VAMAS Surface…` makes a plain `startsWith` fail, and
- * the file then goes to whichever reader the extension names, which for a
- * `.txt` export is the text reader reading a VAMAS header as columns.
- * @param header - The decoded prefix.
- * @returns The prefix without its mark.
- */
-function stripByteOrderMark(header: string): string {
-  return header.startsWith('\uFEFF') ? header.slice(1) : header;
-}
-
-/**
- * Whether a JCAMP record opens the file.
- * @param header - The decoded prefix, already trimmed at the front.
- * @returns Whether one of the first lines is a JCAMP label.
- */
-function startsJcamp(header: string): boolean {
-  const lines = header.split(/\r?\n/);
-  const limit = Math.min(lines.length, JCAMP_LINES);
-  for (let index = 0; index < limit; index++) {
-    const line = (lines[index] as string).trim();
-    if (line.startsWith('##')) return true;
-    if (line.length > 0 && !line.startsWith('$$')) return false;
-  }
-  return false;
 }
 
 /**
@@ -182,16 +136,4 @@ function isNumberRow(line: string): boolean {
     if (field.length === 0 || !Number.isFinite(Number(field))) return false;
   }
   return true;
-}
-
-/**
- * The format a file name claims, used only once the content has said nothing.
- * @param fileName - The name, when the file has one.
- * @returns The format, or `undefined` when the extension names none.
- */
-function formatFromExtension(fileName?: string): XpsFormat | undefined {
-  if (fileName === undefined) return undefined;
-  const extension = fileName.split('.').pop();
-  if (extension === undefined || extension === fileName) return undefined;
-  return EXTENSIONS.get(extension.toLowerCase());
 }

@@ -4,16 +4,16 @@ import {
   SOURCE_VERSION,
 } from '../../download/core/sourceEnvelope.ts';
 import { isSameSite } from '../../ecosystem/core/lookup.ts';
+import { isPlainRecord } from '../../state/core/mergeStored.ts';
 
 import type { ArchiveEntry, ArchiveFile } from './backupFiles.ts';
-import { readArchive, writeArchive } from './backupFiles.ts';
-import type { DocumentManifest } from './documentManifest.ts';
 import {
-  MANIFEST,
-  manifestCandidates,
-  parsedManifestText,
-  readManifest,
-} from './documentManifest.ts';
+  filesByPath,
+  findArchiveManifest,
+  readArchive,
+  readArchiveJson,
+  writeArchive,
+} from './backupFiles.ts';
 import type { WorkspaceRecord } from './workspaceFile.ts';
 import { readWorkspaceValue, writeWorkspaceText } from './workspaceFile.ts';
 
@@ -22,6 +22,7 @@ import { readWorkspaceValue, writeWorkspaceText } from './workspaceFile.ts';
  * file of the family carries (`sourceEnvelope.ts`).
  */
 
+const MANIFEST = 'manifest.json';
 const VIEW = 'view.json';
 const PREFERENCES = 'preferences.json';
 const ATTACHMENTS = 'files/';
@@ -84,6 +85,40 @@ export interface SiteDocument {
   preferences?: WorkspaceRecord;
   /** The files it carries beside, their paths taken from inside `files/`. */
   attachments: ArchiveFile[];
+}
+
+/** The manifest at the root of a document. */
+export interface DocumentManifest {
+  /** The family's envelope format. */
+  format: typeof SOURCE_FORMAT;
+  /** Its version. */
+  version: typeof SOURCE_VERSION;
+  /** The site that saved it. */
+  site: string;
+  /**
+   * The build that saved it.
+   * @default unnamed
+   */
+  generator?: string;
+  /** When it was saved, ISO 8601; `''` when not said. */
+  savedAt: string;
+  /** The paths of its data files. */
+  data: string[];
+  /**
+   * The path of its view.
+   * @default none
+   */
+  view?: string;
+  /**
+   * The path of its preferences.
+   * @default none
+   */
+  preferences?: string;
+  /**
+   * The paths of the files it carries beside, inside `files/`.
+   * @default none
+   */
+  attachments?: string[];
 }
 
 /**
@@ -158,7 +193,7 @@ export async function readSiteDocument(
   site?: string,
 ): Promise<SiteDocument> {
   const files = await readArchive(file);
-  const found = findManifest(files);
+  const found = findArchiveManifest(files, readManifest);
   if (!found) {
     throw new Error(
       'This archive holds no saved document, so nothing was opened.',
@@ -170,7 +205,7 @@ export async function readSiteDocument(
       `This document was saved by ${manifest.site}, so it does not open here.`,
     );
   }
-  const byPath = new Map(files.map((entry) => [entry.path, entry]));
+  const byPath = filesByPath(files);
   const data: ArchiveFile[] = [];
   for (const path of manifest.data) {
     const entry = byPath.get(`${folder}${path}`);
@@ -186,7 +221,7 @@ export async function readSiteDocument(
     attachments.push({ ...entry, path: entry.path.slice(kept.length) });
   }
   const view = manifest.view
-    ? parsedJson(byPath.get(`${folder}${manifest.view}`))
+    ? readArchiveJson(byPath.get(`${folder}${manifest.view}`))
     : undefined;
   return {
     site: manifest.site,
@@ -225,16 +260,31 @@ export function siteDocumentExtension(site: string): string {
   return `.${site}.zip`;
 }
 
-function findManifest(
-  files: readonly ArchiveFile[],
-): { manifest: DocumentManifest; folder: string } | undefined {
-  for (const candidate of manifestCandidates(files)) {
-    const manifest = readManifest(parsedJson(candidate));
-    if (manifest) {
-      return { manifest, folder: candidate.path.slice(0, -MANIFEST.length) };
-    }
+/**
+ * The manifest a parsed `manifest.json` holds.
+ * @param value - The parsed JSON.
+ * @returns The manifest, or `undefined` when it is not the family's.
+ */
+export function readManifest(value: unknown): DocumentManifest | undefined {
+  if (
+    !isPlainRecord(value) ||
+    value.format !== SOURCE_FORMAT ||
+    value.version !== SOURCE_VERSION
+  ) {
+    return undefined;
   }
-  return undefined;
+  const { site, generator, savedAt, data, view, preferences } = value;
+  if (typeof site !== 'string' || !Array.isArray(data)) return undefined;
+  return {
+    format: SOURCE_FORMAT,
+    version: SOURCE_VERSION,
+    site,
+    ...(typeof generator === 'string' ? { generator } : {}),
+    savedAt: typeof savedAt === 'string' ? savedAt : '',
+    data: data.filter((path): path is string => typeof path === 'string'),
+    ...(typeof view === 'string' ? { view } : {}),
+    ...(typeof preferences === 'string' ? { preferences } : {}),
+  };
 }
 
 function readPreferencesPart(
@@ -243,14 +293,10 @@ function readPreferencesPart(
 ): { preferences?: WorkspaceRecord } {
   if (!options.listed || !entry) return {};
   try {
-    return { preferences: readWorkspaceValue(parsedJson(entry), options.site) };
+    return {
+      preferences: readWorkspaceValue(readArchiveJson(entry), options.site),
+    };
   } catch {
     return {};
   }
 }
-
-function parsedJson(entry: ArchiveFile | undefined): unknown {
-  return entry === undefined ? undefined : parsedManifestText(entry.text());
-}
-
-export { SOURCE_FORMAT as DOCUMENT_FORMAT } from '../../download/core/sourceEnvelope.ts';

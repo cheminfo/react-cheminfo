@@ -45,20 +45,9 @@ export type {
 } from './drawing/render/interfaceText.ts';
 export {
   INTERFACE_FACE_SLACK,
-  INTERFACE_FONT,
   interfaceTextWidth,
 } from './drawing/render/interfaceText.ts';
 export { textWidth } from './drawing/render/metrics.ts';
-// The checks a value read from a file or a message goes through before it is
-// trusted, and a control's value before it is read as one of its choices, for
-// a worker as for the page.
-export {
-  arrayOf,
-  isFiniteNumber,
-  isKeyOf,
-  isOneOf,
-  isRecord,
-} from './drawing/core/values.ts';
 export * from './ecosystem/core/index.ts';
 export * from './error/core/index.ts';
 export * from './fetch/core/index.ts';
@@ -72,7 +61,30 @@ export * from './moleculesSources/core/index.ts';
 export * from './moleculesToken/core/index.ts';
 export * from './number/core/index.ts';
 export * from './orbital/core/index.ts';
-export * from './overlay/core/index.ts';
+// OSIRIS predictions, OpenChemLib handed in by the caller.
+export * from './osiris/core/index.ts';
+// Only what the overlay ui's own props point a caller at, and where a card
+// goes for a caller that draws its own — a canvas label, a loupe: the rest of
+// the geometry of the floating cards is the ui's.
+export type {
+  EmptiestCornerOptions,
+  OverlayBarFoldOptions,
+  OverlayCardPlacement,
+  OverlayCardPlacementOptions,
+  OverlayCorner,
+  OverlayDensity,
+  OverlayMarkShape,
+  OverlayMetrics,
+  OverlayPlacement,
+  OverlayPointerKind,
+} from './overlay/core/index.ts';
+export {
+  OVERLAY_CARD_OFFSET,
+  emptiestCorner,
+  overlayBarFolded,
+  placeOverlayCard,
+} from './overlay/core/index.ts';
+export * from './numeric/core/index.ts';
 export * from './panel/core/index.ts';
 export * from './parallel/core/index.ts';
 export * from './pedagogy/core/index.ts';
@@ -97,4 +109,5 @@ export * from './structure/core/index.ts';
 export * from './task/core/index.ts';
 export * from './taxonomy/core/index.ts';
 export * from './tokens/core/index.ts';
+export * from './values/core/index.ts';
 export * from './worker/core/index.ts';

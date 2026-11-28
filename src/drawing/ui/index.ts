@@ -1,32 +1,50 @@
+export type { AlignButtonProps } from './AlignButton.tsx';
+export { AlignButton } from './AlignButton.tsx';
 export { ArrangeIcon } from './ArrangeIcon.tsx';
+export type { BackgroundRowProps } from './BackgroundRow.tsx';
+export { BackgroundRow } from './BackgroundRow.tsx';
 export type { BoxSizeFieldsProps } from './BoxSizeFields.tsx';
 export { BoxSizeFields } from './BoxSizeFields.tsx';
+export type { CaptionTextProps } from './CaptionText.tsx';
+export { CaptionText } from './CaptionText.tsx';
+export type { CaptionViewProps } from './CaptionView.tsx';
+export { CaptionView } from './CaptionView.tsx';
 export { curveHandleMarks, pointHandleMarks } from './curveHandleMarks.tsx';
 export type {
   CanvasNavigation,
   CanvasNavigationOptions,
 } from './useCanvasNavigation.ts';
 export { useCanvasNavigation } from './useCanvasNavigation.ts';
+export type { DragHandlers } from '../../hooks/ui/followPointer.ts';
+export {
+  CLICK_SLOP,
+  followPointer,
+  inGesture,
+  pastClickSlop,
+} from '../../hooks/ui/followPointer.ts';
 export type { DashedOutlineProps, HandleMarkProps } from './DashedOutline.tsx';
 export { DashedOutline, HandleMark } from './DashedOutline.tsx';
 export type { DashSelectProps } from './DashSelect.tsx';
 export { DashSelect } from './DashSelect.tsx';
+export type {
+  EditorToolIconProps,
+  ToolGlyphFrameProps,
+} from './EditorToolIcon.tsx';
+export { EditorToolIcon, ToolGlyphFrame } from './EditorToolIcon.tsx';
+export type { EditorTool } from './editorToolGlyphs.tsx';
+export { EDITOR_TOOL_GLYPHS } from './editorToolGlyphs.tsx';
+export type { FigureButtonProps } from './FigureButton.tsx';
+export { FigureButton } from './FigureButton.tsx';
+export type { FigureFieldProps } from './FigureField.tsx';
+export { FigureField } from './FigureField.tsx';
 export { FigureOutline } from './FigureOutline.tsx';
 export type { FrameMarksProps } from './FrameMarks.tsx';
 export { FrameMarks } from './FrameMarks.tsx';
-export type { FullscreenStageProps } from './FullscreenStage.tsx';
-export { FullscreenStage } from './FullscreenStage.tsx';
+export type { FullscreenStageProps } from '../../shared/ui/FullscreenStage.tsx';
+export { FullscreenStage } from '../../shared/ui/FullscreenStage.tsx';
 export { GradientDefs } from './GradientDefs.tsx';
-export type { FillKind } from './GradientPickers.tsx';
-export {
-  CentreGrid,
-  DirectionGrid,
-  GradientKindRow,
-} from './GradientPickers.tsx';
 export type { GraphicFieldsProps } from './GraphicFields.tsx';
 export { GraphicFields } from './GraphicFields.tsx';
-export { GraphicFillFields } from './GraphicFillFields.tsx';
-export { GraphicGradientFields } from './GraphicGradientFields.tsx';
 export type {
   MarkOpacityInputProps,
   MarkSizeInputProps,
@@ -49,15 +67,24 @@ export {
 } from './MixedFields.tsx';
 export {
   FIGURE_MARK_GLYPHS,
-  movingFigureSource,
   useFigureMoves,
   useMovingFigureSource,
 } from './movingFigure.ts';
+export type { PictureMarksProps } from './PictureMarks.tsx';
+export { PictureMarks } from './PictureMarks.tsx';
+export type { PaletteEntryProps } from './PaletteEntry.tsx';
+export { PaletteEntry } from './PaletteEntry.tsx';
+export type { PaletteCanvas, PaletteWords } from './usePaletteWords.ts';
+export { usePaletteWords } from './usePaletteWords.ts';
 export type { PageChange, PageFieldProps } from './PageField.tsx';
 export { PageField } from './PageField.tsx';
 export { PageGrid } from './PageGrid.tsx';
+export type { PageOutline } from './usePageSheet.ts';
+export { usePageSheet } from './usePageSheet.ts';
+export type { PageSetupPanelProps } from './PageSetupPanel.tsx';
+export { PageSetupPanel } from './PageSetupPanel.tsx';
 export { PageMask } from './PageMask.tsx';
-export { FigureSideInput, PageSideInput } from './PageSideInput.tsx';
+export { FigureSideInput } from './PageSideInput.tsx';
 export { PageToolbar } from './PageToolbar.tsx';
 export type { LineWidthStyle } from './pathProps.ts';
 export { fillProps, strokeProps } from './pathProps.ts';

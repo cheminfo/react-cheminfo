@@ -8,7 +8,7 @@ import type { DropTransfer } from '../core/dropTransfer.ts';
 import { listenToPagePaste } from '../core/pagePaste.ts';
 
 import { DropOverlay } from './DropOverlay.tsx';
-import { useDropTarget } from './useDropTarget.ts';
+import { useDropTarget } from './useFileDrop.ts';
 
 /** What {@link DataDropZone} needs. */
 export interface DataDropZoneProps {
@@ -112,7 +112,7 @@ export function DataDropZone(props: DataDropZoneProps): ReactElement {
       ]
         .filter(Boolean)
         .join(' ')}
-      {...drop.targetProps}
+      {...drop.handlers}
     >
       <NonIdealState
         icon={icon}
@@ -158,7 +158,10 @@ export function DataDropZone(props: DataDropZoneProps): ReactElement {
         }}
       />
       {drop.over ? (
-        <DropOverlay label={t('dropZone.drop')} handlers={drop.overlayProps} />
+        <DropOverlay
+          label={t('dropZone.drop')}
+          handlers={drop.overlayHandlers}
+        />
       ) : null}
     </div>
   );

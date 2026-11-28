@@ -7,6 +7,7 @@
 import type { Ref, SVGProps } from 'react';
 
 import type { ChartAxisScale } from '../core/chartAxisScale.ts';
+import type { ChartMargin, PlotRect } from '../core/chartGeometry.ts';
 import type { ChartScale } from '../core/chartScale.ts';
 
 /** How one axis of a chart frame is drawn. */
@@ -51,32 +52,10 @@ export interface ChartAxisSpec {
 }
 
 /** The rectangle the data is drawn in, in SVG pixels. */
-export interface ChartPlotArea {
-  /** Left edge. */
-  left: number;
-  /** Top edge. */
-  top: number;
-  /** Right edge. */
-  right: number;
-  /** Bottom edge. */
-  bottom: number;
-  /** Width. */
-  width: number;
-  /** Height. */
-  height: number;
-}
+export type ChartPlotArea = PlotRect;
 
 /** Room left around the plot, in pixels. */
-export interface ChartMargins {
-  /** Above the plot. */
-  top: number;
-  /** To the right of it. */
-  right: number;
-  /** Below it, where the horizontal axis is written. */
-  bottom: number;
-  /** To its left, where the vertical axis is written. */
-  left: number;
-}
+export type ChartMargins = ChartMargin;
 
 /** What a chart frame hands the function that draws inside it. */
 export interface ChartFrameRender {

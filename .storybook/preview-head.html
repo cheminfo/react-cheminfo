@@ -10,14 +10,12 @@
   }
 
   /* Blueprint's focus selectors out-specify a bare `*:focus`, and its ring shows
-   on a click as well as on a key. The keyboard ring is put back below. A
-   control carrying chrome.css's `.focus-ring` keeps the family's own ring, as
-   a site's reset spares it. */
-  *:focus:not(.focus-ring) {
+   on a click as well as on a key. The keyboard ring is put back below. */
+  *:focus {
     outline: none !important;
   }
 
-  *:focus-visible:not(.focus-ring) {
+  *:focus-visible {
     outline: 2px solid var(--accent) !important;
     outline-offset: 2px;
   }

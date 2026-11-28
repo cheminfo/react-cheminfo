@@ -11,3 +11,11 @@ export type {
 } from './fetchBytes.ts';
 export { TransferError, fetchBytes, fetchFile } from './fetchBytes.ts';
 export { fetchText } from './fetchText.ts';
+export {
+  causeOf,
+  gzipBody,
+  isRetryableStatus,
+  pause,
+  retryAfter,
+} from './requestRetry.ts';
+export { untilAborted } from './untilAborted.ts';

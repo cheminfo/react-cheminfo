@@ -14,9 +14,12 @@ export type {
   PanelState,
   PanelStateCells,
   PanelStateOptions,
-} from './createPanelState.ts';
+} from './panelStateTypes.ts';
 export { createPanelState } from './createPanelState.ts';
+export type { EditorKeyAction, EditorKeyEvent } from './editorKeys.ts';
+export { editorKeyAction, isTypingTarget } from './editorKeys.ts';
 export { isEditingField } from './isEditingField.ts';
+export { PANEL_PARAM, readPanelList } from './panelParam.ts';
 export type { PanelLayout, PanelStatus } from './panelLayout.ts';
 export {
   PANEL_STATUSES,
@@ -52,13 +55,8 @@ export {
   shortPanelStyle,
   smallCapsuleStyle,
 } from './panelStyles.ts';
-export type {
-  DrawnRows,
-  RowPlacement,
-  RowSpacers,
-  VirtualRowItem,
-} from './rowSpacers.ts';
-export { drawnRows, rowSpacers } from './rowSpacers.ts';
+export type { RowPlacement, RowSpacers } from './rowSpacers.ts';
+export { rowSpacers } from './rowSpacers.ts';
 export {
   countLabel,
   statusBarStyle,
@@ -72,5 +70,11 @@ export {
   statusSpacerStyle,
   statusWholeStyle,
 } from './statusBar.ts';
+export type {
+  SayInStatusLine,
+  StatusNotice,
+  StatusNoticeOptions,
+} from './statusNotice.ts';
+export { createStatusNotice } from './statusNotice.ts';
 export { filterNeedle, matchesNeedle } from './textFilter.ts';
 export { yieldToPainting } from './yieldToPainting.ts';

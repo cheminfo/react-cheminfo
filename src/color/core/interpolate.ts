@@ -40,6 +40,13 @@ export interface ColorStop {
  */
 export type ColorInterpolation = 'rgb' | 'hsv' | 'hsv-long';
 
+/** Every interpolation, in the order a picker lists them. */
+export const COLOR_INTERPOLATIONS: readonly ColorInterpolation[] = [
+  'rgb',
+  'hsv',
+  'hsv-long',
+];
+
 /** A colour scale: its anchors, and how it moves between them. */
 export interface ColorScale {
   /** The anchors, in ascending position order. */

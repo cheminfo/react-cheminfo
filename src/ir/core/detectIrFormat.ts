@@ -7,7 +7,17 @@
  * the name is consulted only when the content stayed silent.
  */
 
+import {
+  formatFromExtension,
+  readFileHeader,
+  startsJcamp,
+  stripByteOrderMark,
+} from '../../format/core/fileHeader.ts';
+
 import type { IrFormat } from './irSpectrum.ts';
+
+/** What a file is recognised as from its own bytes, or else from its name. */
+export type DetectedIrFormat = Extract<IrFormat, 'jcamp' | 'spc' | 'text'>;
 
 /**
  * How much of the file the decision is taken on.
@@ -26,7 +36,7 @@ const HEADER_BYTES = 4096;
  * function inherited from `Object.prototype`, which is neither a format nor
  * `undefined` and so passes every check made of it.
  */
-const EXTENSIONS = new Map<string, IrFormat>([
+const EXTENSIONS = new Map<string, DetectedIrFormat>([
   ['jdx', 'jcamp'],
   ['dx', 'jcamp'],
   ['jcamp', 'jcamp'],
@@ -37,12 +47,6 @@ const EXTENSIONS = new Map<string, IrFormat>([
   ['xy', 'text'],
   ['dpt', 'text'],
 ]);
-
-/**
- * The one decoder the header is read through, kept because a drop of fifty
- * files would otherwise build a hundred of them for four kilobytes each.
- */
-const DECODER = new TextDecoder();
 
 /**
  * Decide what a dropped file is, from its first bytes and only then its name.
@@ -59,13 +63,15 @@ const DECODER = new TextDecoder();
 export function detectIrFormat(
   data: Uint8Array | string,
   fileName?: string,
-): IrFormat | 'unknown' {
+): DetectedIrFormat | 'unknown' {
   if (isSpc(data)) return 'spc';
 
-  const header = stripByteOrderMark(readHeader(data)).trimStart();
-  if (header.startsWith('##')) return 'jcamp';
+  const header = stripByteOrderMark(
+    readFileHeader(data, HEADER_BYTES),
+  ).trimStart();
+  if (startsJcamp(header)) return 'jcamp';
 
-  const named = formatFromExtension(fileName);
+  const named = formatFromExtension(EXTENSIONS, fileName);
   if (named !== undefined) return named;
   if (header.length === 0) return 'unknown';
   // A binary file the SPC check did not claim decodes to replacement characters;
@@ -99,41 +105,3 @@ function isSpc(data: Uint8Array | string): boolean {
  * the old format still exported by instruments of a certain age.
  */
 const SPC_VERSIONS = new Set([0x4b, 0x4c, 0x4d]);
-
-/**
- * The first bytes of the file, as text.
- * @param data - The file, or the pasted text.
- * @param length - How many bytes to read, defaulting to the whole header.
- * @returns The decoded prefix; a byte sequence cut in half at the end decodes
- * to a replacement character, which no marker looked for here contains.
- */
-function readHeader(data: Uint8Array | string, length = HEADER_BYTES): string {
-  if (typeof data === 'string') return data.slice(0, length);
-  return DECODER.decode(data.subarray(0, length));
-}
-
-/**
- * Drop a leading UTF-8 byte order mark.
- *
- * This is the whole reason the header is normalised before it is tested: a
- * `U+FEFF` in front of `##TITLE=` makes a plain `startsWith('##')` fail, and a
- * BOM-prefixed JCAMP then goes silently to the text reader, which reads its
- * records as unparsable lines and reports two columns of nothing.
- * @param header - The decoded prefix.
- * @returns The prefix without its mark.
- */
-function stripByteOrderMark(header: string): string {
-  return header.startsWith('\uFEFF') ? header.slice(1) : header;
-}
-
-/**
- * The format a file name claims, used only once the content has said nothing.
- * @param fileName - The name, when the file has one.
- * @returns The format, or `undefined` when the extension names none.
- */
-function formatFromExtension(fileName?: string): IrFormat | undefined {
-  if (fileName === undefined) return undefined;
-  const extension = fileName.split('.').pop();
-  if (extension === undefined || extension === fileName) return undefined;
-  return EXTENSIONS.get(extension.toLowerCase());
-}

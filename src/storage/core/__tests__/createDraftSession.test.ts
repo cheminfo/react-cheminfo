@@ -4,23 +4,15 @@
  * crash. A draft that crashed the page while it was reopened is skipped once.
  */
 
-import {
-  IDBCursor,
-  IDBCursorWithValue,
-  IDBDatabase,
-  IDBFactory,
-  IDBIndex,
-  IDBKeyRange,
-  IDBObjectStore,
-  IDBRequest,
-  IDBTransaction,
-} from 'fake-indexeddb';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { createDraftSession } from '../createDraftSession.ts';
 import type { DraftStore } from '../createDraftStore.ts';
 import { createDraftStore } from '../createDraftStore.ts';
-import type { Cell, DocumentFile } from '../documentFile.ts';
+import type { DocumentFile } from '../documentFile.ts';
+
+import { cell } from './fakeFileSystem.ts';
+import { stubIndexedDB } from './fakeIndexedDB.ts';
 
 interface Doc {
   items: string[];
@@ -33,29 +25,11 @@ function readDoc(value: unknown): Doc | undefined {
   return { items: items.filter((item) => typeof item === 'string') };
 }
 
-function cell<T>(value: T): Cell<T> {
-  const holder = { value, peek: () => holder.value };
-  return holder;
-}
-
 // Web Locks held by every page of the test, as one browser holds them.
 const locks = new Map<string, () => void>();
 
 beforeEach(() => {
-  const classes = {
-    IDBCursor,
-    IDBCursorWithValue,
-    IDBDatabase,
-    IDBIndex,
-    IDBKeyRange,
-    IDBObjectStore,
-    IDBRequest,
-    IDBTransaction,
-  };
-  for (const [name, value] of Object.entries(classes)) {
-    vi.stubGlobal(name, value);
-  }
-  vi.stubGlobal('indexedDB', new IDBFactory());
+  stubIndexedDB();
   const entries = new Map<string, string>();
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => entries.get(key) ?? null,
@@ -361,4 +335,79 @@ test('a row written by draw before the store was shared still reads', async () =
   const draft = await store.get('drawn');
 
   expect(draft?.document).toStrictEqual({ items: ['ethanol'] });
+});
+
+test('drafts started again still write what is pending as the page is left', async () => {
+  const leaving = new Set<() => void>();
+  const pageDocument = {
+    visibilityState: 'visible',
+    addEventListener: (type: string, handler: () => void) => {
+      if (type === 'visibilitychange') leaving.add(handler);
+    },
+    removeEventListener: (_type: string, handler: () => void) => {
+      leaving.delete(handler);
+    },
+  };
+  vi.stubGlobal('document', pageDocument);
+  const store = createDraftStore({ name: 'test-restart', read: readDoc });
+  const tab = page(store);
+  const stopFirst = await tab.session.start({ linked: false });
+  tab.change({ items: ['benzene'] });
+  stopFirst();
+  await tab.session.flush();
+
+  // The page shows the document again: its drafts start once more.
+  await tab.session.start({ linked: true });
+  tab.change({ items: ['benzene', 'toluene'] });
+  // The tab is hidden before the quiet delay has passed.
+  pageDocument.visibilityState = 'hidden';
+  for (const handler of leaving) handler();
+  await new Promise((resolve) => {
+    setTimeout(resolve, 100);
+  });
+
+  const kept = await store.list();
+
+  expect(kept.map((draft) => draft.document)).toStrictEqual([
+    { items: ['benzene', 'toluene'] },
+  ]);
+});
+
+test('a draft another tab took meanwhile is left to it: this tab goes on in its own', async () => {
+  const store = createDraftStore({ name: 'test-taken', read: readDoc });
+  const first = page(store);
+  const stopFirst = await first.session.start({ linked: false });
+  first.change({ items: ['benzene'] });
+  await first.session.flush();
+  const id = first.cells.draftId.value;
+  // The first tab shows something else for a while, and lets its draft go.
+  stopFirst();
+  await first.session.flush();
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+
+  // A second tab opens meanwhile, on the draft no tab holds.
+  const second = page(store);
+  await second.session.start({ linked: false });
+
+  expect(second.cells.draftId.value).toBe(id);
+
+  // The first tab comes back to its document, still naming that draft.
+  await first.session.start({ linked: true });
+  await vi.waitFor(() => {
+    expect(first.cells.draftId.value).not.toBe(id);
+  });
+  first.change({ items: ['benzene', 'toluene'] });
+  second.change({ items: ['benzene', 'xylene'] });
+  await first.session.flush();
+  await second.session.flush();
+
+  const kept = await store.list();
+  const byId = new Map(kept.map((draft) => [draft.id, draft.document]));
+
+  expect(byId.get(id ?? '')).toStrictEqual({ items: ['benzene', 'xylene'] });
+  expect(byId.get(first.cells.draftId.value ?? '')).toStrictEqual({
+    items: ['benzene', 'toluene'],
+  });
 });

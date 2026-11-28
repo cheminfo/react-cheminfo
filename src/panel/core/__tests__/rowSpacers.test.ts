@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { drawnRows, rowSpacers } from '../rowSpacers.ts';
+import { rowSpacers } from '../rowSpacers.ts';
 
 test('the spacers carry the rows that were not drawn, above and below', () => {
   const drawn = [
@@ -44,24 +44,14 @@ test('a list starting under a header leaves the header out of its spacers', () =
   expect(rowSpacers(drawn, 4896, 30)).toStrictEqual({ before: 0, after: 4824 });
 });
 
-test('the rows a virtualiser lays out, counted from what scrolls them, are drawn from the top of the list itself', () => {
-  const items = [
-    { index: 20, start: 1320, end: 1350 },
-    { index: 21, start: 1350, end: 1380 },
-    { index: 22, start: 1380, end: 1410 },
+test("rows placed from the top of the document leave the list's own offset out of the spacers", () => {
+  const drawn = [
+    { start: 1360, end: 1378 },
+    { start: 1378, end: 1396 },
   ];
 
-  expect(drawnRows(items, 30_000, 720)).toStrictEqual({
-    indices: [20, 21, 22],
-    before: 600,
-    after: 29_310,
-  });
-});
-
-test('a virtualiser that lays out no row yet leaves the whole list below', () => {
-  expect(drawnRows([], 30_000, 720)).toStrictEqual({
-    indices: [],
-    before: 0,
-    after: 30_000,
+  expect(rowSpacers(drawn, 9000, 1000)).toStrictEqual({
+    before: 360,
+    after: 8604,
   });
 });

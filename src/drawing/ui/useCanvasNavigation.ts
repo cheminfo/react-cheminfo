@@ -15,7 +15,7 @@
 import type { RefObject } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { startPointerDrag } from '../../hooks/ui/pointerDrag.ts';
+import { followPointer } from '../../hooks/ui/followPointer.ts';
 import type { Camera } from '../core/camera.ts';
 import { pannedCamera, wheelZoomFactor, zoomAround } from '../core/camera.ts';
 
@@ -76,22 +76,19 @@ export function useCanvasNavigation(
       event.preventDefault();
       let { clientX: x, clientY: y } = event;
       setPanning(true);
-      stopPan = startPointerDrag(
-        { currentTarget: element, pointerId },
-        {
-          onMove: (move) => {
-            const { camera, onCamera } = latest.current;
-            if (camera === null) return;
-            onCamera(pannedCamera(camera, move.clientX - x, move.clientY - y));
-            x = move.clientX;
-            y = move.clientY;
-          },
-          onEnd: () => {
-            stopPan = null;
-            setPanning(false);
-          },
+      stopPan = followPointer(element, pointerId, {
+        move: (move) => {
+          const { camera, onCamera } = latest.current;
+          if (camera === null) return;
+          onCamera(pannedCamera(camera, move.clientX - x, move.clientY - y));
+          x = move.clientX;
+          y = move.clientY;
         },
-      );
+        end: () => {
+          stopPan = null;
+          setPanning(false);
+        },
+      });
     }
     function onContextMenu(event: MouseEvent) {
       if (!isTextField(event.target)) event.preventDefault();

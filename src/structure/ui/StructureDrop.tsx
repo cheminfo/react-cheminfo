@@ -52,13 +52,13 @@ export function StructureDrop(props: StructureDropProps): ReactElement {
     <div
       className={className}
       style={{ position: 'relative', ...style }}
-      {...drop.targetProps}
+      {...drop.handlers}
     >
       {children}
       {drop.over ? (
         <DropOverlay
           label={label ?? t('structure.import.drop')}
-          handlers={drop.overlayProps}
+          handlers={drop.overlayHandlers}
         />
       ) : null}
     </div>

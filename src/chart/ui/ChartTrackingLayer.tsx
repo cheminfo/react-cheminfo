@@ -19,6 +19,11 @@ import { nearestSeries } from '../core/nearestSeries.ts';
 import { ChartAxis } from './ChartAxis.tsx';
 import type { ChartPlotArea } from './ChartFrame.tsx';
 import type { ChartSeries, ChartTrackEvent } from './chartSeries.ts';
+import {
+  TRACKED_RULE_STYLE,
+  plotPointer,
+  trackedValues,
+} from './chartTracking.ts';
 
 /** What {@link ChartTrackingLayer} needs. */
 export interface ChartTrackingLayerProps {
@@ -86,27 +91,18 @@ export function ChartTrackingLayer(
       x,
       y: pointer,
       nearest,
-      values: series.map((item) => ({
-        id: item.id,
-        label: item.label,
-        value: item.values[found] ?? Number.NaN,
-        color: item.color,
-      })),
+      values: trackedValues(series, found),
     });
   }
 
   function move(event: MouseEvent<SVGRectElement>): void {
-    const box = event.currentTarget.getBoundingClientRect();
-    const across = box.width === 0 ? 1 : plot.width / box.width;
-    const down = box.height === 0 ? 1 : plot.height / box.height;
-    const x = plot.left + (event.clientX - box.left) * across;
-    const found = chartBandIndexAt(band, x);
+    const pointer = plotPointer(event, plot);
+    const found = chartBandIndexAt(band, pointer.x);
     if (found === -1) return;
-    const height = plot.top + (event.clientY - box.top) * down;
-    const nearest = nearestSeries(series, found, height, y);
+    const nearest = nearestSeries(series, found, pointer.y, y);
     const before = entered.current;
     if (before?.slot === found && before.nearest === nearest) return;
-    report(found, chartBandCenter(band, found), height, nearest);
+    report(found, chartBandCenter(band, found), pointer.y, nearest);
   }
 
   function leave(): void {
@@ -136,7 +132,7 @@ export function ChartTrackingLayer(
         layer="axis"
         showGrid={false}
       />
-      {tracked ? <path d={crosshair} style={CROSSHAIR_STYLE} /> : null}
+      {tracked ? <path d={crosshair} style={TRACKED_RULE_STYLE} /> : null}
       {tracked ? markers(series, slot, at, y) : null}
       <rect
         x={plot.left}
@@ -177,11 +173,7 @@ function markers(
       <circle key={item.id} cx={at} cy={cy} r={3.5} fill={item.color} />,
     );
   }
-  return (
-    <g stroke="var(--surface)" strokeWidth={1.5}>
-      {dots}
-    </g>
-  );
+  return <g style={MARKER_RING_STYLE}>{dots}</g>;
 }
 
 const LAYER_STYLE = {
@@ -198,8 +190,8 @@ const SLIDER_STYLE = {
   cursor: 'crosshair',
 } as const satisfies CSSProperties;
 
-const CROSSHAIR_STYLE = {
-  stroke: 'var(--border-strong)',
-  strokeWidth: 1,
-  strokeDasharray: '3 3',
+/** The ring that sets a marker off the trace it sits on. */
+const MARKER_RING_STYLE = {
+  stroke: 'var(--surface)',
+  strokeWidth: 1.5,
 } as const satisfies CSSProperties;

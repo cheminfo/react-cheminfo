@@ -1,7 +1,7 @@
 /**
  * The drags of several pointers at once — the fingers of a pinch, the presses
  * a surface follows for whatever acts on it —, each followed until it ends,
- * however it ends (`startPointerDrag`). A pointer is followed once at a time;
+ * however it ends (`followPointer`). A pointer is followed once at a time;
  * a pointer already gone ends its drag at once; and the drags still running
  * end together when what follows them goes away: cancelled, each told so, or
  * stopped, telling nothing. What a gesture keeps of its pointers — where each
@@ -9,10 +9,10 @@
  */
 
 import type {
+  DragHandlers,
   FollowPointer,
-  PointerDragHandlers,
   PointerPress,
-} from './pointerDrag.ts';
+} from './followPointer.ts';
 
 /** The drags of several pointers, each started from a press. */
 export interface PointerDrags<
@@ -28,7 +28,7 @@ export interface PointerDrags<
    * @param handlers - What its drag tells.
    * @returns Whether its drag runs.
    */
-  follow: (press: TPress, handlers: PointerDragHandlers<TEvent>) => boolean;
+  follow: (press: TPress, handlers: DragHandlers<TEvent>) => boolean;
   /**
    * Whether a pointer's drag runs.
    * @param pointerId - The pointer.
@@ -47,7 +47,7 @@ export interface PointerDrags<
    */
   cancel: () => void;
   /**
-   * Stop every drag that runs, telling nothing, as `startPointerDrag`'s own
+   * Stop every drag that runs, telling nothing, as `followPointer`'s own
    * stop does: what they tell goes away with them.
    */
   stop: () => void;
@@ -56,20 +56,20 @@ export interface PointerDrags<
 /** A drag that runs. */
 interface Running<TEvent> {
   /** What it tells. */
-  handlers: PointerDragHandlers<TEvent>;
+  handlers: DragHandlers<TEvent>;
   /** What stops it; `null` until its pointer is followed. */
   stop: (() => void) | null;
 }
 
 /**
  * The drags of several pointers.
- * @param followPointer - What follows one pointer: `startPointerDrag`.
+ * @param follow - What follows one pointer: `followPointer` on the press.
  * @returns See {@link PointerDrags}.
  */
 export function createPointerDrags<
   TPress extends Pick<PointerPress, 'pointerId'>,
   TEvent = PointerEvent,
->(followPointer: FollowPointer<TPress, TEvent>): PointerDrags<TPress, TEvent> {
+>(follow: FollowPointer<TPress, TEvent>): PointerDrags<TPress, TEvent> {
   const running = new Map<number, Running<TEvent>>();
   const endAll = (): Array<Running<TEvent>> => {
     const ending = [...running.values()];
@@ -83,11 +83,11 @@ export function createPointerDrags<
       if (running.has(pointerId)) return false;
       const drag: Running<TEvent> = { handlers, stop: null };
       running.set(pointerId, drag);
-      const stop = followPointer(press, {
-        onMove: handlers.onMove,
-        onEnd: (ended, event) => {
+      const stop = follow(press, {
+        move: handlers.move,
+        end: (ended, event) => {
           if (running.get(pointerId) === drag) running.delete(pointerId);
-          handlers.onEnd?.(ended, event);
+          handlers.end?.(ended, event);
         },
       });
       if (running.get(pointerId) !== drag) return false;
@@ -97,7 +97,7 @@ export function createPointerDrags<
     follows: (pointerId) => running.has(pointerId),
     count: () => running.size,
     cancel() {
-      for (const drag of endAll()) drag.handlers.onEnd?.('cancelled', null);
+      for (const drag of endAll()) drag.handlers.end?.('cancelled', null);
     },
     stop() {
       endAll();

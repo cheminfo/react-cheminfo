@@ -1,11 +1,6 @@
-import type { DropTarget } from '../../dropzone/ui/useDropTarget.ts';
-import { useDropTarget } from '../../dropzone/ui/useDropTarget.ts';
+import type { FileDrop } from '../../dropzone/ui/useFileDrop.ts';
+import { useDropTarget } from '../../dropzone/ui/useFileDrop.ts';
 import type { StructureTransfer } from '../core/structureTransfer.ts';
-
-export type { DropHandlers } from '../../dropzone/ui/useDropTarget.ts';
-
-/** A drop target, in two parts: the element and the overlay it raises. */
-export type StructureDropTarget = DropTarget;
 
 /**
  * Take a structure file, or structure text, dropped on an element: the
@@ -20,6 +15,6 @@ export type StructureDropTarget = DropTarget;
 export function useStructureDrop(
   onDrop: ((transfer: StructureTransfer) => void) | undefined,
   takesText = true,
-): StructureDropTarget {
+): FileDrop {
   return useDropTarget(onDrop, { takesText });
 }

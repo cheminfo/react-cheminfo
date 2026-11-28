@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { ExternalLink } from '../../about/ui/ExternalLink.tsx';
 import { Prose } from '../../i18n/ui/Prose.tsx';
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import { joinClassNames } from '../../shared/ui/joinClassNames.ts';
@@ -34,21 +35,15 @@ export function ExampleCreditLine(props: ExampleCreditLineProps): ReactElement {
         text={t(exampleCreditMessage(credit))}
         nodes={{
           author: (
-            <a href={credit.page} target="_blank" rel="noopener noreferrer">
-              {credit.author}
-            </a>
+            <ExternalLink href={credit.page}>{credit.author}</ExternalLink>
           ),
           licence:
             credit.licenceUrl === undefined ? (
               credit.licence
             ) : (
-              <a
-                href={credit.licenceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <ExternalLink href={credit.licenceUrl}>
                 {credit.licence}
-              </a>
+              </ExternalLink>
             ),
         }}
       />

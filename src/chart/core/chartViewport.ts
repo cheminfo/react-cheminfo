@@ -22,16 +22,16 @@ export interface ChartViewport {
  * how far in the reader can go. Five hundred times is past the point where the
  * dots left on screen still stand for anything.
  */
-export const CHART_SMALLEST_ZOOM = 0.002;
+const CHART_SMALLEST_ZOOM = 0.002;
 
 /** How much one pixel of wheel travel zooms by, as a share. */
 export const CHART_WHEEL_SPEED = 0.0015;
 
 /** Pixels a wheel notch is worth where the browser reports lines. */
-export const CHART_WHEEL_LINE = 16;
+const CHART_WHEEL_LINE = 16;
 
 /** Pixels it is worth where the browser reports pages. */
-export const CHART_WHEEL_PAGE = 400;
+const CHART_WHEEL_PAGE = 400;
 
 /**
  * The most travel one wheel event is read as, in pixels.
@@ -169,9 +169,10 @@ export function chartWheelFactor(
  * The travel one wheel event carries, in pixels, capped.
  *
  * Separate from the factor because a gesture that is not a zoom — a wheel that
- * scales a value axis about its baseline — needs the same normalisation and
- * the same cap while computing something else entirely.
- * @param delta - The event's `deltaY`.
+ * scales a value axis about its baseline, a wheel that pans a picture — needs
+ * the same normalisation and the same cap while computing something else
+ * entirely.
+ * @param delta - The event's `deltaY`, or its `deltaX` for a sideways pan.
  * @param mode - Its `deltaMode`: 0 pixels, 1 lines, 2 pages. Defaults to `0`.
  * @returns The travel, `0` for an event that says nothing.
  */

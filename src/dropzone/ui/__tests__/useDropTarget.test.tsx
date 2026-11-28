@@ -12,7 +12,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import type { DropTransfer } from '../../core/dropTransfer.ts';
 import { listenToPagePaste } from '../../core/pagePaste.ts';
-import { useDropTarget } from '../useDropTarget.ts';
+import { useDropTarget } from '../useFileDrop.ts';
 
 import { fileEntry, folderEntry, itemsOf } from './dropEntries.ts';
 
@@ -51,9 +51,9 @@ function Page(props: {
   const outer = useDropTarget(props.page, { takesText: false });
   const inner = useDropTarget(props.panel, { takesText: false });
   return (
-    <div id="page" data-over={outer.over} {...outer.targetProps}>
+    <div id="page" data-over={outer.over} {...outer.handlers}>
       <span id="bar">a bar</span>
-      <div id="panel" data-over={inner.over} {...inner.targetProps}>
+      <div id="panel" data-over={inner.over} {...inner.handlers}>
         <span id="row">a row</span>
       </div>
     </div>
@@ -183,7 +183,7 @@ test('a drop taken asynchronously is told what could not be read once it is take
       },
       { walksFolders: true, onUnread: () => told.push('unread') },
     );
-    return <div id="target" {...target.targetProps} />;
+    return <div id="target" {...target.handlers} />;
   }
   act(() => {
     root.render(<Target />);

@@ -9,7 +9,7 @@
 
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 
-import { tryCapturePointer } from '../../hooks/ui/pointerDrag.ts';
+import { tryCapturePointer } from '../../hooks/ui/followPointer.ts';
 import type { LassoPath } from '../core/lassoPath.ts';
 import type { ScatterSelectionMode } from '../core/scatterSelection.ts';
 
@@ -126,7 +126,7 @@ export interface LassoGesture {
 }
 
 /** The modifier keys the hand making a gesture is holding. */
-export interface GestureModifiers {
+interface GestureModifiers {
   /** Whether Alt is down, which always removes. */
   altKey: boolean;
   /** Whether Shift is down, which always adds. */
@@ -134,7 +134,7 @@ export interface GestureModifiers {
 }
 
 /** Where a booked animation frame is remembered between calls. */
-export interface FrameSlot {
+interface FrameSlot {
   /** The frame's handle, or `null` when none is booked. */
   current: number | null;
 }

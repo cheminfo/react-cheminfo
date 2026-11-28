@@ -55,6 +55,7 @@ test('the family is the thirty-one sites, listed once each', () => {
     'peptide',
     'optics',
     'circuits',
+    'electrochemistry',
     'mechanics',
   ] satisfies SiteId[]);
 });

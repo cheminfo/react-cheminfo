@@ -8,29 +8,30 @@ export type {
   ToolFrameWindow,
   ToolWindowEvent,
 } from './connectTool.ts';
-export { REQUEST_TIMEOUT, connectTool } from './connectTool.ts';
+export { connectTool } from './connectTool.ts';
 export type { Deployment } from './probeDeployment.ts';
-export { PROBE_TIMEOUT, probeDeployment } from './probeDeployment.ts';
+export { probeDeployment } from './probeDeployment.ts';
 export {
   FIGURE_INPUT,
   figureToolDocument,
   loadedFigureStates,
 } from './figureDocument.ts';
+export type {
+  FigureDocumentCell,
+  SiteFigure,
+  SiteFigureOptions,
+} from './siteFigure.ts';
+export { createSiteFigure } from './siteFigure.ts';
 export type { FigureDestination } from './figureForward.ts';
 export { figureDestination, forwardedFigureDocument } from './figureForward.ts';
 export type { FigurePage } from './answerGet.ts';
-export { answerGet } from './answerGet.ts';
-export { figureOutputKey, readFigureOutput } from './figureOutput.ts';
 export type { HostOutputs, OutputPublisher } from './hostOutputs.ts';
+export type { AddedStructure, AddedStructureSource } from './addedStructure.ts';
+export { addedStructureOutputs } from './addedStructure.ts';
 export type { HostSettings } from './hostSettings.ts';
-export { OUTPUT_DELAY, createOutputPublisher } from './hostOutputs.ts';
+export { OUTPUT_DELAY } from './hostOutputs.ts';
 export type { StructureValue } from './hostStructure.ts';
-export {
-  STRUCTURE_KINDS,
-  STRUCTURE_NOTATIONS,
-  hostStructureSource,
-  isStructureValue,
-} from './hostStructure.ts';
+export { STRUCTURE_KINDS } from './hostStructure.ts';
 export type { BandStrength } from './bandStrength.ts';
 export { BAND_STRENGTHS, BAND_STRENGTH_SCHEMA } from './bandStrength.ts';
 export type {
@@ -95,7 +96,6 @@ export {
   MAX_ITEMS,
   MAX_LABEL_LENGTH,
   PROTOCOL_VERSION,
-  isConnect,
   parseRequest,
 } from './protocol.ts';
 export type {
@@ -127,14 +127,18 @@ export { NAME_SCHEMA, SVG_IMAGE_SCHEMA, TABLE_SCHEMA } from './resultKinds.ts';
 export type { InputSelection, LoadedInput } from './selectInputs.ts';
 export { selectInputs } from './selectInputs.ts';
 export type { ToolHelp } from './toolCredits.ts';
-export {
-  MAX_CITED_WORKS,
-  readCitedWorks,
-  readToolHelp,
-} from './toolCredits.ts';
-export { toolAboutUrl, toolPageUrl } from './toolPage.ts';
 export type { ToolHello } from './toolMessages.ts';
-export { readSettingFields } from './toolSettings.ts';
-export { readHello, readToolMessage } from './toolMessages.ts';
 export type { SendOffer, SendTarget } from './sendTargets.ts';
 export { sendTargets } from './sendTargets.ts';
+export { findFigureFile, mayBeFigureFile } from './figureFiles.ts';
+export type { CarriedValueOptions } from './carriedValue.ts';
+export { carriedValue } from './carriedValue.ts';
+export type { FramedSiteOriginOptions } from './framedOrigins.ts';
+export { framedSiteOrigin, localOrigins } from './framedOrigins.ts';
+export type {
+  FigureTool,
+  FigureToolOptions,
+  ScreenFigure,
+  ScreenFigureRegistry,
+} from './figureTool.ts';
+export { createScreenFigure, figureTool } from './figureTool.ts';

@@ -69,10 +69,27 @@ export {
   pickSeeded,
   seedParam,
 } from './seed.ts';
+export { drawRoundRobin, kindSeed } from './roundRobin.ts';
 export type {
   AnswerCheck,
+  AnswerChoice,
   AnswerField,
   Answers,
   FieldCase,
   SeriesTool,
 } from './series.ts';
+export type { KeepProgressOptions, KeptProgress } from './keepProgress.ts';
+export { keepProgress } from './keepProgress.ts';
+export type {
+  KeyedPart,
+  PracticeShareOptions,
+  PracticeShareParts,
+  SeriesShareParts,
+} from './practiceShare.ts';
+export {
+  practiceShareParts,
+  practiceSharePresets,
+  seriesShareParts,
+} from './practiceShare.ts';
+export type { ReadOutcome } from './readOutcome.ts';
+export { readOutcome } from './readOutcome.ts';

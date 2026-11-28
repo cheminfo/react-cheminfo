@@ -1,14 +1,12 @@
 export type { AboutVersionProps } from './AboutVersion.tsx';
 export { AboutVersion } from './AboutVersion.tsx';
-export type { AboutCitationsProps } from './AboutCitations.tsx';
-export { AboutCitations } from './AboutCitations.tsx';
-export type { AboutMaintainersProps } from './AboutMaintainers.tsx';
-export { AboutMaintainers } from './AboutMaintainers.tsx';
 export type { AboutPageProps } from './AboutPage.tsx';
 export { AboutPage } from './AboutPage.tsx';
 export type { AboutProvidedByProps } from './AboutProvidedBy.tsx';
 export { AboutProvidedBy } from './AboutProvidedBy.tsx';
 export type { AboutSectionProps } from './AboutSection.tsx';
+export type { ExternalLinkProps } from './ExternalLink.tsx';
+export { ExternalLink } from './ExternalLink.tsx';
 export { AboutSection } from './AboutSection.tsx';
 export type { AboutSignInProps } from './AboutSignIn.tsx';
 export { AboutSignIn } from './AboutSignIn.tsx';

@@ -1,18 +1,10 @@
 /**
- * The family's interface text — what `chrome.css` sets every page's words in
- * — measured without a browser, so a layout made in a test, in a worker or
- * for a file is the one the page shows.
+ * The family's interface text — what `chrome.css` sets every page's words in,
+ * `FAMILY_FONT` — measured without a browser, so a layout made in a test, in a
+ * worker or for a file is the one the page shows.
  */
 
 import { textWidth } from './metrics.ts';
-
-/**
- * The family's interface font: each platform's system face — SF Pro on
- * macOS, Segoe UI on Windows, Roboto on Android — with Helvetica and Arial
- * after them, as `chrome.css` sets the body.
- */
-export const INTERFACE_FONT =
-  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 /**
  * How much wider the interface face sets a text than the Helvetica metrics

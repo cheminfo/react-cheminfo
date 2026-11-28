@@ -1,10 +1,6 @@
 import { expect, test } from 'vitest';
 
-import {
-  INTERFACE_FACE_SLACK,
-  INTERFACE_FONT,
-  interfaceTextWidth,
-} from '../interfaceText.ts';
+import { INTERFACE_FACE_SLACK, interfaceTextWidth } from '../interfaceText.ts';
 import { textWidth } from '../metrics.ts';
 
 test('figures and words run wider than Helvetica by their own measured slack', () => {
@@ -17,11 +13,5 @@ test('figures and words run wider than Helvetica by their own measured slack', (
   expect(interfaceTextWidth('Find objects', 12, { bold: true })).toBeCloseTo(
     textWidth('Find objects', 12, true) * 1.08,
     12,
-  );
-});
-
-test('the interface font is the stack chrome.css sets the body in', () => {
-  expect(INTERFACE_FONT).toBe(
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
   );
 });

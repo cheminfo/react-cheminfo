@@ -2,20 +2,18 @@ import type { ReactElement } from 'react';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import { OverlayBarButton } from './OverlayBarButton.tsx';
-import {
-  overlayBarGlyphsStyle,
-  overlayBarGroupStyle,
-  overlayBarSideStyle,
-  overlayBarStartStyle,
-} from './overlayBarRowStyles.ts';
 import type { OverlayBarShapeProps } from './overlayBarShape.ts';
-import { naturalRowWidth } from './overlayBarWidths.ts';
 import {
   overlayBarContentStyle,
+  overlayBarGlyphsStyle,
   overlayBarGroundStyle,
+  overlayBarGroupStyle,
   overlayBarRestStyle,
-  overlayCardStyle,
-} from './overlayStyles.ts';
+  overlayBarSideStyle,
+  overlayBarStartStyle,
+} from './overlayBarStyles.ts';
+import { naturalRowWidth } from './overlayBarWidths.ts';
+import { overlayCardStyle } from './overlayStyles.ts';
 import { useOverlaySurface } from './overlaySurface.ts';
 
 /**

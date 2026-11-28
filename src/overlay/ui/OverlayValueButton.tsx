@@ -106,7 +106,7 @@ export function OverlayValueButton(
   const { active = false, disabled = false, disabledReason } = props;
   const { opensMenu = false, onClick, testId, help } = props;
   const { metrics } = useOverlaySurface();
-  const { hovered, focused, handlers } = useOverlayInteraction();
+  const { hovered, handlers } = useOverlayInteraction();
 
   const name = `${label} — ${value}`;
   const why = disabled ? disabledReason : undefined;
@@ -123,7 +123,6 @@ export function OverlayValueButton(
       data-testid={testId}
       style={overlayValueButtonStyle(metrics, {
         hovered,
-        focused,
         active,
         disabled,
       })}

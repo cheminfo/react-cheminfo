@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 
 import {
+  FAMILY_FONT,
   FAMILY_TOKEN_VALUES,
   TOKEN,
   isFamilyToken,
@@ -84,12 +85,21 @@ test("Blueprint's primary intent and muted text are the family's, outside the to
     'utf8',
   );
 
-  expect(laterRootRules(css)[0]).toStrictEqual({
-    '--bp-intent-primary-rest': 'var(--accent, var(--bp-palette-blue-3))',
+  expect(laterRootRules(css)[1]).toStrictEqual({
+    '--bp-intent-primary-rest': 'var(--accent)',
     '--bp-intent-primary-hover':
-      'color-mix( in oklab, var(--accent, var(--bp-palette-blue-3)) 85%, black )',
+      'color-mix(in oklab, var(--accent) 85%, black)',
     '--bp-intent-primary-active':
-      'color-mix( in oklab, var(--accent, var(--bp-palette-blue-3)) 70%, black )',
+      'color-mix(in oklab, var(--accent) 72%, black)',
+    '--bp-intent-primary-disabled':
+      'color-mix(in oklab, var(--accent) 55%, white)',
+    '--bp-typography-color-primary-rest': 'var(--accent)',
+    '--bp-typography-color-primary-hover':
+      'color-mix( in oklab, var(--accent) 85%, black )',
+    '--bp-typography-color-primary-active':
+      'color-mix( in oklab, var(--accent) 72%, black )',
+    '--bp-typography-color-primary-disabled':
+      'color-mix( in oklab, var(--accent) 55%, white )',
   });
   expect(css).toContain(
     '\n.bp6-text-muted {\n  color: var(--text-muted);\n}\n',
@@ -99,7 +109,7 @@ test("Blueprint's primary intent and muted text are the family's, outside the to
 test("Blueprint's own inks are the family's, from a :root rule of their own", () => {
   const css = chromeCss();
 
-  expect(laterRootRules(css)[1]).toStrictEqual({
+  expect(laterRootRules(css)[2]).toStrictEqual({
     '--bp-typography-color-muted': 'var(--text-muted)',
     '--bp-typography-color-default-rest': 'var(--text)',
     '--bp-typography-color-default-disabled': 'var(--text-faint)',
@@ -112,7 +122,7 @@ test("Blueprint's own inks are the family's, from a :root rule of their own", ()
 test('the accent wash is a :root rule of its own, mixed from the accent', () => {
   const css = chromeCss();
 
-  expect(laterRootRules(css)[4]).toStrictEqual({
+  expect(laterRootRules(css)[5]).toStrictEqual({
     '--accent-wash': 'color-mix(in oklab, var(--accent) 12%, var(--surface))',
     '--accent-wash-clear':
       'color-mix(in oklab, var(--accent) 12%, transparent)',
@@ -182,20 +192,13 @@ test('a link inside a sentence of a page is underlined, a link with a role is no
   );
 });
 
-test('a control opting into the focus ring keeps the accent for the keys, solid unless it asks for dashed', () => {
-  const css = chromeCss();
-
-  expect(css).toContain('\n.focus-ring:focus {\n  outline: none;\n}\n');
-  expect(css).toContain(
-    '\n.focus-ring:focus-visible {\n  outline: 2px var(--focus-ring-style, solid) var(--accent);\n  outline-offset: 2px;\n}\n',
-  );
-});
-
 test("a single value's slider is drawn as a range slider is, with no wrapper", () => {
   const css = chromeCss();
   const slider = ':is(.range-slider, .measured-slider)';
 
   expect(css).not.toContain('\n.range-slider .bp6-');
+  // No focus ring, ever: the handle draws none of its own either.
+  expect(css).not.toContain(`${slider} .bp6-slider-handle:focus-visible`);
 
   for (const rule of [
     `${slider} .bp6-slider {\n  min-width: 0;\n}`,
@@ -204,7 +207,6 @@ test("a single value's slider is drawn as a range slider is, with no wrapper", (
     `${slider} .bp6-slider-handle {\n  background: var(--surface);\n  box-shadow:\n    0 0 0 1px var(--accent),\n    var(--shadow-sm);\n}`,
     `${slider} .bp6-slider-handle:hover {\n  background: var(--accent-wash);\n}`,
     `${slider} .bp6-slider-handle.bp6-active {\n  background: color-mix(in oklab, var(--accent) 28%, var(--surface));\n}`,
-    `${slider} .bp6-slider-handle:focus-visible {\n  outline: 2px solid var(--accent);\n  outline-offset: 1px;\n}`,
     `${slider} .bp6-disabled .bp6-slider-handle {\n  background: var(--surface-sunken);\n  box-shadow: 0 0 0 1px var(--border-strong);\n}`,
   ]) {
     expect(css).toContain(`\n${rule}\n`);
@@ -214,18 +216,32 @@ test("a single value's slider is drawn as a range slider is, with no wrapper", (
 test("Blueprint's warning intent is the family's warning, its button in the family's ink", () => {
   const css = chromeCss();
 
-  expect(laterRootRules(css)[2]).toStrictEqual({
+  expect(laterRootRules(css)[3]).toStrictEqual({
     '--bp-intent-warning-rest': 'var(--warning)',
     '--bp-intent-warning-hover':
       'color-mix(in oklab, var(--warning) 85%, black)',
     '--bp-intent-warning-active':
-      'color-mix(in oklab, var(--warning) 70%, black)',
+      'color-mix(in oklab, var(--warning) 72%, black)',
     '--bp-intent-warning-foreground': 'var(--text)',
     '--bp6-button-warning-rest': 'var(--warning)',
   });
   expect(css).toContain(
     '\n.bp6-callout.bp6-intent-warning:not(.bp6-minimal) {\n  background-color: color-mix(in oklab, var(--warning) 10%, white);\n}\n',
   );
+});
+
+test('the family font is the one chrome.css sets on body', () => {
+  const css = chromeCss().replaceAll(/\/\*[\s\S]*?\*\//g, '');
+  const body = css.slice(
+    css.indexOf('body {'),
+    css.indexOf('}', css.indexOf('body {')),
+  );
+  const font = /font-family:(?<stack>[^;]*);/
+    .exec(body)
+    ?.groups?.stack?.trim()
+    .replaceAll(/\s+/g, ' ');
+
+  expect(font).toBe(FAMILY_FONT);
 });
 
 function chromeCss(): string {

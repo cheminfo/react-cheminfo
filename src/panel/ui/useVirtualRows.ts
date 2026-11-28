@@ -6,13 +6,15 @@ import {
   shownExtent,
 } from '../../hooks/ui/revealInScrollers.ts';
 import { useContainerSize } from '../../hooks/ui/useContainerSize.ts';
-import type { DrawnRows } from '../core/rowSpacers.ts';
-import { drawnRows } from '../core/rowSpacers.ts';
+import type { RowPlacement, RowSpacers } from '../core/rowSpacers.ts';
+import { rowSpacers } from '../core/rowSpacers.ts';
 
 import { rowRevealShift } from './rowReveal.ts';
 
-/** Which rows a scrolled table draws, and the empty room around them. */
-export interface VirtualRows extends DrawnRows {
+/** Which rows a virtualised list draws, and the empty room around them. */
+export interface VirtualRows extends RowSpacers {
+  /** The indices of the rows to draw, in the order they are listed. */
+  indices: number[];
   /**
    * What a drawn row reports its height through, as its `ref`. A row also has
    * to carry `data-index`, which is how the measurement finds its way back to
@@ -23,6 +25,10 @@ export interface VirtualRows extends DrawnRows {
    * same way.
    */
   measure: (node: HTMLElement | null) => void;
+}
+
+/** The rows of a table scrolled in a region of its own, and how one is brought into view. */
+export interface ScrolledRows extends VirtualRows {
   /**
    * Bring a row into view, as a list follows what is chosen elsewhere: when
    * any part of it is hidden — under the header, past the region's edge,
@@ -35,7 +41,7 @@ export interface VirtualRows extends DrawnRows {
   reveal: (index: number, options?: RevealRowOptions) => void;
 }
 
-/** How {@link VirtualRows.reveal} brings a row in. */
+/** How {@link ScrolledRows.reveal} brings a row in. */
 export interface RevealRowOptions {
   /**
    * Leave still every box around the region the pointer is over: a category
@@ -89,7 +95,7 @@ export function useVirtualRows(
   count: number,
   estimatedRowHeight: number,
   options: VirtualRowsOptions = {},
-): VirtualRows {
+): ScrolledRows {
   const head = useContainerSize(options.head ?? NO_HEAD, {
     box: 'border-box',
   }).height;
@@ -124,14 +130,38 @@ export function useVirtualRows(
   }
 
   return {
-    ...drawnRows(
+    ...virtualRowsOf(
       virtualizer.getVirtualItems(),
       virtualizer.getTotalSize(),
+      virtualizer.measureElement,
       head,
     ),
-    measure: virtualizer.measureElement,
     reveal,
   };
+}
+
+/**
+ * The rows a virtualiser drew, as the table draws them: their indices and the
+ * spacers standing in for the others.
+ * @param drawn - The rows the virtualiser drew, in order.
+ * @param total - How tall the whole list is, in pixels.
+ * @param measure - What a drawn row reports its height through.
+ * @param margin - How far below the top of what scrolls it the list starts:
+ *   the header it scrolls under, or how far down the page it begins for rows
+ *   placed from the top of the document (`rowSpacers`). Defaults to `0`.
+ * @returns See {@link VirtualRows}.
+ */
+export function virtualRowsOf(
+  drawn: ReadonlyArray<RowPlacement & { index: number }>,
+  total: number,
+  measure: (node: HTMLElement | null) => void,
+  margin = 0,
+): VirtualRows {
+  const indices = new Array<number>(drawn.length);
+  for (let position = 0; position < drawn.length; position++) {
+    indices[position] = (drawn[position] as { index: number }).index;
+  }
+  return { indices, ...rowSpacers(drawn, total, margin), measure };
 }
 
 /** What a list with no header measures: nothing. */
@@ -144,4 +174,4 @@ const NO_HEAD: RefObject<HTMLElement | null> = { current: null };
  * of what was drawn before the next render has run, and enough to cover the
  * header the list is offset by.
  */
-const OVERSCAN = 12;
+export const OVERSCAN = 12;

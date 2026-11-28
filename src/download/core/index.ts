@@ -51,6 +51,7 @@ export {
 } from './pageFigureSource.ts';
 export type { SvgSize } from './svgMarkup.ts';
 export { svgAttribute, svgRootTag, svgSizeInPoints } from './svgMarkup.ts';
+export { pointsSvgFigure } from './pointsSvgFigure.ts';
 export type { RasterFigureSource } from './croppedMarkup.ts';
 export {
   croppedSvgMarkup,
@@ -62,6 +63,7 @@ export { cssTokenNames, resolveCssTokens } from './cssTokens.ts';
 export {
   blobDataUrl,
   bytesDataUrl,
+  dataUrlBytes,
   svgDataUrl,
   svgOfDataUrl,
 } from './dataUrl.ts';
@@ -119,10 +121,15 @@ export {
   figurePixels,
   figureScaleFits,
   figureScaleLabel,
-  formatFigurePixels,
 } from './figureScale.ts';
 export type { FigureSvg, FigureSvgOptions } from './figureSvg.ts';
 export { FIGURE_SVG_TYPE, figureSvg } from './figureSvg.ts';
+export type { FigureColors } from './figureColors.ts';
+export {
+  FIGURE_COLORS,
+  recolorFigureMarkup,
+  recoloredFigure,
+} from './figureColors.ts';
 export type {
   FigurePiece,
   FigureSvgDocumentOptions,
@@ -155,10 +162,11 @@ export {
 export { sanitizeFileName } from './sanitizeFileName.ts';
 export { urlFileName } from './urlFileName.ts';
 
-export { drawingIn, stackDrawings } from './stackedDrawing.ts';
 export type { SvgBox } from './svgBounds.ts';
-export { CONTENT_ATTRIBUTE, contentBox, elementBox } from './svgBounds.ts';
+export { CONTENT_ATTRIBUTE, contentBox } from './svgBounds.ts';
 export { SVG_NAMESPACE } from './svgNamespace.ts';
+export type { StandaloneSvgOptions } from './standaloneSvg.ts';
+export { standaloneSvg } from './standaloneSvg.ts';
 export type { PngOptions } from './svgToPng.ts';
 export { svgToPng } from './svgToPng.ts';
 export type { SvgDocumentOptions } from './svgToString.ts';

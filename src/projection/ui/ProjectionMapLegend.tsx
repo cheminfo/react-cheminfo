@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { useMemo } from 'react';
 
 import { useChartFrame } from '../../chart/ui/chartFrameContext.ts';
 import type { OverlayLegendEntry } from '../../overlay/ui/OverlayLegend.tsx';
@@ -57,12 +58,9 @@ export function ProjectionMapLegend(
   const frame = useChartFrame();
 
   const plot = frame?.plot ?? projectionPlotArea(width, height);
-  const corner = projectionMapCorner(
-    cloud,
-    xDomain,
-    yDomain,
-    plot.width,
-    plot.height,
+  const corner = useMemo(
+    () => projectionMapCorner(cloud, xDomain, yDomain, plot.width, plot.height),
+    [cloud, xDomain, yDomain, plot.width, plot.height],
   );
 
   return (

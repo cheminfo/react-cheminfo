@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 import { act } from 'react';
-import type { Root } from 'react-dom/client';
-import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
+import { host, mountRoot, root, unmountRoot } from '../../../__tests__/root.ts';
 import type { AboutContent } from '../../../about/core/about.ts';
 import { createTabRouter } from '../../../router/core/tabRouter.ts';
 import type { SiteShellProps } from '../SiteShell.tsx';
@@ -21,22 +20,13 @@ const NAV = [
   { id: 'lewis', label: 'Lewis', href: '/lewis' },
 ];
 
-let host: HTMLDivElement;
-let root: Root;
-
 beforeEach(() => {
-  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('ResizeObserver', NoResizeObserver);
-  host = document.createElement('div');
-  document.body.append(host);
-  root = createRoot(host);
+  mountRoot();
 });
 
 afterEach(() => {
-  act(() => {
-    root.unmount();
-  });
-  host.remove();
+  unmountRoot();
   globalThis.history.replaceState(null, '', '/');
   vi.unstubAllGlobals();
 });
@@ -107,15 +97,32 @@ test('a framed page is the page alone', () => {
   );
 });
 
-test('a workbench’s shell fills the window; a page’s scrolls', () => {
-  render({ fillWindow: true });
-  const workbench = host.querySelector('.site-shell')?.className;
-  render({});
+test('a workbench fills the window, its page a column', () => {
+  render({ fit: true, mainClassName: 'bench-main' });
 
-  expect([
-    workbench,
-    host.querySelector('.site-shell')?.className,
-  ]).toStrictEqual(['site-shell site-shell--window', 'site-shell']);
+  expect(host.querySelector('.site-shell')?.className).toBe(
+    'site-shell site-shell--fit',
+  );
+  expect(host.querySelector('main')?.className).toBe(
+    'site-shell__main site-shell__main--fit bench-main',
+  );
+});
+
+test('a workbench whose panes sit in the page lays it out as a row', () => {
+  render({ fit: 'row', width: 'full' });
+
+  expect(host.querySelector('.site-shell')?.className).toBe(
+    'site-shell site-shell--fit',
+  );
+  expect(host.querySelector('main')?.className).toBe(
+    'site-shell__main site-shell__main--full site-shell__main--fit site-shell__main--fit-row',
+  );
+});
+
+test('a page that grows keeps the shell as it is', () => {
+  render({ fit: false });
+
+  expect(host.querySelector('.site-shell')?.className).toBe('site-shell');
 });
 
 test('a site routing its own About keeps its page on show', () => {
@@ -134,6 +141,17 @@ test('a page bringing its own main landmark is drawn in a div', () => {
 
   expect(host.querySelector('main')).toBeNull();
   expect(host.querySelector('[data-testid="page-api"]')?.tagName).toBe('DIV');
+});
+
+test('a full-width workbench fills the window, its page a column with no gutter', () => {
+  render({ fit: true, width: 'full', mainClassName: 'bench-main' });
+
+  expect(host.querySelector('.site-shell')?.className).toBe(
+    'site-shell site-shell--fit',
+  );
+  expect(host.querySelector('main')?.className).toBe(
+    'site-shell__main site-shell__main--full site-shell__main--fit bench-main',
+  );
 });
 
 test('a link hiding the tabs empties the bar of its pages only', () => {

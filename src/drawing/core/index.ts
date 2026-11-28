@@ -16,6 +16,20 @@ export {
   zoomOfShare,
   zoomShare,
 } from './camera.ts';
+export { grownBox, pointsAttribute, roundPoint } from './boxes.ts';
+export {
+  halfWidthAt,
+  heldVolume,
+  levelForVolume,
+  volumeBelow,
+} from './vesselVolume.ts';
+export type {
+  CameraZoom,
+  FittedCamera,
+  FittedCameraOptions,
+  ViewSize,
+} from './fittedCamera.ts';
+export { createCameraZoom, createFittedCamera } from './fittedCamera.ts';
 export type {
   DrawText,
   TextAlign,
@@ -33,7 +47,7 @@ export {
 } from './captions.ts';
 export type { ChemicalRange } from './chemicalText.ts';
 export type { DashPattern, LineDash } from './dashes.ts';
-export { LINE_DASHES, isLineDash } from './dashes.ts';
+export { isLineDash } from './dashes.ts';
 export { HALO, haloStrokeWidth, haloText } from './halo.ts';
 export { chemicalRanges } from './chemicalText.ts';
 export type { CubicPiece, CurveControl } from './curves.ts';
@@ -51,6 +65,21 @@ export {
   withPointAt,
   withoutPoint,
 } from './curveShape.ts';
+export type {
+  InHand,
+  InHandOptions,
+  PaletteDragEvent,
+  PaletteDragProps,
+  PalettePointerEvent,
+  PaletteTransfer,
+  PaletteTransferOptions,
+} from './paletteGesture.ts';
+export {
+  createInHand,
+  createPaletteTransfer,
+  paletteClick,
+  startPaletteDrag,
+} from './paletteGesture.ts';
 export type { PickerType } from '../../storage/core/fileAccess.ts';
 export {
   chooseOpenFile,
@@ -64,7 +93,6 @@ export {
   DRAWING_FONT,
   FONTS,
 } from './fonts.ts';
-export { formulaParts } from './formulaText.ts';
 export { angleTo, normalizeAngle, polar, snapAngle } from './angles.ts';
 export {
   boundsOf,
@@ -100,12 +128,6 @@ export {
   transformGraphic,
 } from './graphicEdits.ts';
 export type { GradientKind, GraphicGradient } from './graphicGradients.ts';
-export {
-  gradientAngle,
-  gradientCentre,
-  movedGradientCentre,
-  parseGradient,
-} from './graphicGradients.ts';
 export { distanceToGraphic } from './graphicOutline.ts';
 export type {
   DrawBoxGraphic,
@@ -116,7 +138,6 @@ export type {
   NewGraphic,
 } from './graphics.ts';
 export {
-  boxTurn,
   graphicCorners,
   isBoxGraphic,
   isClosedGraphic,
@@ -135,7 +156,6 @@ export type {
   ObjectSelection,
 } from './objects.ts';
 export {
-  isObjectOf,
   mapObjects,
   objectOf,
   objectsOf,
@@ -172,12 +192,20 @@ export {
 export type { PageDirection, PageStops, PageStopsInput } from './pageStops.ts';
 export { NO_STOPS, pageStops, pagesInOrder } from './pageStops.ts';
 export type { LabelReferent } from './labelReferent.ts';
-export { isReferentKey, parseLabelReferent } from './labelReferent.ts';
-export { PALETTE, isColor, joinColor, shadeOf, splitColor } from './palette.ts';
+export { isReferentKey } from './labelReferent.ts';
+export {
+  PALETTE,
+  isColor,
+  joinColor,
+  shadeOf,
+  splitColor,
+  tintOf,
+} from './palette.ts';
 export type { DrawPicture, PicturePatch, TurnedBox } from './pictures.ts';
 export {
   MAX_PICTURE_SOURCE,
   MIN_PICTURE_SIDE,
+  centredPicture,
   drawingToPicture,
   isPictureSource,
   normalizeDegrees,
@@ -195,18 +223,11 @@ export {
   IS_MAC,
   MOD_KEY,
   hasModifier,
-  isApplePlatform,
   shortcutText,
 } from './platform.ts';
 export type { Script, Span } from './richText.ts';
-export {
-  applyChemistry,
-  mergeGlyphs,
-  parseRichText,
-  readRichText,
-} from './richText.ts';
+export { applyChemistry, mergeGlyphs, parseRichText } from './richText.ts';
 export type { Glyph } from './richTextMarks.ts';
-export { MAX_RUN_SIZE, readMarks } from './richTextMarks.ts';
 export { writeRichText } from './richTextWriter.ts';
 export type { CurveDragOptions, CurveHandle } from './shapeHandles.ts';
 export {
@@ -239,11 +260,7 @@ export {
   frameTransform,
   framedBox,
 } from './selectionFrame.ts';
-export {
-  hasLatinLetter,
-  latinToGreek,
-  symbolFontToUnicode,
-} from './symbolFont.ts';
+export { symbolFontToUnicode } from './symbolFont.ts';
 export type { Similarity } from './transform.ts';
 export {
   mapCurve,
@@ -258,7 +275,26 @@ export {
   isKeyOf,
   isOneOf,
   isRecord,
-} from './values.ts';
+} from '../../values/core/values.ts';
 export { along, leftOf, turnAbout, unit } from './vectors.ts';
 export type { UndoHistory, UndoHistoryOptions } from './undoHistory.ts';
 export { createUndoHistory } from './undoHistory.ts';
+export { fitSize, isForeignSvg, svgAsImage } from './foreignSvg.ts';
+export type { XmlElement } from './xmlTree.ts';
+export {
+  attributeOf,
+  childrenOf,
+  descendantsOf,
+  readXmlTree,
+  startsWithRoot,
+  withoutByteOrderMark,
+} from './xmlTree.ts';
+export type { PictureHandle } from './pictureHandles.ts';
+export {
+  dragPictureHandle,
+  pictureHandleAt,
+  pictureHandleCursor,
+  pictureHandles,
+} from './pictureHandles.ts';
+export type { TypedAhead } from './captionTypeAhead.ts';
+export { NOTHING_TYPED, typedCaptionText } from './captionTypeAhead.ts';

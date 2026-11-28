@@ -19,6 +19,8 @@ export type {
 } from './editorChange.ts';
 export type { StructureLabels, StructureProps } from './structureProps.ts';
 export { Structure } from './Structure.tsx';
+export type { StructureFilterSectionProps } from './StructureFilterSection.tsx';
+export { StructureFilterSection } from './StructureFilterSection.tsx';
 export type { StructureEditorProps } from './StructureEditor.tsx';
 export { StructureEditor } from './StructureEditor.tsx';
 export type { StructureDropProps } from './StructureDrop.tsx';
@@ -27,6 +29,8 @@ export type { StructureEditorHelpProps } from './StructureEditorHelp.tsx';
 export { StructureEditorHelp } from './StructureEditorHelp.tsx';
 export type { StructureSearchDialogProps } from './StructureSearchDialog.tsx';
 export { StructureSearchDialog } from './StructureSearchDialog.tsx';
+export type { StructureSearchPanelProps } from './StructureSearchPanel.tsx';
+export { StructureSearchPanel } from './StructureSearchPanel.tsx';
 export type { StructureSearchModeLabel } from './useStructureSearchModes.ts';
 export { useStructureSearchModes } from './useStructureSearchModes.ts';
 export type { StructureExportDialogProps } from './StructureExportDialog.tsx';

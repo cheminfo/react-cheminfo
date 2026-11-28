@@ -26,6 +26,15 @@ test('a sub-second duration is written in milliseconds, and under a minute with 
   expect(formatDuration(-1, { subSecond: true })).toBe('–');
 });
 
+test('the tenth of a short duration takes the decimal separator of the page', () => {
+  expect(
+    formatDuration(12_345, { subSecond: true, style: 'spaced' }, 'fr'),
+  ).toBe('12,3\u00A0s');
+  expect(formatDuration(999.6, { subSecond: true }, 'de')).toBe('1,0s');
+  expect(formatDuration(200_000, { subSecond: true }, 'fr')).toBe('3m 20s');
+  expect(formatDuration(2345, { subSecond: true }, 'en')).toBe('2.3s');
+});
+
 test('a size is written in the largest unit that keeps it under a thousand', () => {
   expect(formatBytes(0)).toBe('0\u00A0B');
   expect(formatBytes(512)).toBe('512\u00A0B');
@@ -43,11 +52,11 @@ test('bytes stay whole, and the decimal is dropped once the number reaches a hun
 });
 
 test('a size counted in thousands, as a download page writes it', () => {
-  expect(formatBytes(999, { base: 1000 })).toBe('999\u00A0B');
-  expect(formatBytes(1000, { base: 1000 })).toBe('1.0\u00A0kB');
-  expect(formatBytes(59_400_000, { base: 1000 })).toBe('59.4\u00A0MB');
+  expect(formatBytes(999, 'en', { base: 1000 })).toBe('999\u00A0B');
+  expect(formatBytes(1000, 'en', { base: 1000 })).toBe('1.0\u00A0kB');
+  expect(formatBytes(59_400_000, 'en', { base: 1000 })).toBe('59.4\u00A0MB');
   expect(formatBytes(59_400_000)).toBe('56.6\u00A0MB');
-  expect(formatBytes(150_000_000, { base: 1000 })).toBe('150\u00A0MB');
+  expect(formatBytes(150_000_000, 'en', { base: 1000 })).toBe('150\u00A0MB');
 });
 
 test('a size that is missing, negative or not a number reads as the missing marker', () => {

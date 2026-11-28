@@ -12,12 +12,11 @@
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { useCallback, useState } from 'react';
 
-import { drawnRows } from '../core/rowSpacers.ts';
-
 import type { VirtualRows } from './useVirtualRows.ts';
+import { OVERSCAN, virtualRowsOf } from './useVirtualRows.ts';
 
 /** The rows to draw, and what the list reports its own position through. */
-export interface VirtualWindowRows extends Omit<VirtualRows, 'reveal'> {
+export interface VirtualWindowRows extends VirtualRows {
   /**
    * What the element holding the rows reports its position through, as its
    * `ref`. Without it every offset is reckoned from the top of the document and
@@ -63,21 +62,12 @@ export function useVirtualWindowRows(
   });
 
   return {
-    ...drawnRows(
+    ...virtualRowsOf(
       virtualizer.getVirtualItems(),
       virtualizer.getTotalSize(),
+      virtualizer.measureElement,
       scrollMargin,
     ),
-    measure: virtualizer.measureElement,
     measureList,
   };
 }
-
-/**
- * How many rows are drawn beyond each end of the window.
- *
- * The same reasoning as `useVirtualRows`, and the same number: enough that a
- * wheel gesture never reaches the edge of what was drawn before the next render
- * has run.
- */
-const OVERSCAN = 12;

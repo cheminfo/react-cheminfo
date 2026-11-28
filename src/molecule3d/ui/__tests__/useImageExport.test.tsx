@@ -12,8 +12,8 @@ import { createRoot } from 'react-dom/client';
 import type { MockInstance } from 'vitest';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
+import type { ImageSize } from '../../../download/core/croppedMarkup.ts';
 import { pngDpi } from '../../../download/core/pngDpi.ts';
-import type { ImageSize } from '../../core/exportImage.ts';
 import type { SceneCapture } from '../exportMoleculeImage.ts';
 import type { ImageExport } from '../useImageExport.ts';
 import { useImageExport } from '../useImageExport.ts';
@@ -147,6 +147,16 @@ test('a page handing the picture on gets the figure as an SVG and the picture as
   expect(png?.type).toBe('image/png');
   expect(
     pngDpi(new Uint8Array((await png?.arrayBuffer()) ?? new ArrayBuffer(0))),
+  ).toBe(288);
+});
+
+test('a saved picture states the resolution it was rendered at, as its copy does', async () => {
+  mount(container);
+
+  const file = await exported()?.imageFile('png', 3);
+
+  expect(
+    pngDpi(new Uint8Array((await file?.arrayBuffer()) ?? new ArrayBuffer(0))),
   ).toBe(288);
 });
 

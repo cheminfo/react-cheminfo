@@ -31,38 +31,6 @@ export interface RowSpacers {
   after: number;
 }
 
-/** A row a virtualiser lays out to be drawn: where it is in the list, and where it sits. */
-export interface VirtualRowItem extends RowPlacement {
-  /** Its place in the list's order. */
-  index: number;
-}
-
-/** The rows a virtualised table draws, and the empty room around them. */
-export interface DrawnRows extends RowSpacers {
-  /** The indices of the rows to draw, in the order they are listed. */
-  indices: number[];
-}
-
-/**
- * The rows a virtualiser lays out, as a table draws them: their indices, and
- * the spacers standing in for every other row.
- * @param items - The rows laid out, in order, as the virtualiser places them.
- * @param total - How tall the whole list is, in pixels: the virtualiser's
- *   total size, which leaves the scroll margin out.
- * @param scrollMargin - How far below the top of what scrolls it the list
- *   starts, in pixels: what the virtualiser was told its scroll margin is.
- * @returns The indices to draw, and the height of each spacer.
- */
-export function drawnRows(
-  items: readonly VirtualRowItem[],
-  total: number,
-  scrollMargin: number,
-): DrawnRows {
-  const indices: number[] = [];
-  for (const item of items) indices.push(item.index);
-  return { indices, ...rowSpacers(items, total, scrollMargin) };
-}
-
 /**
  * The height of the empty row above the drawn rows and of the one below.
  *
@@ -73,15 +41,16 @@ export function drawnRows(
  * measures nothing because it is showing nothing.
  * @param drawn - The rows being drawn, in order.
  * @param total - How tall the whole list is, in pixels.
- * @param scrollMargin - How far below the top of what scrolls it the list
- *   starts, which the rows' places count and the spacers do not: 0, the
- *   default, for a list at the very top.
+ * @param margin - How far below the top of what scrolls it the list starts —
+ *   under a header sticking to the region's top, or further down the page when
+ *   the rows are placed from the top of the document —, which the rows' places
+ *   count and the spacers do not. Defaults to `0`, for a list at the very top.
  * @returns The height of each spacer.
  */
 export function rowSpacers(
   drawn: readonly RowPlacement[],
   total: number,
-  scrollMargin = 0,
+  margin = 0,
 ): RowSpacers {
   const first = drawn[0];
   const last = drawn.at(-1);
@@ -89,7 +58,7 @@ export function rowSpacers(
     return { before: 0, after: Math.max(0, total) };
   }
   return {
-    before: first.start - scrollMargin,
-    after: Math.max(0, total - (last.end - scrollMargin)),
+    before: first.start - margin,
+    after: Math.max(0, total - (last.end - margin)),
   };
 }

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactElement } from 'react';
 
+import { useChromeT } from '../../i18n/ui/useT.ts';
 import type { OverlayMetrics } from '../core/overlayMetrics.ts';
 import type { OverlayCardPlacementOptions } from '../core/placeOverlayCard.ts';
 
@@ -100,6 +101,7 @@ export function OverlayReadout(props: OverlayReadoutProps): ReactElement {
     testId,
     avoid,
   } = props;
+  const t = useChromeT();
   const { metrics } = useOverlaySurface();
   const { attach, style } = useMeasuredPlacement({
     pointerX: x,
@@ -123,7 +125,7 @@ export function OverlayReadout(props: OverlayReadoutProps): ReactElement {
       title={title}
       rows={readoutLines(written)}
       footer={
-        hidden === 0 ? undefined : `+ ${hidden} more — click to keep this open`
+        hidden === 0 ? undefined : t('overlay.moreRows', { count: hidden })
       }
       onDismiss={pinned ? onUnpin : undefined}
       style={{

@@ -7,14 +7,19 @@ import {
   useState,
 } from 'react';
 
-import type { PointerDragHandlers } from './pointerDrag.ts';
-import { startPointerDrag } from './pointerDrag.ts';
+import type { PointerDragEnd } from './followPointer.ts';
+import { followPress } from './followPointer.ts';
 import { createPointerDrags } from './pointerDrags.ts';
 
 /** What {@link usePointerDrag} asks of a press, and tells of its drag. */
-export interface PointerDragOptions<
-  THandle = undefined,
-> extends PointerDragHandlers {
+export interface PointerDragOptions<THandle = undefined> {
+  /** The pointer moved, still pressed (`DragHandlers.move`). */
+  onMove: (event: PointerEvent) => void;
+  /**
+   * The drag ended, and how (`DragHandlers.end`).
+   * @default undefined — not told
+   */
+  onEnd?: (ended: PointerDragEnd, event: PointerEvent | null) => void;
   /**
    * The button a drag is pressed with: a press of any other starts none.
    * @default 0 — the main button: a left click, a finger, a pen's tip
@@ -60,7 +65,7 @@ export function usePointerDrag<THandle = undefined>(
   useLayoutEffect(() => {
     latest.current = options;
   });
-  const [drags] = useState(() => createPointerDrags(startPointerDrag));
+  const [drags] = useState(() => createPointerDrags(followPress));
   useEffect(() => () => drags.stop(), [drags]);
   const pressHandle = useCallback(
     (press: ReactPointerEvent<Element>, handle?: THandle) => {
@@ -68,8 +73,8 @@ export function usePointerDrag<THandle = undefined>(
       if (drags.count() > 0 || press.button !== button) return;
       if (onPress !== undefined && !onPress(press, handle)) return;
       drags.follow(press, {
-        onMove: (event) => latest.current.onMove(event),
-        onEnd: (ended, event) => latest.current.onEnd?.(ended, event),
+        move: (event) => latest.current.onMove(event),
+        end: (ended, event) => latest.current.onEnd?.(ended, event),
       });
     },
     [drags],

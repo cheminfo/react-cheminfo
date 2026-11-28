@@ -6,8 +6,6 @@ export {
   readJsonFile,
   writeArchive,
 } from './backupFiles.ts';
-export type { BackupManifest } from './backupManifest.ts';
-export { BACKUP_MANIFEST, readBackupManifest } from './backupManifest.ts';
 export type {
   BackupDrafts,
   RestoredBackup,
@@ -15,9 +13,11 @@ export type {
   SiteBackupOptions,
 } from './siteBackup.ts';
 export { createSiteBackup } from './siteBackup.ts';
+export type { BackupEntryCodec } from './backupEntries.ts';
+export { JSON_ENTRIES } from './backupEntries.ts';
 export type { Autosave, AutosaveOptions } from './createAutosave.ts';
 export { createAutosave } from './createAutosave.ts';
-export type { DocumentManifest } from './documentManifest.ts';
+export type { DocumentManifest } from './siteDocument.ts';
 export { readArchiveManifest } from './documentManifest.ts';
 export type { RestoreGuard } from './createRestoreGuard.ts';
 export { createRestoreGuard } from './createRestoreGuard.ts';
@@ -37,11 +37,7 @@ export type {
   SavedDocuments,
   SavedDocumentsOptions,
 } from './createSavedDocuments.ts';
-export {
-  MAX_DOCUMENT_NAME,
-  createSavedDocuments,
-  nameKey,
-} from './createSavedDocuments.ts';
+export { createSavedDocuments } from './createSavedDocuments.ts';
 export { documentFigure, openedFigureSvg } from './documentFigure.ts';
 export type {
   SiteDocument,
@@ -49,20 +45,13 @@ export type {
   WriteSiteDocumentOptions,
 } from './siteDocument.ts';
 export {
-  DOCUMENT_FORMAT,
   readSiteDocument,
   siteDocumentExtension,
   siteDocumentName,
   writeSiteDocument,
 } from './siteDocument.ts';
 export type { WorkspaceRecord } from './workspaceFile.ts';
-export {
-  WORKSPACE_FORMAT,
-  readWorkspaceText,
-  readWorkspaceValue,
-  workspaceFileName,
-  writeWorkspaceText,
-} from './workspaceFile.ts';
+export { readWorkspaceText, writeWorkspaceText } from './workspaceFile.ts';
 export type {
   BuiltinWorkspace,
   WorkspaceSource,
@@ -83,7 +72,6 @@ export { createDocumentSaver } from './createDocumentSaver.ts';
 export type { DocumentPlace, PlaceKind } from './documentPlace.ts';
 export { documentPlace, placeKind } from './documentPlace.ts';
 export type { MoveOutcome, MoveToFolderOptions } from './moveToFolder.ts';
-export { moveToFolder } from './moveToFolder.ts';
 export type {
   Draft,
   DraftFile,
@@ -91,7 +79,7 @@ export type {
   DraftStoreOptions,
 } from './createDraftStore.ts';
 export { createDraftStore } from './createDraftStore.ts';
-export { DRAFT_LIMIT, draftsToForget, isSavedAsIs } from './draftFiles.ts';
+export { DRAFT_LIMIT } from './draftFiles.ts';
 export type {
   DraftCells,
   DraftSession,
@@ -99,6 +87,18 @@ export type {
   DraftStatus,
 } from './draftSessionTypes.ts';
 export { createDraftSession } from './createDraftSession.ts';
+export type {
+  EditorDocuments,
+  EditorDocumentsOptions,
+} from './editorDocuments.ts';
+export { createEditorDocuments } from './editorDocuments.ts';
+export type {
+  LinkWorkspacesOptions,
+  LinkedWorkspaces,
+} from './linkWorkspaces.ts';
+export { linkWorkspaces } from './linkWorkspaces.ts';
+export type { KeepDraftOptions } from './draftKeeping.ts';
+export { createDraftStatus } from './draftKeeping.ts';
 export type { FolderEntry, SiteFolder } from './createSiteFolder.ts';
 export { createSiteFolder } from './createSiteFolder.ts';
 export type {
@@ -109,16 +109,12 @@ export type {
   SaveTarget,
   SignalTools,
 } from './documentFile.ts';
-export { SAVE_TARGETS } from './documentFile.ts';
 export type { PickerType } from './fileAccess.ts';
 export {
-  browserPicksFiles,
   canPickFiles,
   canPickFolders,
-  chooseFolder,
   chooseOpenFile,
   chooseSaveFile,
-  freeFileName,
   hasAccess,
   mayAccess,
   writeFile,

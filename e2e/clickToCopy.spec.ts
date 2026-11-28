@@ -1,6 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { readClipboardText } from '../src/host/testing/chatFrame.ts';
+
 import { openStory } from './story.ts';
 
 /**
@@ -12,7 +14,7 @@ import { openStory } from './story.ts';
  */
 async function copiedText(page: Page, value: Locator): Promise<string> {
   await expect(value).toHaveAttribute('data-copy', 'copied');
-  return page.evaluate(() => navigator.clipboard.readText());
+  return readClipboardText(page);
 }
 
 /** The cursor drawn over a copyable value: a pointer carrying a clipboard. */
@@ -66,6 +68,23 @@ test('Enter copies a focused value, as a click does', async ({ page }) => {
   await page.keyboard.press('Enter');
 
   expect(await copiedText(page, value)).toBe('C=CC=O');
+});
+
+test('a value focused from the keyboard draws no focus ring', async ({
+  page,
+}) => {
+  await openStory(page, 'clipboard-clicktocopy--default');
+  const value = page.getByRole('button', { name: 'C=CC=O' });
+
+  // A key first, so the browser counts the focus that follows as the
+  // keyboard's: the one case that used to draw a ring.
+  await page.keyboard.press('Tab');
+  await value.focus();
+
+  expect(await value.evaluate((node) => node.matches(':focus-visible'))).toBe(
+    true,
+  );
+  await expect(value).toHaveCSS('outline-style', 'none');
 });
 
 test('a table cell copies its own value', async ({ page }) => {

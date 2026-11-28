@@ -138,6 +138,88 @@ export async function readArchive(file: Blob): Promise<ArchiveFile[]> {
 }
 
 /**
+ * A file of an archive read as JSON.
+ * @param file - The file, or nothing.
+ * @returns What it holds; undefined when it is missing or not JSON.
+ */
+export function readArchiveJson(file: ArchiveFile | undefined): unknown {
+  return file === undefined ? undefined : readJsonText(file.text());
+}
+
+/**
+ * The text of an archive's file read as JSON: a `manifest.json` written by
+ * some other program is not one of the family's.
+ * @param text - The file's text.
+ * @returns What it holds; undefined when it is not JSON.
+ * @throws {Error} What parsing threw, when it is not a syntax error.
+ */
+export function readJsonText(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    if (error instanceof SyntaxError) return undefined;
+    throw error;
+  }
+}
+
+/**
+ * The files of an archive by their path.
+ * @param files - The files.
+ * @returns Each file under its path.
+ */
+export function filesByPath(
+  files: readonly ArchiveFile[],
+): Map<string, ArchiveFile> {
+  const byPath = new Map<string, ArchiveFile>();
+  for (const file of files) byPath.set(file.path, file);
+  return byPath;
+}
+
+/**
+ * The `manifest.json` nearest the top of an archive that reads, in any folder,
+ * so an archive unzipped and zipped again inside a folder still opens.
+ * @param files - The files of the archive.
+ * @param read - What makes a manifest of parsed JSON, or refuses it.
+ * @returns The manifest, with the folder its paths start from; undefined when
+ *   no `manifest.json` reads.
+ */
+export function findArchiveManifest<T>(
+  files: readonly ArchiveFile[],
+  read: (value: unknown) => T | undefined,
+): { manifest: T; folder: string } | undefined {
+  for (const candidate of manifestCandidates(files)) {
+    const manifest = read(readArchiveJson(candidate));
+    if (manifest !== undefined) {
+      return {
+        manifest,
+        folder: candidate.path.slice(0, -MANIFEST_NAME.length),
+      };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The entries of an archive that may be its manifest, the shallowest first:
+ * the order {@link findArchiveManifest} reads them in, for a reader that
+ * reads one entry at a time.
+ * @param entries - The archive's entries, by path.
+ * @returns The ones named `manifest.json`, at the root or in a folder.
+ */
+export function manifestCandidates<TEntry extends { path: string }>(
+  entries: readonly TEntry[],
+): TEntry[] {
+  return entries
+    .filter(
+      ({ path }) =>
+        path === MANIFEST_NAME || path.endsWith(`/${MANIFEST_NAME}`),
+    )
+    .toSorted((a, b) => a.path.length - b.path.length);
+}
+
+const MANIFEST_NAME = 'manifest.json';
+
+/**
  * Read a JSON backup.
  * @param file - The file the visitor picked.
  * @returns What it holds, not yet checked.

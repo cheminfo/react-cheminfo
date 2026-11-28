@@ -9,6 +9,7 @@ export type {
 export { ExerciseLevelTag, ExerciseStatusIcon } from './ExerciseTags.tsx';
 export {
   LEVEL_INTENT,
+  LEVEL_NAME_KEY,
   LEVEL_ORDER,
   STATUS_ICON,
   STATUS_INTENT,
@@ -64,6 +65,11 @@ export { ExerciseList } from './ExerciseList.tsx';
 export type { ExerciseSeriesProps } from './ExerciseSeries.tsx';
 export { ExerciseSeries } from './ExerciseSeries.tsx';
 export type {
+  RoutedSeriesOptions,
+  RoutedSeriesProps,
+} from './useRoutedSeries.ts';
+export { useRoutedSeries } from './useRoutedSeries.ts';
+export type {
   AnswerInputProps,
   QuestionCardProps,
   QuestionRendering,
@@ -73,3 +79,7 @@ export { SERIES_COUNTS } from './seriesCounts.ts';
 export { useAttemptRecords } from './useAttemptRecords.ts';
 export type { PracticePageProps } from './PracticePage.tsx';
 export { PracticePage } from './PracticePage.tsx';
+export type { PracticeCheatsheetProps } from './PracticeCheatsheet.tsx';
+export { PracticeCheatsheet } from './PracticeCheatsheet.tsx';
+export type { ProblemCalloutProps } from './ProblemCallout.tsx';
+export { ProblemCallout } from './ProblemCallout.tsx';

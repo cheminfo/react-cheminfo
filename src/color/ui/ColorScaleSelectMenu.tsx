@@ -2,7 +2,8 @@ import { Button, Menu, MenuDivider, MenuItem } from '@blueprintjs/core';
 import type { CSSProperties, ReactElement } from 'react';
 
 import { useChromeT } from '../../i18n/ui/useT.ts';
-import { normalizeHexColor } from '../core/hex.ts';
+import { FAMILY_TOKEN_VALUES } from '../../tokens/core/familyTokens.ts';
+import { colorInputValue } from '../core/hex.ts';
 import { formatColorScale, resolveColorScale } from '../core/scaleText.ts';
 import type { ColorScaleKind } from '../core/scales.ts';
 import { COLOR_SCALES } from '../core/scales.ts';
@@ -15,9 +16,6 @@ import {
 
 import { ColorScaleEditor } from './ColorScaleEditor.tsx';
 import { ColorScaleEntry } from './ColorScaleEntry.tsx';
-
-// A `type="color"` input only takes six hex digits.
-const UNREADABLE_COLOR = '#000000';
 
 /** What {@link ColorScaleSelectMenu} offers, and where the choice goes. */
 export interface ColorScaleSelectMenuProps {
@@ -96,7 +94,10 @@ export function ColorScaleSelectMenu(
                 type="color"
                 aria-label={t('color.uniformColour')}
                 title={t('color.uniformColour')}
-                value={normalizeHexColor(oneColor) ?? UNREADABLE_COLOR}
+                value={colorInputValue(
+                  oneColor,
+                  FAMILY_TOKEN_VALUES['--border'],
+                )}
                 style={UNIFORM_INPUT_STYLE}
                 // The swatch picks the colour; the rest of the row chooses
                 // one colour and closes the menu.

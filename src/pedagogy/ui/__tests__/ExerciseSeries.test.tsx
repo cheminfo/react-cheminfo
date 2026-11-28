@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 import { act } from 'react';
-import type { Root } from 'react-dom/client';
-import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
+import { host, mountRoot, root, unmountRoot } from '../../../__tests__/root.ts';
 import type { AttemptStore } from '../../core/attempts.ts';
 import { createAttemptStore } from '../../core/attempts.ts';
 import { pickSeeded } from '../../core/seed.ts';
@@ -11,28 +10,20 @@ import { ExerciseSeries } from '../ExerciseSeries.tsx';
 
 import { ELECTRONS } from './seriesFixture.ts';
 
-let host: HTMLDivElement;
-let root: Root;
 let store: AttemptStore;
 let seeds: Array<[number, string]>;
 let counts: number[];
 
 beforeEach(() => {
-  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('ResizeObserver', NoResizeObserver);
   store = createAttemptStore({ key: 'test' });
   seeds = [];
   counts = [];
-  host = document.createElement('div');
-  document.body.append(host);
-  root = createRoot(host);
+  mountRoot();
 });
 
 afterEach(() => {
-  act(() => {
-    root.unmount();
-  });
-  host.remove();
+  unmountRoot();
   vi.unstubAllGlobals();
 });
 
@@ -119,6 +110,31 @@ test('a new series is pushed, and the others of the tool forgotten', () => {
   expect(seeds).toHaveLength(1);
   expect(seeds[0]?.[1]).toBe('push');
   expect(store.records()).toStrictEqual({});
+});
+
+test('the tag a page gives the series is the one its questions carry', () => {
+  act(() => {
+    root.render(
+      <ExerciseSeries
+        tool={ELECTRONS}
+        store={store}
+        label={(ion) => ion.formula}
+        prompt={(ion) => <p>How many electrons has {ion.name}?</p>}
+        tag={(ion) => `${ion.protons} protons`}
+        seed={42}
+        onSeed={() => undefined}
+        count={3}
+        onCount={() => undefined}
+        split={null}
+        onSplit={() => undefined}
+      />,
+    );
+  });
+  const first = pickSeeded(ELECTRONS.pool, 3, 42)[0];
+
+  expect(
+    host.querySelector('.series-question__meta .bp6-tag')?.textContent,
+  ).toBe(`${first?.protons} protons`);
 });
 
 class NoResizeObserver implements ResizeObserver {

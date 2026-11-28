@@ -1,14 +1,14 @@
 import { Icon } from '@blueprintjs/core';
 import type { CSSProperties, ReactElement } from 'react';
 
-import type { DropHandlers } from './useDropTarget.ts';
+import type { FileDropHandlers } from './useFileDrop.ts';
 
 /** What {@link DropOverlay} needs. */
 export interface DropOverlayProps {
   /** What the overlay says. */
   label: string;
-  /** The overlay handlers of `useDropTarget`. */
-  handlers: DropHandlers;
+  /** The veil's handlers of `useDropTarget` (`overlayHandlers`). */
+  handlers: FileDropHandlers;
 }
 
 /**

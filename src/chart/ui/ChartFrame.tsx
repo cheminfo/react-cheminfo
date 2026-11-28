@@ -5,6 +5,7 @@ import { OverlayLayer } from '../../overlay/ui/OverlayLayer.tsx';
 import { joinClassNames } from '../../shared/ui/joinClassNames.ts';
 
 import { ChartAxis } from './ChartAxis.tsx';
+import { PlotClip } from './PlotClip.tsx';
 import { ChartFrameContext } from './chartFrameContext.ts';
 import { chartFrameGeometry } from './chartFrameGeometry.ts';
 import type {
@@ -174,16 +175,7 @@ export function ChartFrame(props: ChartFrameProps): ReactElement {
         aria-label={label === '' ? undefined : label}
         aria-hidden={label === '' ? true : undefined}
       >
-        <defs>
-          <clipPath id={clipId}>
-            <rect
-              x={plot.left}
-              y={plot.top}
-              width={plot.width}
-              height={plot.height}
-            />
-          </clipPath>
-        </defs>
+        <PlotClip id={clipId} plot={plot} />
         <ChartAxis {...horizontal} layer="grid" />
         <ChartAxis {...vertical} layer="grid" />
         <g clipPath={`url(#${clipId})`}>{children(frame)}</g>

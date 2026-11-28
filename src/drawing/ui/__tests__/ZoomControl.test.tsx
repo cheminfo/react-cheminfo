@@ -9,25 +9,16 @@ import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
+import { NoResizeObserver } from '../../../__tests__/dom.ts';
 import { PIXELS_PER_POINT } from '../../core/camera.ts';
 import { ZoomControl } from '../ZoomControl.tsx';
 
 let host: HTMLDivElement;
 let root: Root;
 
-class StandInObserver {
-  public observe(): void {
-    // Nothing is measured here.
-  }
-
-  public disconnect(): void {
-    // Nothing to stop.
-  }
-}
-
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  vi.stubGlobal('ResizeObserver', StandInObserver);
+  vi.stubGlobal('ResizeObserver', NoResizeObserver);
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
@@ -60,9 +51,7 @@ test('the level reads the share of the printed size, and fit is a button of its 
 
   expect(level?.textContent).toContain('150\u00A0%');
 
-  const fit = host.querySelector(
-    'button[aria-label="Fit the drawing in view"]',
-  );
+  const fit = host.querySelector('button[aria-label="Zoom to fit"]');
   act(() => {
     fit?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   });

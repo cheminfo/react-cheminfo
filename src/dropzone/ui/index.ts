@@ -5,9 +5,9 @@ export { filesOfDrop } from './filesOfDrop.ts';
 export type { DropOverlayProps } from './DropOverlay.tsx';
 export { DropOverlay } from './DropOverlay.tsx';
 export type {
-  DropHandlers,
-  DropTarget,
   DropTargetOptions,
+  FileDrop,
+  FileDropHandlers,
   TakeDrop,
-} from './useDropTarget.ts';
-export { useDropTarget } from './useDropTarget.ts';
+} from './useFileDrop.ts';
+export { fileDropHandlers, useDropTarget, useFileDrop } from './useFileDrop.ts';
