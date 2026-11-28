@@ -56,6 +56,23 @@ test('opening the panel measures the figure on the page, and closing it hides it
   expect(host.querySelector('[role="radiogroup"]')).toBeNull();
 });
 
+test('a figure still being drawn when the panel opens is measured as it lands', async () => {
+  const box = document.createElement('div');
+  box.id = 'later';
+  host.append(box);
+  await open({ targetId: 'later' });
+
+  expect(said()).toContain('There is no figure on the page to save yet.');
+
+  await act(async () => {
+    box.append(
+      placeAt(document.createElementNS(SVG_NAMESPACE, 'svg'), 0, 0, 360, 190),
+    );
+  });
+
+  expect(said()).toContain('Prints 9.5 × 5.0 cm, and stays sharp at any size.');
+});
+
 test('a box that is not on the page leaves nothing to save', async () => {
   await open({ targetId: 'elsewhere' });
 
