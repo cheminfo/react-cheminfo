@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.152.3](https://github.com/cheminfo/react-cheminfo/compare/v0.152.2...v0.152.3) (2026-11-28)
+
+
+### Bug Fixes
+
+* **download:** measure a figure that lands after the save panel opens ([725391b](https://github.com/cheminfo/react-cheminfo/commit/725391bb13d5a3bbfe7eb8caf28866a10c44adbc))
+
 ## [0.152.2](https://github.com/cheminfo/react-cheminfo/compare/v0.152.1...v0.152.2) (2026-11-28)
 
 
