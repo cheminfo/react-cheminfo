@@ -274,6 +274,9 @@ export const STORY_IDS: readonly string[] = [
   'overlay-readoutcard--sentences',
   'panels-panelrow--collapsed',
   'panels-panelrow--with-room',
+  'panels-virtualtable--bringing-a-row-in',
+  'panels-virtualtable--default',
+  'panels-virtualtable--empty',
   'parallel-parallelcoordinates--brushing',
   'parallel-parallelcoordinates--coded-axis',
   'parallel-parallelcoordinates--default',
@@ -471,5 +474,6 @@ export const STORY_IDS: readonly string[] = [
   'taxonomy-taxonlineage--every-rank',
   'taxonomy-taxonlineage--organism-names',
   'taxonomy-taxonlineage--plain-with-ncbi',
+  'tokens-blueprintcolours--focus-ring',
   'tokens-blueprintcolours--in-the-family',
 ];

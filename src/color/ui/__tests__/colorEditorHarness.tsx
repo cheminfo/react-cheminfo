@@ -50,7 +50,14 @@ export function mountEditor(initial: ColorScale = SCALE): void {
   const strip = track();
   strip.getBoundingClientRect = () =>
     ({ left: 0, top: 0, width: 200, height: 28 }) as DOMRect;
-  strip.setPointerCapture = () => undefined;
+  // jsdom has no pointer capture: the strip holds the pointer as a browser
+  // would, until it lets it go.
+  const held = new Set<number>();
+  Object.assign(strip, {
+    setPointerCapture: (id: number) => held.add(id),
+    hasPointerCapture: (id: number) => held.has(id),
+    releasePointerCapture: (id: number) => held.delete(id),
+  });
 }
 
 /** Take the editor off the page. */

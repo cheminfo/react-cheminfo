@@ -2,9 +2,9 @@ import type { ReactElement } from 'react';
 import { useMemo } from 'react';
 
 import { chartAxisTitle } from '../../chart/core/chartLabels.ts';
-import type { ChartTrackEvent } from '../../chart/ui/TrackedLineChart.tsx';
 import { TrackedLineChart } from '../../chart/ui/TrackedLineChart.tsx';
 import { TrackedStickChart } from '../../chart/ui/TrackedStickChart.tsx';
+import type { ChartTrackEvent } from '../../chart/ui/chartSeries.ts';
 import type { LoadingProfiles } from '../core/loadingProfiles.ts';
 import type { ProjectionCopy } from '../core/projectionCopy.ts';
 import { PROJECTION_COPY } from '../core/projectionCopy.ts';

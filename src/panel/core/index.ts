@@ -52,16 +52,25 @@ export {
   shortPanelStyle,
   smallCapsuleStyle,
 } from './panelStyles.ts';
-export type { RowPlacement, RowSpacers } from './rowSpacers.ts';
-export { rowSpacers } from './rowSpacers.ts';
+export type {
+  DrawnRows,
+  RowPlacement,
+  RowSpacers,
+  VirtualRowItem,
+} from './rowSpacers.ts';
+export { drawnRows, rowSpacers } from './rowSpacers.ts';
 export {
   countLabel,
   statusBarStyle,
+  statusBarWrapStyle,
   statusCutStyle,
   statusItemStyle,
   statusMutedStyle,
   statusRoomLeftStyle,
+  statusRowStyle,
+  statusSlotStyle,
   statusSpacerStyle,
+  statusWholeStyle,
 } from './statusBar.ts';
 export { filterNeedle, matchesNeedle } from './textFilter.ts';
 export { yieldToPainting } from './yieldToPainting.ts';

@@ -12,8 +12,8 @@ import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import type { ChartTrackEvent } from '../TrackedLineChart.tsx';
 import { TrackedStickChart } from '../TrackedStickChart.tsx';
+import type { ChartTrackEvent } from '../chartSeries.ts';
 
 const POSITIONS = [206.1176, 252.0398, 725.5566, 881.7559];
 const NAMES = POSITIONS.map((mass) => `${mass} m/z`);

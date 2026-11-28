@@ -19,14 +19,19 @@ export {
   boundsOf,
   boxContains,
   boxCorners,
+  boxDiagonal,
   boxEdges,
   boxFromCorners,
   clampToBox,
   distanceToSegment,
   edgesOverlap,
   polygonContains,
+  roundBox,
+  roundCoordinate,
   signedArea,
 } from './drawing/core/geometry.ts';
+export type { Corner, RectSize } from './drawing/core/overlap.ts';
+export { edgesOverlapArea, keepInside } from './drawing/core/overlap.ts';
 // The halo a mark is drawn over, for a picture painted where no SVG is.
 export { HALO, haloStrokeWidth, haloText } from './drawing/core/halo.ts';
 export type { PixelSize } from './drawing/core/pixels.ts';
@@ -45,8 +50,15 @@ export {
 } from './drawing/render/interfaceText.ts';
 export { textWidth } from './drawing/render/metrics.ts';
 // The checks a value read from a file or a message goes through before it is
-// trusted, for a worker as for the page.
-export { arrayOf, isFiniteNumber, isRecord } from './drawing/core/values.ts';
+// trusted, and a control's value before it is read as one of its choices, for
+// a worker as for the page.
+export {
+  arrayOf,
+  isFiniteNumber,
+  isKeyOf,
+  isOneOf,
+  isRecord,
+} from './drawing/core/values.ts';
 export * from './ecosystem/core/index.ts';
 export * from './error/core/index.ts';
 export * from './fetch/core/index.ts';

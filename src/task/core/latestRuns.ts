@@ -3,119 +3,36 @@
  * a table, a count over every frame, a link being read — runs one task at a
  * time, under the key of what it asks. Asking the same key again changes
  * nothing; asking another aborts the run on its way and starts the next, at
- * once or once it has stayed asked for a while; an answer, a failure or the
- * progress of a run a newer one replaced is never told, so no caller keeps a
- * ticket of its own. What is answered is the caller's to keep: the slot only
- * remembers the key it asked last.
+ * once or once it has stayed asked for a while — or, for an ask that moves
+ * along what plays (`keepRunning`), lets the run on its way finish, its
+ * answer told, and starts once it has. Anything else of a run a newer one
+ * replaced — its answer, its failure, its progress — is never told, so no
+ * caller keeps a ticket of its own. What is answered is the caller's to keep:
+ * the slot only remembers the key it asked last.
  */
 
-/** What a run is handed. */
-export interface LatestRunContext {
-  /** Aborted once a newer run of its slot starts, or the slot is dropped. */
-  signal: AbortSignal;
-  /**
-   * Whether the run is still its slot's latest: its progress is told only
-   * while it is.
-   * @returns `true` until a newer run starts or the slot is dropped.
-   */
-  current: () => boolean;
-}
+import type {
+  LatestRunContext,
+  LatestRunOptions,
+  LatestRuns,
+} from './types.ts';
 
-/** How a run is started and told of. */
-export interface LatestRunOptions<TAnswer> {
-  /**
-   * How long the ask must stay the slot's latest before the run starts: a
-   * field being typed into, a slider dragged, asks once it rests.
-   * @default 0 — at once
-   */
-  delayMs?: number;
-  /** The run's answer, while it is its slot's latest. */
-  onAnswer: (answer: TAnswer) => void;
-  /**
-   * The run failed, while it is its slot's latest and was not aborted.
-   * @default ignored
-   */
-  onFailure?: (error: unknown) => void;
-}
-
-/** Slots of work, the latest ask of each winning. */
-export interface LatestRuns {
-  /**
-   * Ask a slot for a key: nothing new when it is the key asked last;
-   * otherwise the run on its way is aborted and this one started.
-   * @param slot - The slot.
-   * @param key - What identifies what is asked.
-   * @param task - The work, started with its context.
-   * @param options - See {@link LatestRunOptions}.
-   * @returns When the slot's run for that key has settled: answered, failed,
-   *   or given up for a newer one.
-   */
-  ask: <TAnswer>(
-    slot: string,
-    key: string,
-    task: (context: LatestRunContext) => Promise<TAnswer>,
-    options: LatestRunOptions<TAnswer>,
-  ) => Promise<void>;
-  /**
-   * Start a slot's run whatever it asked before — an opening asked again opens
-   * again —, aborting the run on its way. The slot then has no key: an ask of
-   * any key replaces the run too.
-   * @param slot - The slot.
-   * @param task - The work, started with its context.
-   * @param options - See {@link LatestRunOptions}.
-   * @returns When the run has settled: answered, failed, or given up for a
-   *   newer one.
-   */
-  replace: <TAnswer>(
-    slot: string,
-    task: (context: LatestRunContext) => Promise<TAnswer>,
-    options: LatestRunOptions<TAnswer>,
-  ) => Promise<void>;
-  /**
-   * Abort a slot's run and forget its key.
-   * @param slot - The slot.
-   */
-  drop: (slot: string) => void;
-  /**
-   * The key a slot asked last.
-   * @param slot - The slot.
-   * @returns The key, or `undefined` for a slot never asked or dropped.
-   */
-  keyOf: (slot: string) => string | undefined;
-  /**
-   * Whether a slot's run is waiting to start or on its way.
-   * @param slot - The slot.
-   * @returns `true` until it is answered or fails.
-   */
-  pending: (slot: string) => boolean;
-  /**
-   * Whether a slot's run is still waiting for its delay to start: asked, not
-   * yet on its way.
-   * @param slot - The slot.
-   * @returns `true` until it starts, is given up or the slot is dropped.
-   */
-  waiting: (slot: string) => boolean;
-  /**
-   * The slots asked and not dropped.
-   * @returns Their names.
-   */
-  slots: () => string[];
-}
-
-/** One slot's run. */
+/** One run of a slot. */
 interface Run {
   /** The key asked, `undefined` for a run started whatever came before. */
   key: string | undefined;
   /** Aborts it. */
   controller: AbortController;
-  /** The delay before it starts, while it waits. */
+  /** The delay before it starts, while it waits for it. */
   timer: ReturnType<typeof setTimeout> | undefined;
+  /** It has started. */
+  started: boolean;
   /** Waiting to start, or on its way. */
   pending: boolean;
   /** Settles once it is answered, failed or given up. */
   settled: Promise<void>;
   /**
-   * Settles a run given up while it waited to start.
+   * Settles a run given up before it started.
    * @default undefined — it started at once
    */
   giveUp?: () => void;
@@ -126,17 +43,39 @@ interface Run {
  * @returns The slots.
  */
 export function createLatestRuns(): LatestRuns {
+  /** Each slot's latest run. */
   const runs = new Map<string, Run>();
+  /** A slot's run on its way let finish, while its latest waits for it. */
+  const finishing = new Map<string, Run>();
 
   function drop(slot: string): void {
-    const run = runs.get(slot);
-    if (run === undefined) return;
+    const latest = runs.get(slot);
+    const before = finishing.get(slot);
     runs.delete(slot);
-    if (run.timer !== undefined) {
-      clearTimeout(run.timer);
-      run.giveUp?.();
+    finishing.delete(slot);
+    if (latest !== undefined) stop(latest);
+    if (before !== undefined) stop(before);
+  }
+
+  // What a new ask keeps of its slot's runs: with `keepRunning`, the run on
+  // its way, let finish; every other run is stopped.
+  function kept(slot: string, keepRunning: boolean): Run | undefined {
+    const latest = runs.get(slot);
+    const before = finishing.get(slot);
+    if (!keepRunning) {
+      drop(slot);
+      return undefined;
     }
-    run.controller.abort();
+    if (before !== undefined) {
+      if (latest !== undefined) stop(latest);
+      return before;
+    }
+    if (latest?.started === true && latest.pending) {
+      finishing.set(slot, latest);
+      return latest;
+    }
+    if (latest !== undefined) stop(latest);
+    return undefined;
   }
 
   function begin<TAnswer>(
@@ -145,11 +84,12 @@ export function createLatestRuns(): LatestRuns {
     task: (context: LatestRunContext) => Promise<TAnswer>,
     options: LatestRunOptions<TAnswer>,
   ): Promise<void> {
-    drop(slot);
+    const before = kept(slot, options.keepRunning ?? false);
     const run: Run = {
       key,
       controller: new AbortController(),
       timer: undefined,
+      started: false,
       pending: true,
       settled: Promise.resolve(),
     };
@@ -157,11 +97,12 @@ export function createLatestRuns(): LatestRuns {
     const current = () => runs.get(slot) === run;
     const start = (): Promise<void> => {
       run.timer = undefined;
+      run.started = true;
       const { signal } = run.controller;
       return task({ signal, current }).then(
         (answer) => {
-          if (!current()) return;
-          run.pending = false;
+          if (current()) run.pending = false;
+          else if (finishing.get(slot) !== run) return;
           options.onAnswer(answer);
         },
         (error: unknown) => {
@@ -172,15 +113,26 @@ export function createLatestRuns(): LatestRuns {
       );
     };
     const { delayMs = 0 } = options;
-    run.settled =
-      delayMs > 0
-        ? new Promise<void>((resolve) => {
-            run.giveUp = resolve;
-            run.timer = setTimeout(() => {
-              void start().then(resolve);
-            }, delayMs);
-          })
-        : start();
+    if (before === undefined && delayMs === 0) {
+      run.settled = start();
+      return run.settled;
+    }
+    run.settled = new Promise<void>((resolve) => {
+      run.giveUp = resolve;
+      const afterDelay = () => {
+        if (!current()) return;
+        if (finishing.get(slot) === before) finishing.delete(slot);
+        if (delayMs === 0) {
+          void start().then(resolve);
+          return;
+        }
+        run.timer = setTimeout(() => {
+          void start().then(resolve);
+        }, delayMs);
+      };
+      if (before === undefined) afterDelay();
+      else void before.settled.then(afterDelay);
+    });
     return run.settled;
   }
 
@@ -188,13 +140,33 @@ export function createLatestRuns(): LatestRuns {
     ask(slot, key, task, options) {
       const held = runs.get(slot);
       if (held?.key === key) return held.settled;
+      const before = finishing.get(slot);
+      if (before?.key === key) {
+        // The run let finish answers it; what waited for it is given up.
+        if (held !== undefined) stop(held);
+        finishing.delete(slot);
+        runs.set(slot, before);
+        return before.settled;
+      }
       return begin(slot, key, task, options);
     },
-    replace: (slot, task, options) => begin(slot, undefined, task, options),
+    replace: (slot, task, options) =>
+      begin(slot, undefined, task, { ...options, keepRunning: false }),
     drop,
     keyOf: (slot) => runs.get(slot)?.key,
     pending: (slot) => runs.get(slot)?.pending ?? false,
-    waiting: (slot) => runs.get(slot)?.timer !== undefined,
+    waiting: (slot) => {
+      const run = runs.get(slot);
+      return run !== undefined && run.pending && !run.started;
+    },
     slots: () => [...runs.keys()],
   };
+}
+
+// Stop a run: one waiting to start is given up, one on its way aborted.
+function stop(run: Run): void {
+  if (run.timer !== undefined) clearTimeout(run.timer);
+  run.timer = undefined;
+  if (!run.started) run.giveUp?.();
+  run.controller.abort();
 }

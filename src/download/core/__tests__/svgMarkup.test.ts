@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { svgSizeInPoints } from '../svgMarkup.ts';
+import { svgAttribute, svgRootTag, svgSizeInPoints } from '../svgMarkup.ts';
 
 test('an SVG is measured at the size it states, in points', () => {
   // NMRium writes its size in pixels, three quarters of a point each.
@@ -43,4 +43,24 @@ test('an SVG stating no size gets the 300 × 150 pixels a browser gives it', () 
     width: 60,
     height: 112.5,
   });
+});
+
+test('an attribute is read in double or single quotes, its entities replaced', () => {
+  const root = svgRootTag(
+    `<?xml version="1.0"?><svg width='120' data-note="A &amp; B &lt;3&gt; &quot;x&quot;" viewBox="0 0 120 80"><rect/></svg>`,
+  );
+
+  expect([
+    root,
+    svgAttribute(root, 'width'),
+    svgAttribute(root, 'data-note'),
+    svgAttribute(root, 'viewBox'),
+    svgAttribute(root, 'height'),
+  ]).toStrictEqual([
+    `<svg width='120' data-note="A &amp; B &lt;3&gt; &quot;x&quot;" viewBox="0 0 120 80">`,
+    '120',
+    'A & B <3> "x"',
+    '0 0 120 80',
+    undefined,
+  ]);
 });

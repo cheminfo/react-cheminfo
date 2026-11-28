@@ -12,12 +12,12 @@
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { useCallback, useState } from 'react';
 
-import { rowSpacers } from '../core/rowSpacers.ts';
+import { drawnRows } from '../core/rowSpacers.ts';
 
 import type { VirtualRows } from './useVirtualRows.ts';
 
 /** The rows to draw, and what the list reports its own position through. */
-export interface VirtualWindowRows extends VirtualRows {
+export interface VirtualWindowRows extends Omit<VirtualRows, 'reveal'> {
   /**
    * What the element holding the rows reports its position through, as its
    * `ref`. Without it every offset is reckoned from the top of the document and
@@ -62,15 +62,12 @@ export function useVirtualWindowRows(
     scrollMargin,
   });
 
-  const drawn = virtualizer.getVirtualItems();
-  const indices = new Array<number>(drawn.length);
-  for (let position = 0; position < drawn.length; position++) {
-    indices[position] = (drawn[position] as { index: number }).index;
-  }
-
   return {
-    indices,
-    ...rowSpacers(drawn, virtualizer.getTotalSize()),
+    ...drawnRows(
+      virtualizer.getVirtualItems(),
+      virtualizer.getTotalSize(),
+      scrollMargin,
+    ),
     measure: virtualizer.measureElement,
     measureList,
   };

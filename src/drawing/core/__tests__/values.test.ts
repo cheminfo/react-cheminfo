@@ -4,7 +4,13 @@
 
 import { expect, test } from 'vitest';
 
-import { arrayOf, isFiniteNumber, isRecord } from '../values.ts';
+import {
+  arrayOf,
+  isFiniteNumber,
+  isKeyOf,
+  isOneOf,
+  isRecord,
+} from '../values.ts';
 
 function parsePoint(value: unknown): { x: number } | undefined {
   return isRecord(value) && isFiniteNumber(value.x)
@@ -52,4 +58,31 @@ test('a finite number is neither infinite, nor NaN, nor a numeric string', () =>
   expect(isFiniteNumber(Infinity)).toBe(false);
   expect(isFiniteNumber(Number.NaN)).toBe(false);
   expect(isFiniteNumber('3')).toBe(false);
+});
+
+test('a value is one of its choices only when it equals one of them', () => {
+  const sizes = ['small', 'large'] as const;
+  const steps = [1, 2, 5] as const;
+
+  expect([
+    isOneOf(sizes, 'small'),
+    isOneOf(sizes, 'large'),
+    isOneOf(sizes, 'Small'),
+    isOneOf(sizes, undefined),
+    isOneOf(steps, 2),
+    isOneOf(steps, '2'),
+    isOneOf(steps, 3),
+  ]).toStrictEqual([true, true, false, false, true, false, false]);
+});
+
+test('a value names a key of a record only when it is one of its own keys', () => {
+  const labels = { linear: 'Linear', log: 'Logarithmic' } as const;
+
+  expect([
+    isKeyOf(labels, 'log'),
+    isKeyOf(labels, 'linear'),
+    isKeyOf(labels, 'toString'),
+    isKeyOf(labels, 'Linear'),
+    isKeyOf(labels, 1),
+  ]).toStrictEqual([true, true, false, false, false]);
 });

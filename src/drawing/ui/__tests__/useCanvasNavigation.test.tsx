@@ -44,8 +44,16 @@ function Probe() {
 beforeEach(() => {
   cameras = [];
   panning = [];
-  // Capturing the pointer is not something jsdom does.
-  Element.prototype.setPointerCapture = () => undefined;
+  // Capturing the pointer is not something jsdom does: the canvas holds it
+  // as a browser would, until it lets it go.
+  const held = new Set<number>();
+  Element.prototype.setPointerCapture = (id: number) => {
+    held.add(id);
+  };
+  Element.prototype.hasPointerCapture = (id: number) => held.has(id);
+  Element.prototype.releasePointerCapture = (id: number) => {
+    held.delete(id);
+  };
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
@@ -155,4 +163,18 @@ test('the browser menu is refused over the canvas, and kept in a text field', ()
 
   expect(overCanvas.defaultPrevented).toBe(true);
   expect(overField.defaultPrevented).toBe(false);
+});
+
+test('a pan whose pointer the browser takes away ends there: it says so, and later moves pan nothing', () => {
+  act(() => {
+    canvas().dispatchEvent(pointer('pointerdown', 300, 150, 2));
+    canvas().dispatchEvent(pointer('pointermove', 340, 150, 2));
+    canvas().dispatchEvent(pointer('lostpointercapture', 340, 150, 2));
+    canvas().dispatchEvent(pointer('pointermove', 400, 150, 2));
+  });
+
+  expect([cameras, panning.at(-1)]).toStrictEqual([
+    [{ x: -20, y: 0, zoom: 2 }],
+    false,
+  ]);
 });

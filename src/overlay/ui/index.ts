@@ -80,6 +80,8 @@ export type {
   OverlayToggleProps,
 } from './OverlayToggle.tsx';
 export { OverlayToggle } from './OverlayToggle.tsx';
+export type { OverlayTogetherProps } from './OverlayTogether.tsx';
+export { OverlayTogether } from './OverlayTogether.tsx';
 export type { OverlayValueButtonProps } from './OverlayValueButton.tsx';
 export { OverlayValueButton } from './OverlayValueButton.tsx';
 export type { OverlayValueMenuProps } from './OverlayValueMenu.tsx';

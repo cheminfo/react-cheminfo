@@ -24,9 +24,11 @@
 import type { CSSProperties, MouseEvent, ReactElement, ReactNode } from 'react';
 import { useState } from 'react';
 
+import { nearestSeries } from '../core/nearestSeries.ts';
+
 import type { ChartAxisSpec, ChartFrameRender } from './ChartFrame.tsx';
 import { ChartFrame } from './ChartFrame.tsx';
-import type { ChartTrackEvent } from './TrackedLineChart.tsx';
+import type { ChartTrackEvent } from './chartSeries.ts';
 import type { ChartStickSeries } from './stickChartModel.ts';
 import {
   nearestPosition,
@@ -123,11 +125,13 @@ export function TrackedStickChart(props: TrackedStickChartProps): ReactElement {
     const found = nearestPosition(positions, valueAt(x, pixel));
     if (found === -1) return;
     if (trackedIndex === undefined) setOwnIndex(found);
+    const pointer = plot.top + (event.clientY - box.top) * scaleY;
     onTrack?.({
       index: found,
       label: categories[found] ?? '',
       x: x.offset + (positions[found] as number) * x.factor,
-      y: plot.top + (event.clientY - box.top) * scaleY,
+      y: pointer,
+      nearest: nearestSeries(drawn, found, pointer, frame.y),
       values: drawn.map((item) => ({
         id: item.id,
         label: item.label,

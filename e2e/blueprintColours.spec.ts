@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { parseHexColor } from '../src/color/core/hex.ts';
@@ -60,6 +60,53 @@ for (const brand of ['vcl', 'isomers'] as const) {
         emptyTitle: MUTED,
         emptyGlyph: FAINT,
       });
+  });
+}
+
+test("a control carrying .focus-ring keeps the family's ring for the keys, and none for the mouse", async ({
+  page,
+}) => {
+  await openStory(page, 'tokens-blueprintcolours--focus-ring', 'brand:isomers');
+  const solid = page.getByRole('button', { name: 'Solid ring' });
+  const dashed = page.getByRole('button', { name: 'Dashed ring' });
+  await expect(dashed).toBeVisible();
+  const accent = rgbOf(
+    await page.evaluate(() =>
+      globalThis
+        .getComputedStyle(document.documentElement)
+        .getPropertyValue('--accent')
+        .trim(),
+    ),
+  );
+
+  await page.keyboard.press('Tab');
+  await expect(solid).toBeFocused();
+  expect(await ringOf(solid)).toStrictEqual(['solid', '2px', accent, '2px']);
+
+  await page.keyboard.press('Tab');
+  await expect(dashed).toBeFocused();
+  expect(await ringOf(dashed)).toStrictEqual(['dashed', '2px', accent, '2px']);
+
+  await solid.click();
+  await expect(solid).toBeFocused();
+  const [style] = await ringOf(solid);
+  expect(style).toBe('none');
+});
+
+/**
+ * The ring a focused control is drawn with, as the browser computed it.
+ * @param control - The control.
+ * @returns Its outline's style, width, colour and offset.
+ */
+async function ringOf(control: Locator): Promise<string[]> {
+  return control.evaluate((element) => {
+    const style = globalThis.getComputedStyle(element);
+    return [
+      style.outlineStyle,
+      style.outlineWidth,
+      style.outlineColor,
+      style.outlineOffset,
+    ];
   });
 }
 

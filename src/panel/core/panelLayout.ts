@@ -1,3 +1,5 @@
+import { isOneOf } from '../../drawing/core/values.ts';
+
 /**
  * How each panel of an editor stands: left out of the rail, offered by its
  * icon, shown folded in the stack, or shown open. The four are what a
@@ -29,7 +31,7 @@ export interface PanelLayout<TId extends string = string> {
  * @returns True for a status.
  */
 export function isPanelStatus(value: unknown): value is PanelStatus {
-  return PANEL_STATUSES.includes(value as PanelStatus);
+  return isOneOf(PANEL_STATUSES, value);
 }
 
 /**

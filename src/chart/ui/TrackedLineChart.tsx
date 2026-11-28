@@ -1,9 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useState } from 'react';
 
-import type { ChartAxisScale } from '../core/chartAxisScale.ts';
+import { OverlayReadout } from '../../overlay/ui/OverlayReadout.tsx';
 import { chartAxisScale } from '../core/chartAxisScale.ts';
-import type { ChartBand } from '../core/chartBand.ts';
 import { chartBand } from '../core/chartBand.ts';
 import {
   EMPTY_EXTENT,
@@ -16,67 +15,13 @@ import type { ChartAxisSpec } from './ChartFrame.tsx';
 import { ChartFrame } from './ChartFrame.tsx';
 import { ChartSeriesMarks } from './ChartSeriesMarks.tsx';
 import { ChartTrackingLayer } from './ChartTrackingLayer.tsx';
+import type {
+  ChartSeries,
+  ChartTrackEvent,
+  SlotReadout,
+} from './chartSeries.ts';
 import { chartOuterRoom, chartPlotArea } from './chartStyles.ts';
-
-/** Whether a series is drawn as a line or as bars from the zero line. */
-export type ChartSeriesKind = 'line' | 'bar';
-
-/** One line or one set of bars. */
-export interface ChartSeries {
-  /** A stable id, used as the React key and named in the tracking callback. */
-  id: string;
-  /** What the legend calls it, e.g. `PC1`. */
-  label: string;
-  /** One value per slot, in the slots' order. */
-  values: ArrayLike<number>;
-  /** Its colour, normally from `chartSeriesColor`. */
-  color: string;
-  /**
-   * Whether it is drawn as a line or as bars.
-   * @default 'line'
-   */
-  kind?: ChartSeriesKind;
-  /**
-   * Whether it is drawn at all — what a legend entry switches.
-   * @default true
-   */
-  visible?: boolean;
-  /**
-   * Whether it is drawn faintly behind the rest, which is what the average
-   * sample is in every loadings panel.
-   * @default false
-   */
-  muted?: boolean;
-  /**
-   * Whether it stands back while another series is being read — the one a
-   * highlight elsewhere on the page names.
-   * @default false
-   */
-  dimmed?: boolean;
-}
-
-/** Where the pointer is, and what stands under it. */
-export interface ChartTrackEvent {
-  /** Which slot, from 0. */
-  index: number;
-  /** What that slot is called. */
-  label: string;
-  /** The middle of the slot, in pixels from the wrapper's left. */
-  x: number;
-  /** The pointer's own vertical position, in pixels from the wrapper's top. */
-  y: number;
-  /** Every visible series' value there, in the order they are drawn. */
-  values: ReadonlyArray<{
-    /** The series' id. */
-    id: string;
-    /** What it is called. */
-    label: string;
-    /** Its value at this slot. */
-    value: number;
-    /** Its colour. */
-    color: string;
-  }>;
-}
+import { slotTicks } from './slotTicks.ts';
 
 /** What {@link TrackedLineChart} needs. */
 export interface TrackedLineChartProps {
@@ -108,9 +53,9 @@ export interface TrackedLineChartProps {
   trackedIndex?: number | null;
   /**
    * Called as the pointer moves across the plot, and with `null` when it
-   * leaves. It fires only when the slot under the pointer changes, but that is
-   * still every few pixels, so a caller doing real work should hold the value
-   * in a ref rather than in state.
+   * leaves. It fires only when the slot under the pointer, or the series
+   * nearest it, changes, but that is still every few pixels, so a caller
+   * doing real work should hold the value in a ref rather than in state.
    * @default undefined
    */
   onTrack?: (event: ChartTrackEvent | null) => void;
@@ -120,6 +65,13 @@ export interface TrackedLineChartProps {
    * @default undefined
    */
   onSelect?: (index: number) => void;
+  /**
+   * What the card of the slot under the pointer says — the family's readout
+   * card, following the pointer over the plot: the slot, each series' value
+   * in its colour.
+   * @default undefined — no card
+   */
+  readout?: (event: ChartTrackEvent) => SlotReadout | null;
   /**
    * What floats over the chart, normally an `OverlayBar`.
    * @default undefined
@@ -177,8 +129,9 @@ export function TrackedLineChart(props: TrackedLineChartProps): ReactElement {
     xLabel,
   } = props;
   const { onTrack, onSelect, overlay, label, testId, maxTickLabels } = props;
-  const { tickLabels = categories } = props;
+  const { tickLabels = categories, readout } = props;
   const [ownIndex, setOwnIndex] = useState<number | null>(null);
+  const [pointed, setPointed] = useState<ChartTrackEvent | null>(null);
   const drawn = series
     .filter((item) => item.visible !== false)
     .toSorted((a, b) => Number(b.muted === true) - Number(a.muted === true));
@@ -197,8 +150,11 @@ export function TrackedLineChart(props: TrackedLineChartProps): ReactElement {
 
   function track(slot: number | null, event: ChartTrackEvent | null): void {
     if (trackedIndex === undefined) setOwnIndex(slot);
+    if (readout !== undefined) setPointed(event);
     onTrack?.(event);
   }
+  const card =
+    pointed === null || readout === undefined ? null : readout(pointed);
 
   return (
     <ChartFrame
@@ -225,6 +181,17 @@ export function TrackedLineChart(props: TrackedLineChartProps): ReactElement {
             onSelect={onSelect}
           />
           {overlay}
+          {card === null || pointed === null ? null : (
+            <OverlayReadout
+              x={pointed.x}
+              y={pointed.y}
+              boxWidth={width}
+              boxHeight={height}
+              title={card.title}
+              rows={card.rows}
+              testId="line-chart-card"
+            />
+          )}
         </>
       }
     >
@@ -262,27 +229,3 @@ function seriesDomain(drawn: readonly ChartSeries[], slots: number) {
   if (!grounded) return [range.min, range.max] as const;
   return [Math.min(range.min, 0), Math.max(range.max, 0)] as const;
 }
-
-function slotTicks(
-  categories: readonly string[],
-  band: ChartBand,
-  maxLabels: number,
-): ChartAxisScale {
-  let longest = 1;
-  for (const text of categories) longest = Math.max(longest, text.length);
-  const room = Math.max(1, band.step);
-  const wide = Math.ceil((longest * LABEL_ROOM + LABEL_GAP) / room);
-  const many = Math.ceil(categories.length / Math.max(1, maxLabels));
-  const stride = Math.max(1, wide, many);
-  const values: number[] = [];
-  const labels: string[] = [];
-  for (let index = 0; index < categories.length; index += stride) {
-    values.push(index + 0.5);
-    labels.push(categories[index] ?? '');
-  }
-  const domain = [0, Math.max(1, band.count)] as const;
-  return { domain, values, labels, step: stride, decimals: 0, exponent: 0 };
-}
-
-const LABEL_ROOM = 6.5;
-const LABEL_GAP = 10;

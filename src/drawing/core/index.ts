@@ -65,24 +65,25 @@ export {
   FONTS,
 } from './fonts.ts';
 export { formulaParts } from './formulaText.ts';
+export { angleTo, normalizeAngle, polar, snapAngle } from './angles.ts';
 export {
-  angleTo,
   boundsOf,
   boxContains,
   boxCorners,
+  boxDiagonal,
   boxEdges,
   boxFromCorners,
   clampToBox,
   distance,
   distanceToSegment,
   edgesOverlap,
-  normalizeAngle,
-  polar,
   polygonContains,
+  roundBox,
   roundCoordinate,
   signedArea,
-  snapAngle,
 } from './geometry.ts';
+export type { Corner, RectSize } from './overlap.ts';
+export { edgesOverlapArea, keepInside } from './overlap.ts';
 export {
   GRAPHIC_TOOLS,
   clickedGraphic,
@@ -251,7 +252,13 @@ export {
   transformPicture,
 } from './transform.ts';
 export type { Box, DrawPage, Edges, FigureSize, Point } from './types.ts';
-export { arrayOf, isFiniteNumber, isRecord } from './values.ts';
+export {
+  arrayOf,
+  isFiniteNumber,
+  isKeyOf,
+  isOneOf,
+  isRecord,
+} from './values.ts';
 export { along, leftOf, turnAbout, unit } from './vectors.ts';
 export type { UndoHistory, UndoHistoryOptions } from './undoHistory.ts';
 export { createUndoHistory } from './undoHistory.ts';

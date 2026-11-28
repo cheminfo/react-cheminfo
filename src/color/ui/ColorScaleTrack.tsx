@@ -1,11 +1,7 @@
-import type {
-  CSSProperties,
-  KeyboardEvent,
-  PointerEvent,
-  ReactElement,
-} from 'react';
+import type { CSSProperties, KeyboardEvent, ReactElement } from 'react';
 import { useRef } from 'react';
 
+import { usePointerDrag } from '../../hooks/ui/usePointerDrag.ts';
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import { sliderKeyValue } from '../../range/core/sliderKey.ts';
 import type { ColorScale, ColorStop } from '../core/interpolate.ts';
@@ -60,43 +56,46 @@ export function ColorScaleTrack(props: ColorScaleTrackProps): ReactElement {
   // The anchors as the drag left them: a pointer can move twice before the
   // page renders the first move, and the second must not undo it.
   const drag = useRef<{ index: number; stops: ColorStop[] } | null>(null);
-
-  function start(event: PointerEvent<HTMLDivElement>): void {
-    if (event.button !== 0) return;
-    const anchor = (event.target as HTMLElement).closest<HTMLElement>(
-      '[data-anchor]',
-    );
-    let index = Number(anchor?.dataset.anchor);
-    let stops = [...scale.stops];
-    if (anchor === null) {
-      const added = addColorStop(scale, positionOf(event));
-      if (added === null) return;
-      ({ index, stops } = added);
-      onChange(stops);
-    }
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    anchor?.focus({ focusVisible: false });
-    drag.current = { index, stops };
-    onSelect(index);
-  }
-
-  function move(event: PointerEvent<HTMLDivElement>): void {
-    if (drag.current === null) return;
-    const moved = moveColorStop(
-      drag.current.stops,
-      drag.current.index,
-      positionOf(event),
-    );
-    drag.current = moved;
-    onChange(moved.stops);
-    onSelect(moved.index);
-    onHover(moved.index);
-  }
-
-  function stop(): void {
-    drag.current = null;
-  }
+  const { onPointerDown } = usePointerDrag({
+    // A press on an anchor drags it; one on the strip adds an anchor there
+    // and drags that.
+    onPress: (press) => {
+      const { target, currentTarget, clientX } = press;
+      const anchor =
+        target instanceof Element
+          ? target.closest<HTMLElement>('[data-anchor]')
+          : null;
+      let index = Number(anchor?.dataset.anchor);
+      let stops = [...scale.stops];
+      if (anchor === null) {
+        const added = addColorStop(scale, positionOf(clientX, currentTarget));
+        if (added === null) return false;
+        ({ index, stops } = added);
+        onChange(stops);
+      }
+      press.preventDefault();
+      anchor?.focus({ focusVisible: false });
+      drag.current = { index, stops };
+      onSelect(index);
+      return true;
+    },
+    onMove: (event) => {
+      const held = drag.current;
+      if (held === null || !(event.currentTarget instanceof Element)) return;
+      const moved = moveColorStop(
+        held.stops,
+        held.index,
+        positionOf(event.clientX, event.currentTarget),
+      );
+      drag.current = moved;
+      onChange(moved.stops);
+      onSelect(moved.index);
+      onHover(moved.index);
+    },
+    onEnd: () => {
+      drag.current = null;
+    },
+  });
 
   function nudge(event: KeyboardEvent<HTMLSpanElement>, index: number): void {
     if (event.key === 'Backspace' || event.key === 'Delete') {
@@ -119,13 +118,7 @@ export function ColorScaleTrack(props: ColorScaleTrackProps): ReactElement {
   }
 
   return (
-    <div
-      style={TRACK_STYLE}
-      onPointerDown={start}
-      onPointerMove={move}
-      onPointerUp={stop}
-      onPointerCancel={stop}
-    >
+    <div style={TRACK_STYLE} onPointerDown={onPointerDown}>
       <ColorScaleBar
         scale={scale}
         height={STRIP_HEIGHT}
@@ -183,9 +176,15 @@ export function ColorScaleTrack(props: ColorScaleTrackProps): ReactElement {
   );
 }
 
-function positionOf(event: PointerEvent<HTMLDivElement>): number {
-  const box = event.currentTarget.getBoundingClientRect();
-  return box.width === 0 ? 0 : (event.clientX - box.left) / box.width;
+/**
+ * Where along the strip a pointer stands.
+ * @param clientX - The pointer, across the window.
+ * @param strip - The strip.
+ * @returns The position, 0 at its left end and 1 at its right end.
+ */
+function positionOf(clientX: number, strip: Element): number {
+  const box = strip.getBoundingClientRect();
+  return box.width === 0 ? 0 : (clientX - box.left) / box.width;
 }
 
 const SELECTED_RING = '0 0 0 2px var(--accent)';

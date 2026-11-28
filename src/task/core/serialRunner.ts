@@ -1,15 +1,13 @@
 /**
- * Running asynchronous work one piece at a time.
- *
- * Everything the viewer does mutates one canvas, and it does it across an
- * `await`: replacing an orbital removes the surfaces on screen before it has
- * finished building the new ones. Two of those interleaved both add their own
- * pair and only one of them is remembered, so the atom ends up wearing several
- * orbitals at once and the ones nobody recorded can never be removed again.
+ * Running asynchronous work one piece at a time: each task starts once every
+ * task handed in before it has settled. For work that changes one thing
+ * across an `await` — a canvas whose scene is rebuilt, a decoder that reads
+ * on from where it stopped — where two tasks interleaved would each act on
+ * what the other left half done.
  */
 
 /** Runs what it is given after everything handed to it before. */
-interface SerialRunner {
+export interface SerialRunner {
   /**
    * Queue `task`, and resolve to what it returns.
    * @param task - The work to run once the queue reaches it.
@@ -28,6 +26,8 @@ export function createSerialRunner(): SerialRunner {
   return {
     run: <Result>(task: () => Promise<Result>): Promise<Result> => {
       const result = tail.then(task);
+      // The next task waits for this one to settle, whatever its outcome:
+      // a failure is `result`'s, handed to this task's caller.
       tail = result.catch(() => undefined);
       return result;
     },

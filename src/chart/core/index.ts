@@ -153,6 +153,8 @@ export type { ChartPoint, PointerSurface, ScreenMatrix } from './svgPoint.ts';
 export { svgPointAt } from './svgPoint.ts';
 export type { AreaPathOptions } from './tracePath.ts';
 export { areaPath, profilePath, stickPath } from './tracePath.ts';
+export type { NearestCandidate } from './nearestSeries.ts';
+export { nearestSeries } from './nearestSeries.ts';
 export type { ReadoutPlacement } from './trackerReadout.ts';
 export {
   READOUT_GAP,

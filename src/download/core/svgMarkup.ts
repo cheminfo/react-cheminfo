@@ -3,6 +3,8 @@
  * browser: the size it asks to be drawn at, and the attributes of its root.
  */
 
+import { unescapeXml } from '../../drawing/render/markup.ts';
+
 import type { SvgBox } from './svgBounds.ts';
 
 /** A width and a height, in points. */
@@ -66,7 +68,8 @@ export function svgRootTag(svg: string): string {
 }
 
 /**
- * The value of an attribute written in a tag.
+ * The value of an attribute written in a tag, in double or single quotes,
+ * its entities replaced by the characters they stand for (`unescapeXml`).
  * @param tag - The tag.
  * @param name - The attribute.
  * @returns Its value, or `undefined` when the tag does not write it.
@@ -76,7 +79,8 @@ export function svgAttribute(tag: string, name: string): string | undefined {
     String.raw`\s${name}\s*=\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)')`,
   );
   const groups = pattern.exec(tag)?.groups;
-  return groups?.double ?? groups?.single;
+  const value = groups?.double ?? groups?.single;
+  return value === undefined ? undefined : unescapeXml(value);
 }
 
 /**

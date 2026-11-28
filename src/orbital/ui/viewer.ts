@@ -16,6 +16,7 @@
 import { PluginViewModel } from 'molstar/lib/extensions/plugin/view-model.js';
 import type { PluginContext } from 'molstar/lib/mol-plugin/context.js';
 
+import { createSerialRunner } from '../../task/core/serialRunner.ts';
 import type { OrbitalGrid } from '../core/grid.ts';
 import type { OrbitalContour } from '../core/isovalue.ts';
 
@@ -32,7 +33,6 @@ import type { AxesStyle } from './renderAxes.ts';
 import { clearOrbitalAxes, renderOrbitalAxes } from './renderAxes.ts';
 import type { VolumeStyle } from './renderVolume.ts';
 import { clearSampledVolume, renderSampledVolume } from './renderVolume.ts';
-import { createSerialRunner } from './serial.ts';
 
 /**
  * Create a viewer inside `container` and start initialising it.
@@ -56,8 +56,8 @@ export function createOrbitalViewer(
  */
 export class OrbitalViewer {
   readonly #model: PluginViewModel;
-  // One canvas, so one operation at a time — see `serial.ts` for what
-  // interleaving two of them does to the scene.
+  // One canvas, one operation at a time: two replacements interleaved would
+  // each add their surfaces, and only one set would be remembered.
   readonly #serial = createSerialRunner();
   #disposed = false;
   /** Extent the camera was last fitted to; `null` before it has been placed. */

@@ -6,6 +6,8 @@
 
 import { presentSiteId } from '../../ecosystem/core/lookup.ts';
 
+import { svgAttribute } from './svgMarkup.ts';
+
 /** The namespace the source is written in, which names it whatever its prefix. */
 export const FIGURE_SOURCE_NAMESPACE = 'https://www.cheminfo.org/ns/source/2';
 
@@ -59,8 +61,8 @@ export function findSource(svg: string): FoundSource | undefined {
 export function readSourceTag(
   found: FoundSource,
 ): { site: string; href: string } | undefined {
-  const site = attribute(found.tag, 'site');
-  const href = attribute(found.tag, 'href');
+  const site = svgAttribute(found.tag, 'site');
+  const href = svgAttribute(found.tag, 'href');
   if (site === undefined || !SITE.test(site) || href === undefined) {
     return undefined;
   }
@@ -109,30 +111,6 @@ export function withoutFigureSource(svg: string): string {
       '',
     )
     .replace('<metadata></metadata>', '');
-}
-
-/**
- * The value of one attribute of a tag, unescaped.
- * @param tag - The tag.
- * @param name - The attribute.
- * @returns Its value, or `undefined` when the tag has none.
- */
-export function attribute(tag: string, name: string): string | undefined {
-  const groups = new RegExp(
-    String.raw`\s${name}\s*=\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)')`,
-  ).exec(tag)?.groups;
-  const value = groups?.double ?? groups?.single;
-  return value === undefined ? undefined : unescapeAttribute(value);
-}
-
-function unescapeAttribute(value: string): string {
-  return value
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&apos;', "'")
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&amp;', '&');
 }
 
 function escapeRegExp(value: string): string {

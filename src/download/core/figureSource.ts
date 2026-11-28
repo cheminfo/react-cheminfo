@@ -23,13 +23,13 @@ import { escapeAttribute } from '../../share/core/escape.ts';
 import { figureRevision } from './figureRevision.ts';
 import {
   FIGURE_SOURCE_NAMESPACE,
-  attribute,
   findSource,
   readSourceTag,
   withoutFigureSource,
 } from './figureSourceMarkup.ts';
 import type { FigureStates } from './figureState.ts';
 import { figureDigest, stateElements } from './figureState.ts';
+import { svgAttribute } from './svgMarkup.ts';
 
 export { FIGURE_SOURCE_NAMESPACE } from './figureSourceMarkup.ts';
 
@@ -102,8 +102,8 @@ export function readFigureSource(svg: string): FigureSource | undefined {
   if (found === undefined) return undefined;
   const named = readSourceTag(found);
   if (named === undefined) return undefined;
-  const generator = attribute(found.tag, 'generator');
-  const revision = attribute(found.tag, 'revision');
+  const generator = svgAttribute(found.tag, 'generator');
+  const revision = svgAttribute(found.tag, 'revision');
   return {
     ...named,
     ...(generator === undefined ? {} : { generator }),

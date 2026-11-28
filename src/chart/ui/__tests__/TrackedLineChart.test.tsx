@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 
 import { chartSeriesColor } from '../../core/index.ts';
-import type { ChartSeries } from '../TrackedLineChart.tsx';
 import { TrackedLineChart } from '../TrackedLineChart.tsx';
+import type { ChartSeries } from '../chartSeries.ts';
 
 test('every visible series is drawn as one path, and a hidden one is not drawn', () => {
   const html = render({ series: [line(0), line(1), line(2), hidden(3)] });

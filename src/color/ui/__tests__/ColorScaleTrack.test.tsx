@@ -94,6 +94,15 @@ test('a drag that is lost to the browser ends like a release', () => {
   expect(changes).toHaveLength(0);
 });
 
+test('a drag whose pointer capture the browser takes away ends there too', () => {
+  mountEditor();
+  pointer(anchor(1), 'pointerdown', 80);
+  pointer(track(), 'lostpointercapture', 80);
+  pointer(track(), 'pointermove', 120);
+
+  expect(changes).toHaveLength(0);
+});
+
 test('only the main button adds an anchor', () => {
   mountEditor();
   pointer(track(), 'pointerdown', 50, 2);

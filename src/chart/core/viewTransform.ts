@@ -12,6 +12,9 @@
  * is why `baseViewBox` takes `maximumScale`: a glycan is centred at its own
  * size up to a readable maximum, while an image is fitted to its frame.
  */
+
+import { roundCoordinate } from '../../drawing/core/geometry.ts';
+
 export interface ViewState {
   /** How far in, `1` being the base view. */
   zoom: number;
@@ -273,15 +276,5 @@ export function viewBoxOf(view: ViewState, base: ViewBox): ViewBox {
  * @returns The attribute.
  */
 export function viewBoxAttribute(box: ViewBox): string {
-  return `${round(box.x)} ${round(box.y)} ${round(box.width)} ${round(box.height)}`;
-}
-
-/**
- * A coordinate, short enough not to bloat an attribute rewritten on every
- * frame of a drag.
- * @param value - The coordinate.
- * @returns It, to two decimals.
- */
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
+  return `${roundCoordinate(box.x)} ${roundCoordinate(box.y)} ${roundCoordinate(box.width)} ${roundCoordinate(box.height)}`;
 }

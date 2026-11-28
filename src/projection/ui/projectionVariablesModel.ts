@@ -6,7 +6,7 @@
  * about the panels lives beside this, in `projectionVariablesWords.ts`.
  */
 
-import type { ChartSeries } from '../../chart/ui/TrackedLineChart.tsx';
+import type { ChartSeries } from '../../chart/ui/chartSeries.ts';
 import type { ChartStickSeries } from '../../chart/ui/stickChartModel.ts';
 import { formatTrimmed } from '../../format/core/numbers.ts';
 import type {

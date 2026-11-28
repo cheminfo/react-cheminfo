@@ -52,9 +52,8 @@ export function rasterFigureSource(markup: string): RasterFigureSource | null {
       .split(/[\s,]+/)
       .map(Number)
       .join(' ') === `0 0 ${width} ${height}`;
-  const source = (
-    svgAttribute(image, 'href') ?? svgAttribute(image, 'xlink:href')
-  )?.replaceAll('&amp;', '&');
+  const source =
+    svgAttribute(image, 'href') ?? svgAttribute(image, 'xlink:href');
   if (!sameSize || !sameView || !source?.startsWith('data:image/')) {
     return null;
   }

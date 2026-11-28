@@ -75,9 +75,15 @@ afterEach(() => {
 function mount(movable = true, strict = false): void {
   const probe = <Probe movable={movable} />;
   act(() => root.render(strict ? <StrictMode>{probe}</StrictMode> : probe));
+  // jsdom has no pointer capture: each name holds the pointer as a browser
+  // would, until it lets it go.
   for (const name of host.querySelectorAll('span')) {
-    name.setPointerCapture = () => undefined;
-    name.releasePointerCapture = () => undefined;
+    const held = new Set<number>();
+    Object.assign(name, {
+      setPointerCapture: (id: number) => held.add(id),
+      hasPointerCapture: (id: number) => held.has(id),
+      releasePointerCapture: (id: number) => held.delete(id),
+    });
   }
 }
 
@@ -142,14 +148,19 @@ test('a name let go over its own place moves nothing', () => {
   expect(latest().active).toBeNull();
 });
 
-test('a move heard by another name leaves the drag where it was', () => {
+test('a move heard by another name leaves the drag where it was, until its own pointer is let go', () => {
   mount();
   pointer(2, 'pointerdown', 600);
   pointer(0, 'pointermove', 0);
   pointer(0, 'pointerup', 0);
+  const held = latest().active;
+  pointer(2, 'pointerup', 600);
 
-  expect(latest().active).toBeNull();
-  expect(orders).toStrictEqual([]);
+  expect([held, latest().active, orders]).toStrictEqual([
+    { from: 2, dx: 0, to: 2 },
+    null,
+    [],
+  ]);
 });
 
 test('a drag the browser takes away moves nothing', () => {

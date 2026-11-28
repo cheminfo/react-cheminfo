@@ -60,7 +60,19 @@ export type { PreferenceSettingsOptions } from './preferenceSettings.ts';
 export { preferenceSettings } from './preferenceSettings.ts';
 export type { FilterBox } from './useFilterBox.ts';
 export { useFilterBox } from './useFilterBox.ts';
-export type { VirtualRows } from './useVirtualRows.ts';
+export type { RowPlace } from './rowReveal.ts';
+export { rowRevealShift } from './rowReveal.ts';
+export type {
+  VirtualTableColumn,
+  VirtualTableHandle,
+  VirtualTableProps,
+} from './VirtualTable.tsx';
+export { VirtualTable } from './VirtualTable.tsx';
+export type {
+  RevealRowOptions,
+  VirtualRows,
+  VirtualRowsOptions,
+} from './useVirtualRows.ts';
 export { useVirtualRows } from './useVirtualRows.ts';
 export type { VirtualWindowRows } from './useVirtualWindowRows.ts';
 export { useVirtualWindowRows } from './useVirtualWindowRows.ts';

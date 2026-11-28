@@ -127,8 +127,8 @@ export function OverlayBarStrip(props: OverlayBarShapeProps): ReactElement {
                 label={label}
                 icon={moreIcon}
                 padded={morePadded}
+                folded={isFolded ? end : undefined}
               >
-                {isFolded ? end : null}
                 {more}
               </OverlayBarButton>
             ) : null}

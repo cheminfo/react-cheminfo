@@ -16,6 +16,7 @@
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { useRef, useState } from 'react';
 
+import { usePointerDrag } from '../../hooks/ui/usePointerDrag.ts';
 import type { ParallelAxisLayout } from '../core/parallelAxes.ts';
 import {
   parallelAxisOrder,
@@ -56,20 +57,17 @@ export interface ParallelAxisDrag {
 
 /** What one axis name carries so it can be dragged and stepped with the keys. */
 export interface ParallelAxisHandleProps {
+  /** Starts dragging the name: the drag follows the pointer until it ends, however it ends. */
   onPointerDown: (event: PointerEvent<HTMLElement>) => void;
-  onPointerMove: (event: PointerEvent<HTMLElement>) => void;
-  onPointerUp: (event: PointerEvent<HTMLElement>) => void;
-  onPointerCancel: (event: PointerEvent<HTMLElement>) => void;
+  /** Steps the axis one place with ← and →. */
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+  /** The name's place in the order Tab follows. */
   tabIndex: number;
 }
 
 /** A name that has not been dragged, and is not moving anything. */
 const IDLE: ParallelAxisHandleProps = {
   onPointerDown: noop,
-  onPointerMove: noop,
-  onPointerUp: noop,
-  onPointerCancel: noop,
   onKeyDown: noop,
   tabIndex: -1,
 };
@@ -107,30 +105,35 @@ export function useParallelAxisDrag(
     return parallelDropIndex(layout.x + dx, layouts);
   }
 
+  // A name is let go where it would land: released, it moves the axis there;
+  // cancelled, it moves nothing.
+  const { pressHandle } = usePointerDrag<number>({
+    onPress: (press, index) => {
+      if (index === undefined) return false;
+      press.preventDefault();
+      originRef.current = press.clientX;
+      show({ from: index, dx: 0, to: index });
+      return true;
+    },
+    onMove: (event) => {
+      const held = dragRef.current;
+      if (held === null) return;
+      const dx = event.clientX - originRef.current;
+      show({ from: held.from, dx, to: dropAt(held.from, dx) });
+    },
+    onEnd: (ended) => {
+      const held = dragRef.current;
+      show(null);
+      if (ended === 'released' && held !== null) move(held.from, held.to);
+    },
+  });
+
   function propsFor(index: number): ParallelAxisHandleProps {
     if (onAxisOrder === undefined) return IDLE;
     return {
       tabIndex: 0,
       onPointerDown: (event) => {
-        if (event.button !== 0) return;
-        event.preventDefault();
-        event.currentTarget.setPointerCapture(event.pointerId);
-        originRef.current = event.clientX;
-        show({ from: index, dx: 0, to: index });
-      },
-      onPointerMove: (event) => {
-        if (dragRef.current?.from !== index) return;
-        const dx = event.clientX - originRef.current;
-        show({ from: index, dx, to: dropAt(index, dx) });
-      },
-      onPointerUp: (event) => {
-        event.currentTarget.releasePointerCapture?.(event.pointerId);
-        const drag = dragRef.current;
-        show(null);
-        if (drag?.from === index) move(drag.from, drag.to);
-      },
-      onPointerCancel: () => {
-        show(null);
+        pressHandle(event, index);
       },
       onKeyDown: (event) => {
         const step =

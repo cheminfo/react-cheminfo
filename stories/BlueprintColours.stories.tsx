@@ -1,6 +1,7 @@
 import {
   Button,
   Callout,
+  Classes,
   HTMLSelect,
   HTMLTable,
   InputGroup,
@@ -90,7 +91,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Blueprint's spinner, progress bar, menu, callout, select, disabled field, primary button, table, links and empty state, in the family's colours: the mapping `chrome.css` writes over the greys and the blue Blueprint compiles in.",
+          "Blueprint's spinner, progress bar, menu, callout, select, disabled field, primary button, table, links and empty state, in the family's colours: the mapping `chrome.css` writes over the greys and the blue Blueprint compiles in; and the focus ring a control opts into with `.focus-ring`.",
       },
     },
   },
@@ -102,6 +103,30 @@ type Story = StoryObj<typeof meta>;
 
 /** Every mapped control, once. */
 export const InTheFamily: Story = {};
+
+/**
+ * Two controls keeping the family's focus ring, `chrome.css`'s `.focus-ring`,
+ * read back by `e2e/blueprintColours.spec.ts`: the accent, solid, and dashed
+ * for a control that must read apart from a solid ring beside it.
+ * @returns The controls.
+ */
+function FocusRingControls(): ReactElement {
+  return (
+    <div className={Classes.FOCUS_STYLE_MANAGER_IGNORE} style={ROW_STYLE}>
+      <Button className="focus-ring" text="Solid ring" />
+      <Button className="focus-ring" style={DASHED_RING} text="Dashed ring" />
+    </div>
+  );
+}
+
+/** Controls that keep a ring for the keys, and show none for the mouse. */
+export const FocusRing: Story = {
+  render: () => <FocusRingControls />,
+};
+
+const DASHED_RING: CSSProperties & Record<'--focus-ring-style', string> = {
+  '--focus-ring-style': 'dashed',
+};
 
 const GRID_STYLE = {
   display: 'grid',

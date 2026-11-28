@@ -182,6 +182,15 @@ test('a link inside a sentence of a page is underlined, a link with a role is no
   );
 });
 
+test('a control opting into the focus ring keeps the accent for the keys, solid unless it asks for dashed', () => {
+  const css = chromeCss();
+
+  expect(css).toContain('\n.focus-ring:focus {\n  outline: none;\n}\n');
+  expect(css).toContain(
+    '\n.focus-ring:focus-visible {\n  outline: 2px var(--focus-ring-style, solid) var(--accent);\n  outline-offset: 2px;\n}\n',
+  );
+});
+
 test("a single value's slider is drawn as a range slider is, with no wrapper", () => {
   const css = chromeCss();
   const slider = ':is(.range-slider, .measured-slider)';

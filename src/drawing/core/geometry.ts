@@ -13,51 +13,6 @@ export function distance(a: Point, b: Point): number {
 }
 
 /**
- * The direction from one point to another.
- * @param from - Where the direction starts.
- * @param to - Where it points.
- * @returns The angle in radians, clockwise on screen since y grows downwards.
- */
-export function angleTo(from: Point, to: Point): number {
-  return Math.atan2(to.y - from.y, to.x - from.x);
-}
-
-/**
- * The point at a given angle and distance from another.
- * @param origin - Where to start.
- * @param angle - Direction, in radians.
- * @param length - How far.
- * @returns The point reached.
- */
-export function polar(origin: Point, angle: number, length: number): Point {
-  return {
-    x: origin.x + Math.cos(angle) * length,
-    y: origin.y + Math.sin(angle) * length,
-  };
-}
-
-/**
- * An angle brought into [0, 2π).
- * @param angle - Any angle, in radians.
- * @returns The same direction, in [0, 2π).
- */
-export function normalizeAngle(angle: number): number {
-  const turn = 2 * Math.PI;
-  const value = angle % turn;
-  return value < 0 ? value + turn : value;
-}
-
-/**
- * An angle rounded to the nearest multiple of a step.
- * @param angle - Any angle, in radians.
- * @param step - The step, in radians.
- * @returns The snapped angle.
- */
-export function snapAngle(angle: number, step: number): number {
-  return Math.round(angle / step) * step;
-}
-
-/**
  * The smallest box holding every point, grown by a margin.
  * @param points - The points; none gives an empty box at the origin.
  * @param margin - How much to grow each side by, in points.
@@ -183,6 +138,20 @@ export function boxFromCorners(a: Point, b: Point): Box {
 }
 
 /**
+ * The two opposite corners a box is spanned by, top left then bottom right:
+ * what {@link boxFromCorners} reads back into the same box.
+ * @param box - The box.
+ * @returns Top left, bottom right.
+ */
+export function boxDiagonal(box: Box): [Point, Point] {
+  const { x, y, width, height } = box;
+  return [
+    { x, y },
+    { x: x + width, y: y + height },
+  ];
+}
+
+/**
  * The four corners of a box.
  * @param box - The box.
  * @returns Top left, top right, bottom right, bottom left.
@@ -240,4 +209,19 @@ export function distanceToSegment(point: Point, a: Point, b: Point): number {
  */
 export function roundCoordinate(value: number): number {
   return Math.round(value * 100) / 100 + 0;
+}
+
+/**
+ * A box kept to a hundredth of a point, as a file stores it: each of its
+ * numbers rounded as {@link roundCoordinate} rounds a coordinate.
+ * @param box - The box, in points.
+ * @returns The box, rounded.
+ */
+export function roundBox(box: Box): Box {
+  return {
+    x: roundCoordinate(box.x),
+    y: roundCoordinate(box.y),
+    width: roundCoordinate(box.width),
+    height: roundCoordinate(box.height),
+  };
 }

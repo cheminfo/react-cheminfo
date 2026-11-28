@@ -4,13 +4,8 @@
  * a click; a polyline, a curve and a polygon are drawn corner by corner.
  */
 
-import {
-  angleTo,
-  boxFromCorners,
-  distance,
-  polar,
-  snapAngle,
-} from './geometry.ts';
+import { angleTo, polar, snapAngle } from './angles.ts';
+import { boxFromCorners, distance } from './geometry.ts';
 import type { NewGraphic } from './graphics.ts';
 import type { Box, Point } from './types.ts';
 

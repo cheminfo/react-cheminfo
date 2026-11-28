@@ -1,6 +1,7 @@
 export { clamp } from './clamp.ts';
 export { MISSING_VALUE } from './missing.ts';
 export { phrasesOf } from './phrases.ts';
+export { fromPercent, toPercent } from './percent.ts';
 export type {
   GroupingOptions,
   NumberGrouping,

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { createSerialRunner } from '../serial.ts';
+import { createSerialRunner } from '../serialRunner.ts';
 
 /** Stands in until the promise hands the real one over. */
 function noop(): void {
@@ -45,7 +45,7 @@ test('a task waits for the one queued before it', async () => {
   await Promise.resolve();
 
   // The second has not begun, which is the whole point: it would otherwise
-  // clear the canvas while the first was still building for it.
+  // change what the first is still working on.
   expect(log).toStrictEqual(['first:start']);
 
   first.finish();

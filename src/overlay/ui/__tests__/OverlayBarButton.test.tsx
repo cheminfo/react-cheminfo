@@ -62,3 +62,32 @@ test('the cog opens its panel and reads as open and pressed, with no warning', (
     ),
   ).toStrictEqual([]);
 });
+
+test('controls folded into a panel whose second tier brings its own padding keep the card’s padding, off the panel’s edge', () => {
+  act(() => {
+    root.render(
+      <OverlayBarButton
+        placement="top-right"
+        label="Settings"
+        icon="cog"
+        padded={false}
+        folded={<p className="folded">Workflow</p>}
+      >
+        <p className="second-tier">Overlays</p>
+      </OverlayBarButton>,
+    );
+  });
+  act(() => {
+    host
+      .querySelector<HTMLButtonElement>('button[aria-label="Settings"]')
+      ?.click();
+  });
+  const folded = document.body.querySelector('.folded')?.parentElement;
+  const tier = document.body.querySelector('.second-tier')?.parentElement;
+
+  // The surface's default metrics: comfortable, a fine pointer (8 × 6 px).
+  expect([folded?.style.padding, folded === tier]).toStrictEqual([
+    '6px 8px',
+    false,
+  ]);
+});

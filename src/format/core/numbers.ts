@@ -1,5 +1,6 @@
 import { clamp } from './clamp.ts';
 import { MISSING_VALUE } from './missing.ts';
+import { toPercent } from './percent.ts';
 import { UNIT_SPACE } from './unitSpace.ts';
 
 // A number that rounds to zero is written without a sign: `-0.04` to one
@@ -21,7 +22,6 @@ const MAXIMUM_DIGITS = 20;
 const MAXIMUM_SIGNIFICANT = 21;
 const DEFAULT_DIGITS = 2;
 const DEFAULT_PERCENT_DIGITS = 1;
-const PERCENT = 100;
 
 const decimalFormatters = new Map<number, Intl.NumberFormat>();
 
@@ -160,7 +160,7 @@ export function formatPercent(
 ): string {
   if (!Number.isFinite(share)) return MISSING_VALUE;
   const safeDigits = Number.isFinite(digits) ? digits : DEFAULT_PERCENT_DIGITS;
-  return `${formatDecimal(share * PERCENT, safeDigits)}${UNIT_SPACE}%`;
+  return `${formatDecimal(toPercent(share), safeDigits)}${UNIT_SPACE}%`;
 }
 
 /**

@@ -50,7 +50,7 @@ export {
   withPageFigureSource,
 } from './pageFigureSource.ts';
 export type { SvgSize } from './svgMarkup.ts';
-export { svgSizeInPoints } from './svgMarkup.ts';
+export { svgAttribute, svgRootTag, svgSizeInPoints } from './svgMarkup.ts';
 export type { RasterFigureSource } from './croppedMarkup.ts';
 export {
   croppedSvgMarkup,

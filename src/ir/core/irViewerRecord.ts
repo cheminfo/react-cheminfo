@@ -13,6 +13,7 @@
  * refused whole.
  */
 
+import { isOneOf } from '../../drawing/core/values.ts';
 import { isPlainRecord } from '../../state/core/mergeStored.ts';
 
 import type { IrBand } from './irBand.ts';
@@ -25,7 +26,6 @@ import type {
 } from './irSpectrum.ts';
 import type { IrSettings, IrState, PartialIrState } from './irState.ts';
 import { isIrWindow } from './irState.ts';
-import type { IrTechnique } from './irTechnique.ts';
 import { IR_TECHNIQUES } from './irTechnique.ts';
 import type { PickBandsOptions } from './pickBands.ts';
 
@@ -233,12 +233,10 @@ function readMeta(value: unknown): IrMeta | null {
 }
 
 function readOrigin(value: unknown): IrOrigin {
-  const formats = ['jcamp', 'spc', 'text', 'wdf', 'calculated'];
+  const formats = ['jcamp', 'spc', 'text', 'wdf', 'calculated'] as const;
   const origin: IrOrigin = { format: 'text' };
   if (!isPlainRecord(value)) return origin;
-  if (typeof value.format === 'string' && formats.includes(value.format)) {
-    origin.format = value.format as IrOrigin['format'];
-  }
+  if (isOneOf(formats, value.format)) origin.format = value.format;
   if (typeof value.fileName === 'string') origin.fileName = value.fileName;
   if (Number.isSafeInteger(value.blockIndex)) {
     origin.blockIndex = value.blockIndex as number;
@@ -248,7 +246,7 @@ function readOrigin(value: unknown): IrOrigin {
 }
 
 function isMode(value: unknown): value is IrMode {
-  return MODES.includes(value as IrMode);
+  return isOneOf(MODES, value);
 }
 
 function readDomain(value: unknown): IrDomain | null {
@@ -271,8 +269,8 @@ function isPair(value: unknown): value is [number, number] {
 function readSettings(value: unknown): Partial<IrSettings> {
   const settings: Partial<IrSettings> = {};
   if (!isPlainRecord(value)) return settings;
-  if (IR_TECHNIQUES.includes(value.technique as IrTechnique)) {
-    settings.technique = value.technique as IrTechnique;
+  if (isOneOf(IR_TECHNIQUES, value.technique)) {
+    settings.technique = value.technique;
   }
   if (isMode(value.mode)) settings.mode = value.mode;
   for (const key of ['pickBands', 'showAssignments'] as const) {

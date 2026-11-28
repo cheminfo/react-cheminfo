@@ -8,10 +8,11 @@
  * pulls a new one out, and Backspace over a point takes it out.
  */
 
+import { angleTo, polar, snapAngle } from './angles.ts';
 import type { CurveShape, CurveSpot } from './curveShape.ts';
 import { curveSpotAt, handSet } from './curveShape.ts';
 import { curveControls } from './curves.ts';
-import { angleTo, distance, polar, snapAngle } from './geometry.ts';
+import { distance } from './geometry.ts';
 import type { Point } from './types.ts';
 
 /** A handle of a curve: one of its points, or a control point of one. */

@@ -14,10 +14,11 @@ import type { ChartBand } from '../core/chartBand.ts';
 import { chartBandCenter, chartBandIndexAt } from '../core/chartBand.ts';
 import type { ChartScale } from '../core/chartScale.ts';
 import { chartRoundPixel } from '../core/chartScale.ts';
+import { nearestSeries } from '../core/nearestSeries.ts';
 
 import { ChartAxis } from './ChartAxis.tsx';
 import type { ChartPlotArea } from './ChartFrame.tsx';
-import type { ChartSeries, ChartTrackEvent } from './TrackedLineChart.tsx';
+import type { ChartSeries, ChartTrackEvent } from './chartSeries.ts';
 
 /** What {@link ChartTrackingLayer} needs. */
 export interface ChartTrackingLayerProps {
@@ -66,19 +67,25 @@ export function ChartTrackingLayer(
   const { plot, band, y, categories, series, index, onTrack, onSelect } = props;
   const { slotAxis, title } = props;
   const t = useChromeT();
-  const entered = useRef<number | null>(null);
+  const entered = useRef<{ slot: number; nearest: string | null } | null>(null);
   const slot = index ?? -1;
   const tracked = slot >= 0 && slot < band.count;
   const at = tracked ? chartBandCenter(band, slot) : 0;
   const crosshair = `M${at} ${plot.top}V${plot.bottom}`;
 
-  function report(found: number, x: number, pointer: number): void {
-    entered.current = found;
+  function report(
+    found: number,
+    x: number,
+    pointer: number,
+    nearest: string | null,
+  ): void {
+    entered.current = { slot: found, nearest };
     onTrack(found, {
       index: found,
       label: categories[found] ?? '',
       x,
       y: pointer,
+      nearest,
       values: series.map((item) => ({
         id: item.id,
         label: item.label,
@@ -94,9 +101,12 @@ export function ChartTrackingLayer(
     const down = box.height === 0 ? 1 : plot.height / box.height;
     const x = plot.left + (event.clientX - box.left) * across;
     const found = chartBandIndexAt(band, x);
-    if (found === -1 || found === entered.current) return;
+    if (found === -1) return;
     const height = plot.top + (event.clientY - box.top) * down;
-    report(found, chartBandCenter(band, found), height);
+    const nearest = nearestSeries(series, found, height, y);
+    const before = entered.current;
+    if (before?.slot === found && before.nearest === nearest) return;
+    report(found, chartBandCenter(band, found), height, nearest);
   }
 
   function leave(): void {
@@ -106,7 +116,7 @@ export function ChartTrackingLayer(
   }
 
   function commit(): void {
-    if (entered.current !== null) onSelect?.(entered.current);
+    if (entered.current !== null) onSelect?.(entered.current.slot);
   }
 
   function keys(event: { key: string; preventDefault: () => void }): void {

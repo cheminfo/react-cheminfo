@@ -29,8 +29,9 @@ export type {
   ChartSeries,
   ChartSeriesKind,
   ChartTrackEvent,
-  TrackedLineChartProps,
-} from './TrackedLineChart.tsx';
+  SlotReadout,
+} from './chartSeries.ts';
+export type { TrackedLineChartProps } from './TrackedLineChart.tsx';
 export { TrackedLineChart } from './TrackedLineChart.tsx';
 export type { ChartStickSeries } from './stickChartModel.ts';
 export type { TrackedStickChartProps } from './TrackedStickChart.tsx';

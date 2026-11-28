@@ -13,10 +13,18 @@ import { useOverlaySurface } from './overlaySurface.ts';
 /** What {@link OverlayBarButton} opens. */
 interface OverlayBarButtonProps {
   /**
-   * The controls it holds: whatever has folded away, then the second tier —
-   * everything an expert changes and a reader never does.
+   * The second tier it holds — everything an expert changes and a reader
+   * never does.
    */
   children: ReactNode;
+  /**
+   * The bar's own controls folded into the panel for want of room, drawn
+   * first and always with the card's padding — even when `padded` is off for
+   * a second tier that brings its own —, so they never touch the panel's
+   * edge.
+   * @default undefined — nothing folded
+   */
+  folded?: ReactNode;
   /** Where the bar sits, which is what decides the way the panel opens. */
   placement: OverlayPlacement;
   /** What the button is called, for the pointer and for a screen reader. */
@@ -45,9 +53,11 @@ interface OverlayBarButtonProps {
  * @returns The button and its panel.
  */
 export function OverlayBarButton(props: OverlayBarButtonProps): ReactElement {
-  const { children, placement, label, icon, padded = true } = props;
+  const { children, folded, placement, label, icon, padded = true } = props;
   const { metrics } = useOverlaySurface();
   const [open, setOpen] = useState(false);
+  const panel = overlayPanelStyle(metrics);
+  const hasFolded = folded !== undefined && folded !== null;
 
   return (
     <PopoverNext
@@ -56,9 +66,15 @@ export function OverlayBarButton(props: OverlayBarButtonProps): ReactElement {
       onInteraction={(next) => setOpen(next)}
       content={
         padded ? (
-          <div style={overlayPanelStyle(metrics)}>{children}</div>
+          <div style={panel}>
+            {folded}
+            {children}
+          </div>
         ) : (
-          <>{children}</>
+          <>
+            {hasFolded ? <div style={panel}>{folded}</div> : null}
+            {children}
+          </>
         )
       }
     >

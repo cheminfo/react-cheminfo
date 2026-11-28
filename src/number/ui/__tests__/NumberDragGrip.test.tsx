@@ -31,9 +31,11 @@ afterEach(() => {
 function grip(props: Partial<NumberDragGripProps>): {
   element: HTMLSpanElement;
   changes: number[];
+  starts: number[];
   ends: number[];
 } {
   const changes: number[] = [];
+  const starts: number[] = [];
   const ends: number[] = [];
   act(() =>
     root.render(
@@ -42,6 +44,7 @@ function grip(props: Partial<NumberDragGripProps>): {
         step={0.1}
         label="Drag sideways to change the value"
         onChange={(value) => changes.push(value)}
+        onDragStart={() => starts.push(changes.length)}
         onDragEnd={() => ends.push(changes.length)}
         {...props}
       />,
@@ -49,9 +52,15 @@ function grip(props: Partial<NumberDragGripProps>): {
   );
   const element = host.querySelector<HTMLSpanElement>('.number-drag-grip');
   if (element === null) throw new Error('no grip');
-  // jsdom has no pointer capture: the grip asks for it, nothing more.
-  element.setPointerCapture = () => undefined;
-  return { element, changes, ends };
+  // jsdom has no pointer capture: the grip holds the pointer as a browser
+  // would, until it lets it go.
+  const held = new Set<number>();
+  Object.assign(element, {
+    setPointerCapture: (id: number) => held.add(id),
+    hasPointerCapture: (id: number) => held.has(id),
+    releasePointerCapture: (id: number) => held.delete(id),
+  });
+  return { element, changes, starts, ends };
 }
 
 function pointer(
@@ -109,4 +118,24 @@ test('a drag let go where it was pressed gives the number back exactly, however 
   pointer(element, 'pointerup', 100);
 
   expect(changes).toStrictEqual([1.2752618984, 1.0752618984]);
+});
+
+test('a drag says it started on the press, before its first number, and ends once however it ends: let go, cancelled, its pointer taken away', () => {
+  const { element, changes, starts, ends } = grip({});
+  pointer(element, 'pointerdown', 100);
+  pointer(element, 'pointermove', 102);
+  pointer(element, 'pointercancel', 102);
+  pointer(element, 'pointerup', 102);
+  pointer(element, 'pointerdown', 100);
+  pointer(element, 'pointermove', 101);
+  pointer(element, 'lostpointercapture', 101);
+  pointer(element, 'pointermove', 109);
+  pointer(element, 'pointerdown', 100);
+  pointer(element, 'pointerup', 100);
+
+  expect([starts, ends, changes]).toStrictEqual([
+    [0, 1, 2],
+    [1, 2, 2],
+    [1.7, 1.6],
+  ]);
 });

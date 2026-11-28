@@ -44,8 +44,8 @@ export function OverlayBarCard(props: OverlayBarCardProps): ReactElement {
         label={label}
         icon={moreIcon}
         padded={morePadded}
+        folded={folded ? children : undefined}
       >
-        {folded ? children : null}
         {more}
       </OverlayBarButton>
     ) : null;

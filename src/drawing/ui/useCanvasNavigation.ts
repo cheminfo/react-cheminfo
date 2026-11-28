@@ -15,6 +15,7 @@
 import type { RefObject } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { startPointerDrag } from '../../hooks/ui/pointerDrag.ts';
 import type { Camera } from '../core/camera.ts';
 import { pannedCamera, wheelZoomFactor, zoomAround } from '../core/camera.ts';
 
@@ -51,7 +52,8 @@ export function useCanvasNavigation(
   useEffect(() => {
     const element = ref.current;
     if (element === null) return;
-    let pan: { pointerId: number; x: number; y: number } | null = null;
+    // What ends the pan under way, or `null` while none is.
+    let stopPan: (() => void) | null = null;
 
     function onWheel(event: WheelEvent) {
       const { camera, onCamera } = latest.current;
@@ -66,27 +68,30 @@ export function useCanvasNavigation(
       );
     }
     function onPointerDown(event: PointerEvent) {
-      if (event.button !== 1 && event.button !== 2) return;
-      if (isTextField(event.target) || latest.current.camera === null) return;
+      const { button, target, pointerId } = event;
+      if (button !== 1 && button !== 2) return;
+      if (stopPan !== null || element === null) return;
+      if (isTextField(target) || latest.current.camera === null) return;
       // The middle button would otherwise start the browser's autoscroll.
       event.preventDefault();
-      element?.setPointerCapture(event.pointerId);
-      pan = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+      let { clientX: x, clientY: y } = event;
       setPanning(true);
-    }
-    function onPointerMove(event: PointerEvent) {
-      const { camera, onCamera } = latest.current;
-      if (pan?.pointerId !== event.pointerId || camera === null) return;
-      onCamera(
-        pannedCamera(camera, event.clientX - pan.x, event.clientY - pan.y),
+      stopPan = startPointerDrag(
+        { currentTarget: element, pointerId },
+        {
+          onMove: (move) => {
+            const { camera, onCamera } = latest.current;
+            if (camera === null) return;
+            onCamera(pannedCamera(camera, move.clientX - x, move.clientY - y));
+            x = move.clientX;
+            y = move.clientY;
+          },
+          onEnd: () => {
+            stopPan = null;
+            setPanning(false);
+          },
+        },
       );
-      pan.x = event.clientX;
-      pan.y = event.clientY;
-    }
-    function onPointerEnd(event: PointerEvent) {
-      if (pan?.pointerId !== event.pointerId) return;
-      pan = null;
-      setPanning(false);
     }
     function onContextMenu(event: MouseEvent) {
       if (!isTextField(event.target)) event.preventDefault();
@@ -94,17 +99,12 @@ export function useCanvasNavigation(
 
     element.addEventListener('wheel', onWheel, { passive: false });
     element.addEventListener('pointerdown', onPointerDown);
-    element.addEventListener('pointermove', onPointerMove);
-    element.addEventListener('pointerup', onPointerEnd);
-    element.addEventListener('pointercancel', onPointerEnd);
     element.addEventListener('contextmenu', onContextMenu);
     return () => {
       element.removeEventListener('wheel', onWheel);
       element.removeEventListener('pointerdown', onPointerDown);
-      element.removeEventListener('pointermove', onPointerMove);
-      element.removeEventListener('pointerup', onPointerEnd);
-      element.removeEventListener('pointercancel', onPointerEnd);
       element.removeEventListener('contextmenu', onContextMenu);
+      stopPan?.();
     };
   }, [ref]);
 

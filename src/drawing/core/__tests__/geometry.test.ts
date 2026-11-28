@@ -5,23 +5,22 @@
 
 import { expect, test } from 'vitest';
 
+import { angleTo, normalizeAngle, polar, snapAngle } from '../angles.ts';
 import {
-  angleTo,
   boundsOf,
   boxContains,
   boxCorners,
+  boxDiagonal,
   boxEdges,
   boxFromCorners,
   clampToBox,
   distance,
   distanceToSegment,
   edgesOverlap,
-  normalizeAngle,
-  polar,
   polygonContains,
+  roundBox,
   roundCoordinate,
   signedArea,
-  snapAngle,
 } from '../geometry.ts';
 import type { Point } from '../types.ts';
 
@@ -139,4 +138,26 @@ test('two boxes overlap when they share area; touching along an edge is no overl
     right: 6,
     bottom: 8,
   });
+});
+
+test('a box is read back from its diagonal, top left then bottom right', () => {
+  const box = { x: 3, y: -2, width: 7, height: 4 };
+  const diagonal = boxDiagonal(box);
+
+  expect([diagonal, boxFromCorners(...diagonal)]).toStrictEqual([
+    [
+      { x: 3, y: -2 },
+      { x: 10, y: 2 },
+    ],
+    box,
+  ]);
+});
+
+test('a box is kept to a hundredth of a point, never with a −0', () => {
+  expect(
+    roundBox({ x: 1.234, y: -0.001, width: 79.995, height: 60.004 }),
+  ).toStrictEqual({ x: 1.23, y: 0, width: 80, height: 60 });
+  expect(
+    Object.is(roundBox({ x: -0.004, y: 0, width: 0, height: 0 }).x, 0),
+  ).toBe(true);
 });

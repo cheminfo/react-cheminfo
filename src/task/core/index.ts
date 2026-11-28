@@ -1,6 +1,8 @@
+export { createLatestRuns } from './latestRuns.ts';
+export type { SerialRunner } from './serialRunner.ts';
+export { createSerialRunner } from './serialRunner.ts';
 export type {
   LatestRunContext,
   LatestRunOptions,
   LatestRuns,
-} from './latestRuns.ts';
-export { createLatestRuns } from './latestRuns.ts';
+} from './types.ts';

@@ -13,8 +13,8 @@ import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import type { ChartSeries, ChartTrackEvent } from '../TrackedLineChart.tsx';
 import { TrackedLineChart } from '../TrackedLineChart.tsx';
+import type { ChartSeries, ChartTrackEvent } from '../chartSeries.ts';
 
 const SERIES: ChartSeries[] = [
   { id: 'pc1', label: 'PC1', values: [1, -1, 1], color: '#e69f00' },
@@ -110,6 +110,7 @@ test('a pointer over a slot reports it, with every series’ value there', () =>
       label: 'b',
       x: 229,
       y: 100,
+      nearest: 'pc1',
       values: [
         { id: 'pc1', label: 'PC1', value: -1, color: '#e69f00' },
         { id: 'pc2', label: 'PC2', value: Number.NaN, color: '#56b4e9' },
@@ -137,6 +138,18 @@ test('moving within one slot reports nothing new', () => {
   send('pointermove', 120, 60);
 
   expect(tracked.map((event) => event?.index)).toStrictEqual([0]);
+});
+
+test('within one slot, the series nearest the pointer is reported as it changes', () => {
+  mount();
+  send('pointermove', 375, 15);
+  send('pointermove', 380, 200);
+  send('pointermove', 385, 205);
+
+  expect(tracked.map((event) => [event?.index, event?.nearest])).toStrictEqual([
+    [2, 'pc2'],
+    [2, 'pc1'],
+  ]);
 });
 
 test('a finger landing on the plot tracks the slot it landed in', () => {

@@ -13,7 +13,7 @@ import type { ChartBand } from '../core/chartBand.ts';
 import type { ChartScale } from '../core/chartScale.ts';
 import { chartRoundPixel } from '../core/chartScale.ts';
 
-import type { ChartSeries } from './TrackedLineChart.tsx';
+import type { ChartSeries } from './chartSeries.ts';
 
 /** What {@link ChartSeriesMarks} draws. */
 export interface ChartSeriesMarksProps {

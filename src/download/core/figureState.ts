@@ -26,12 +26,12 @@ import {
   unpackFigureValue,
 } from './figurePacking.ts';
 import {
-  attribute,
   findSource,
   readSourceTag,
   sourceChildren,
   withoutFigureSource,
 } from './figureSourceMarkup.ts';
+import { svgAttribute } from './svgMarkup.ts';
 
 /** The parts a figure carries its state in, in the order they are written. */
 export const STATE_PARTS = ['data', 'view', 'preferences'] as const;
@@ -158,12 +158,12 @@ export async function readFigureStates(
     if (state !== undefined) states[part] = state;
   }
   if (Object.keys(states).length === 0) return undefined;
-  const digest = attribute(found.tag, 'digest');
+  const digest = svgAttribute(found.tag, 'digest');
   const now =
     digest === undefined
       ? undefined
       : await figureDigest(withoutFigureSource(svg));
-  const generator = attribute(found.tag, 'generator');
+  const generator = svgAttribute(found.tag, 'generator');
   return {
     site: named.site,
     href: named.href,
@@ -227,9 +227,9 @@ async function decodeState(
   tag: string,
   text: string,
 ): Promise<SiteState | undefined> {
-  const version = Number(attribute(tag, 'version'));
+  const version = Number(svgAttribute(tag, 'version'));
   if (!Number.isSafeInteger(version) || version < 1) return undefined;
-  const encoding = attribute(tag, 'encoding');
+  const encoding = svgAttribute(tag, 'encoding');
   try {
     if (encoding === JSON_ENCODING) {
       return { version, value: JSON.parse(unescapeXmlText(text)) as unknown };

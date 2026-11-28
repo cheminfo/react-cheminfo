@@ -65,6 +65,55 @@ export const statusRoomLeftStyle = {
 } as const;
 
 /**
+ * The strip when no item may be cut — a value, a credit —: one row while
+ * every item fits, more when they do not, each item whole on its row. What
+ * decides the rows must not change as the pointer moves, or the strip would
+ * reflow under it: a readout that follows the pointer takes
+ * {@link statusSlotStyle}, words that change as a tool is used a row of their
+ * own ({@link statusRowStyle}), and every other item {@link statusWholeStyle}.
+ */
+export const statusBarWrapStyle = {
+  ...statusBarStyle,
+  flexWrap: 'wrap',
+  rowGap: 2,
+} as const;
+
+/** An item of a wrapping strip that is never cut: it goes to the next row whole. */
+export const statusWholeStyle = { ...statusItemStyle, flexShrink: 0 } as const;
+
+/**
+ * The place of what follows the pointer in a wrapping strip — where it
+ * points, the values there: always held, 14em wide at least, empty or not,
+ * taking the room its row leaves up to the width of its words, and the one
+ * thing cut there. Its place, not its words, decides the rows.
+ */
+export const statusSlotStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 16,
+  flex: '1 1 14em',
+  minWidth: '14em',
+  maxWidth: 'max-content',
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
+} as const;
+
+/**
+ * An item of a wrapping strip that takes a row of its own — the words a tool
+ * says while it is used, an example's credit —, its words wrapped when the
+ * row is too short for them: never cut, and never moving the other rows.
+ */
+export const statusRowStyle = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: 16,
+  flexBasis: '100%',
+  minWidth: 0,
+  whiteSpace: 'normal',
+} as const;
+
+/**
  * A count with the noun it counts, singular where it has to be.
  * @param count - How many.
  * @param singular - What one of them is called.

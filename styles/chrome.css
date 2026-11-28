@@ -251,6 +251,24 @@ a:hover {
   text-decoration-color: currentcolor;
 }
 
+/* A control that keeps a visible focus ring for the keyboard, and shows none
+   when the mouse gave it the focus. A site's focus reset removes every
+   outline (Blueprint's focus rules outrank a plain one), so the reset spares
+   `.focus-ring`, and a control opts in by carrying it — under Blueprint's
+   FocusStyleManager, inside an element carrying
+   `Classes.FOCUS_STYLE_MANAGER_IGNORE`, so a press of the mouse elsewhere
+   does not take the ring away from the keys. The ring is the accent, 2 px,
+   2 px out; a control that must read apart from a solid ring beside it — a
+   selected one's — sets `--focus-ring-style: dashed`. */
+.focus-ring:focus {
+  outline: none;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px var(--focus-ring-style, solid) var(--accent);
+  outline-offset: 2px;
+}
+
 /* ── The bar ─────────────────────────────────────────────────────────────── */
 
 /* A container, so the bar folds on its own width — a tool beside a panel folds

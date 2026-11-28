@@ -1,9 +1,10 @@
 import { Icon } from '@blueprintjs/core';
-import type { CSSProperties, PointerEvent, ReactElement } from 'react';
+import type { CSSProperties, ReactElement } from 'react';
 import { useRef } from 'react';
 
 import { clamp } from '../../format/core/clamp.ts';
 import { HelpTooltip } from '../../help/ui/HelpTooltip.tsx';
+import { usePointerDrag } from '../../hooks/ui/usePointerDrag.ts';
 import { snapToStep } from '../core/numberText.ts';
 
 /** What {@link NumberDragGrip} takes. */
@@ -39,7 +40,13 @@ export interface NumberDragGripProps {
   /** Called with each number the drag reaches, on the grid of its step. */
   onChange: (value: number) => void;
   /**
-   * Called once the drag is let go.
+   * Called once a drag starts, before the first number it reaches: whoever
+   * follows a number while it is dragged starts following it here.
+   * @default undefined
+   */
+  onDragStart?: () => void;
+  /**
+   * Called once the drag ends: let go, cancelled, or its pointer taken away.
    * @default undefined
    */
   onDragEnd?: () => void;
@@ -55,63 +62,65 @@ export interface NumberDragGripProps {
  * fixed 24 px, so it never shrinks over what the box holds at its right — a
  * unit, a button — however narrow the box gets, and a card saying what it
  * does. The number is read from where the drag was pressed, so a drag let
- * go where it started gives the number back exactly as it was. The box's own keys and its text stay the way to set a value
+ * go where it started gives the number back exactly as it was; the drag ends
+ * however it ends — let go, cancelled, its pointer taken away —, told once
+ * (`usePointerDrag`). The box's own keys and its text stay the way to set a value
  * exactly; the grip is the pointer's quick way, so it is not a stop for the
  * keyboard.
  * @param props - See {@link NumberDragGripProps}.
  * @returns The grip.
  */
 export function NumberDragGrip(props: NumberDragGripProps): ReactElement {
-  const { value, step, min, max, onChange, onDragEnd, label } = props;
+  const { value, step, min, max, onChange, onDragStart, onDragEnd } = props;
   const { majorStep = step * 10, minorStep = step / 10 } = props;
-  const { disabled = false } = props;
+  const { label, disabled = false } = props;
   const drag = useRef<Stretch | null>(null);
-
-  function press(event: PointerEvent<HTMLSpanElement>): void {
-    if (disabled || event.button !== 0) return;
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const from = value ?? 0;
-    const x = event.clientX;
-    drag.current = { x, from, by: step, last: from, lastX: x };
-  }
-
-  function move(event: PointerEvent<HTMLSpanElement>): void {
-    const held = drag.current;
-    if (held === null) return;
-    const by = event.shiftKey ? majorStep : event.altKey ? minorStep : step;
-    // A key pressed or let go starts a new stretch where the drag is, so the
-    // number never jumps; within a stretch it is read from where the stretch
-    // began, so the pointer back there gives that number back exactly.
-    const stretch =
-      by === held.by
-        ? held
-        : {
-            x: held.lastX,
-            from: held.last,
-            by,
-            last: held.last,
-            lastX: held.lastX,
-          };
-    const pixels = Math.round(event.clientX - stretch.x);
-    const next =
-      pixels === 0
-        ? stretch.from
-        : clamp(
-            snapToStep(stretch.from + pixels * by, by, stretch.from),
-            min ?? Number.NEGATIVE_INFINITY,
-            max ?? Number.POSITIVE_INFINITY,
-            stretch.from,
-          );
-    drag.current = { ...stretch, last: next, lastX: event.clientX };
-    if (next !== stretch.last) onChange(next);
-  }
-
-  function release(): void {
-    if (drag.current === null) return;
-    drag.current = null;
-    onDragEnd?.();
-  }
+  const { onPointerDown } = usePointerDrag({
+    onPress: (press) => {
+      if (disabled) return false;
+      // The box keeps its focus and its text stays unselected.
+      press.preventDefault();
+      const from = value ?? 0;
+      const x = press.clientX;
+      drag.current = { x, from, by: step, last: from, lastX: x };
+      onDragStart?.();
+      return true;
+    },
+    onMove: (event) => {
+      const held = drag.current;
+      if (held === null) return;
+      const by = event.shiftKey ? majorStep : event.altKey ? minorStep : step;
+      // A key pressed or let go starts a new stretch where the drag is, so the
+      // number never jumps; within a stretch it is read from where the stretch
+      // began, so the pointer back there gives that number back exactly.
+      const stretch =
+        by === held.by
+          ? held
+          : {
+              x: held.lastX,
+              from: held.last,
+              by,
+              last: held.last,
+              lastX: held.lastX,
+            };
+      const pixels = Math.round(event.clientX - stretch.x);
+      const next =
+        pixels === 0
+          ? stretch.from
+          : clamp(
+              snapToStep(stretch.from + pixels * by, by, stretch.from),
+              min ?? Number.NEGATIVE_INFINITY,
+              max ?? Number.POSITIVE_INFINITY,
+              stretch.from,
+            );
+      drag.current = { ...stretch, last: next, lastX: event.clientX };
+      if (next !== stretch.last) onChange(next);
+    },
+    onEnd: () => {
+      drag.current = null;
+      onDragEnd?.();
+    },
+  });
 
   return (
     <HelpTooltip content={{ title: label }}>
@@ -119,10 +128,7 @@ export function NumberDragGrip(props: NumberDragGripProps): ReactElement {
         aria-hidden="true"
         className="number-drag-grip"
         style={disabled ? DISABLED_STYLE : GRIP_STYLE}
-        onPointerDown={press}
-        onPointerMove={move}
-        onPointerUp={release}
-        onPointerCancel={release}
+        onPointerDown={onPointerDown}
       >
         <Icon icon="arrows-horizontal" size={14} />
       </span>

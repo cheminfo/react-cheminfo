@@ -3,33 +3,7 @@ import { expect, test } from 'vitest';
 
 import { startPointerDrag, tryCapturePointer } from '../pointerDrag.ts';
 
-/**
- * An element whose pointer capture the test keeps, as a browser keeps it:
- * a pointer it no longer tracks cannot be captured.
- * @param tracked - The pointers the browser tracks.
- * @returns The element and the pointers it holds.
- */
-function surface(tracked: readonly number[]) {
-  const element = document.createElement('div');
-  const held = new Set<number>();
-  Object.assign(element, {
-    setPointerCapture: (id: number) => {
-      if (!tracked.includes(id)) {
-        throw new DOMException('no such pointer', 'NotFoundError');
-      }
-      held.add(id);
-    },
-    hasPointerCapture: (id: number) => held.has(id),
-    releasePointerCapture: (id: number) => {
-      held.delete(id);
-    },
-  });
-  return { element, held };
-}
-
-function pointer(type: string, pointerId: number, clientX = 0): Event {
-  return Object.assign(new Event(type), { pointerId, clientX });
-}
+import { pointer, surface } from './captureSurface.ts';
 
 test('a drag follows its own pointer, ends once on its release, and lets the pointer go', () => {
   const { element, held } = surface([1, 2]);
@@ -79,6 +53,59 @@ test('a cancel or a lost capture ends a drag; a pointer already gone ends it at 
   );
 
   expect(ended).toStrictEqual(['cancel', 'lost', 'gone']);
+});
+
+test('a drag says how it ended: released when let go, cancelled when the browser ended it; one ended at once hands back nothing to stop', () => {
+  const { element } = surface([1]);
+  const ended: string[] = [];
+  const follow = () =>
+    startPointerDrag(
+      { currentTarget: element, pointerId: 1 },
+      { onMove: () => undefined, onEnd: (how) => ended.push(how) },
+    );
+  follow();
+  element.dispatchEvent(pointer('pointerup', 1));
+  follow();
+  element.dispatchEvent(pointer('pointercancel', 1));
+  follow();
+  element.dispatchEvent(pointer('lostpointercapture', 1));
+  const gone = startPointerDrag(
+    { currentTarget: element, pointerId: 9 },
+    { onMove: () => undefined, onEnd: (how) => ended.push(how) },
+  );
+
+  expect([ended, gone]).toStrictEqual([
+    ['released', 'cancelled', 'cancelled', 'cancelled'],
+    null,
+  ]);
+});
+
+test('a drag hands on the event that ended it: its release, its cancel, its lost capture; none when it ended at once', () => {
+  const { element } = surface([1]);
+  const ended: Array<[string, string | null, number | null]> = [];
+  const follow = (pointerId: number) =>
+    startPointerDrag(
+      { currentTarget: element, pointerId },
+      {
+        onMove: () => undefined,
+        onEnd: (how, event) =>
+          ended.push([how, event?.type ?? null, event?.clientX ?? null]),
+      },
+    );
+  follow(1);
+  element.dispatchEvent(pointer('pointerup', 1, 42));
+  follow(1);
+  element.dispatchEvent(pointer('pointercancel', 1, 7));
+  follow(1);
+  element.dispatchEvent(pointer('lostpointercapture', 1, 3));
+  follow(5);
+
+  expect(ended).toStrictEqual([
+    ['released', 'pointerup', 42],
+    ['cancelled', 'pointercancel', 7],
+    ['cancelled', 'lostpointercapture', 3],
+    ['cancelled', null, null],
+  ]);
 });
 
 test('a pointer the browser no longer tracks is not captured; any other refusal is thrown on', () => {
