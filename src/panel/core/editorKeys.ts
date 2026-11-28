@@ -4,9 +4,6 @@
  * tool and selection keys beside them.
  */
 
-import { focusedControl, keyBelongsTo } from './focusedControl.ts';
-import { isEditingField } from './isEditingField.ts';
-
 /** What one of the keys shared by every editor asks for. */
 export type EditorKeyAction = 'undo' | 'redo' | 'fit' | 'zoomIn' | 'zoomOut';
 
@@ -22,30 +19,6 @@ export interface EditorKeyEvent {
   shiftKey: boolean;
   /** Whether Alt is held. */
   altKey: boolean;
-}
-
-/**
- * Whether a key event belongs to somewhere a key types rather than commands:
- * a field, an editable region, or anything inside a dialog — and, given the
- * key, Space and Enter while a focused control acts on them ({@link
- * keyBelongsTo}): a button, a checkbox, a menu, a link for Enter, a radio, a
- * tab or the option of a single list until it is chosen. After a click on a
- * slider, on the speed already chosen or on the row already selected, Space
- * is the page's: a viewer plays.
- * @param target - What the event was delivered to.
- * @param key - The key, as `KeyboardEvent.key` names it.
- * @default key undefined — only where every key types is asked
- * @returns Whether the page's keys leave it alone.
- */
-export function isTypingTarget(
-  target: EventTarget | null,
-  key?: string,
-): boolean {
-  if (isEditingField(target)) return true;
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.closest('[role="dialog"]') !== null) return true;
-  if (key !== ' ' && key !== 'Enter') return false;
-  return keyBelongsTo(key, focusedControl(target));
 }
 
 /**

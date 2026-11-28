@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { expect, test } from 'vitest';
 
-import { isTypingTarget } from '../editorKeys.ts';
 import type { FocusedControl } from '../focusedControl.ts';
 import { keyBelongsTo } from '../focusedControl.ts';
+import { isTypingTarget } from '../keyTargets.ts';
 
 /**
  * A focused control.

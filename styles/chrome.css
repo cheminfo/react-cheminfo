@@ -94,7 +94,9 @@ button {
 }
 
 /* A link is the site's own colour, at rest and under the pointer: Blueprint's
-   blue is no colour of the family. */
+   blue is no colour of the family. Blueprint's own underline on hover is kept,
+   and a button drawn as a link keeps its colours: its rules outrank an
+   element. */
 a,
 a:hover {
   color: var(--accent);
@@ -254,14 +256,6 @@ table.bp6-html-table.bp6-html-table-striped tbody tr:nth-child(odd) td {
 
 .bp6-non-ideal-state-visual {
   color: var(--text-faint);
-}
-
-/* A link is the site's accent, never Blueprint's blue. Blueprint's own
-   underline on hover is kept, and a button drawn as a link keeps its colours:
-   its rules outrank an element. */
-a,
-a:hover {
-  color: var(--accent);
 }
 
 /* A link inside a sentence is underlined too: on a site whose accent is close
@@ -2500,7 +2494,13 @@ span.taxon-lineage__name {
   gap: 8px;
 }
 
-.panel-section__title {
+/*
+  The small capitals over a group, one look wherever a group is titled: a
+  section of an editor's panel (\`PanelSection\`), a group of properties
+  (\`PropertySection\`).
+*/
+.panel-section__title,
+.properties__title {
   margin: 0;
   color: var(--text-muted);
   font-size: 11px;
@@ -3194,13 +3194,9 @@ span.taxon-lineage__name {
 
 /* ── A table of properties ───────────────────────────────────────────────── */
 
+/* Titled as a panel's sections are (\`.panel-section__title\`), over its rows. */
 .properties__title {
-  margin: 0 0 0.35rem;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  margin-bottom: 0.35rem;
 }
 
 /* A heading that is a name — a file, a step — keeps its own case. */

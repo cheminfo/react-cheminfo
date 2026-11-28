@@ -2,7 +2,7 @@
 import { expect, test } from 'vitest';
 
 import { SVG_NAMESPACE } from '../../../download/core/svgNamespace.ts';
-import { isEditingField } from '../isEditingField.ts';
+import { isEditingField } from '../keyTargets.ts';
 
 test('the fields a key belongs to rather than to the chart', () => {
   expect(isEditingField(document.createElement('input'))).toBe(true);

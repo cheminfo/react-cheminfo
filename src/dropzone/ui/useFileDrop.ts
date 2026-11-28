@@ -162,13 +162,16 @@ export function dropTargetHandlers(
     return true;
   };
   // A drop is read once: by the innermost region, or by a region's veil
-  // before the region itself hears it on the way up.
+  // before the region itself hears it on the way up. Files dropped on the
+  // region are never the browser's, even when none can be read: handed a
+  // file it was not asked about, a browser navigates to it. Text with nothing
+  // in it is left alone.
   const take = (event: DragEvent<HTMLElement>): void => {
     setOver(false);
     if (taken.has(event.nativeEvent) || event.defaultPrevented) return;
     taken.set(event.nativeEvent, region);
+    if (event.dataTransfer.types.includes('Files')) event.preventDefault();
     if (walksFolders && holdsFolder(event.dataTransfer)) {
-      event.preventDefault();
       void handOverFolders(event.dataTransfer, onDrop, onUnread);
       return;
     }

@@ -54,7 +54,7 @@ function Handle(props: { render: string; enabled: boolean }): ReactElement {
 function Dropped(): ReactElement {
   const { onPointerDown } = usePointerDrag({
     onMove: () => undefined,
-    onEnd: (how, event) => told.push(`${how} at ${event?.clientX ?? 'none'}`),
+    onEnd: (event, how) => told.push(`${how} at ${event?.clientX ?? 'none'}`),
   });
   return <span className="handle" onPointerDown={onPointerDown} />;
 }

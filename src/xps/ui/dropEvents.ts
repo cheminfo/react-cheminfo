@@ -8,7 +8,7 @@
  * whether an event arrived.
  */
 
-import { isEditingField } from '../../panel/core/isEditingField.ts';
+import { isEditingField } from '../../panel/core/keyTargets.ts';
 
 /**
  * Whether a drag is carrying files rather than a selection of text.

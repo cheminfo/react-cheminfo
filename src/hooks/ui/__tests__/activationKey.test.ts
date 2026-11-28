@@ -1,8 +1,11 @@
 import { expect, test } from 'vitest';
 
+import {
+  isInteractiveTarget,
+  isTextEntryTarget,
+} from '../../../panel/core/keyTargets.ts';
 import type { ActivationKeyEvent } from '../activationKey.ts';
 import { isActivationKey, onActivateKey } from '../activationKey.ts';
-import { isInteractiveTarget, isTextEntryTarget } from '../keyTargets.ts';
 
 test('Enter and the space bar activate, nothing else does', () => {
   expect(isActivationKey({ key: 'Enter' })).toBe(true);
@@ -57,7 +60,9 @@ test('the key target guards read tags, editable regions and roles', () => {
   expect(isTextEntryTarget(null)).toBe(false);
   expect(isInteractiveTarget(element('A'))).toBe(true);
   expect(isInteractiveTarget(element('SPAN', 'switch'))).toBe(true);
-  expect(isInteractiveTarget(element('DIV', 'option'))).toBe(false);
+  // The option of a list acts on Enter itself, and on Space until chosen.
+  expect(isInteractiveTarget(element('DIV', 'option'))).toBe(true);
+  expect(isInteractiveTarget(element('DIV', 'listbox'))).toBe(false);
   expect(isInteractiveTarget(undefined)).toBe(false);
 });
 

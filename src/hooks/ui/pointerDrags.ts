@@ -85,9 +85,9 @@ export function createPointerDrags<
       running.set(pointerId, drag);
       const stop = follow(press, {
         move: handlers.move,
-        end: (ended, event) => {
+        end: (event, ended) => {
           if (running.get(pointerId) === drag) running.delete(pointerId);
-          handlers.end?.(ended, event);
+          handlers.end?.(event, ended);
         },
       });
       if (running.get(pointerId) !== drag) return false;
@@ -97,7 +97,7 @@ export function createPointerDrags<
     follows: (pointerId) => running.has(pointerId),
     count: () => running.size,
     cancel() {
-      for (const drag of endAll()) drag.handlers.end?.('cancelled', null);
+      for (const drag of endAll()) drag.handlers.end?.(null, 'cancelled');
     },
     stop() {
       endAll();

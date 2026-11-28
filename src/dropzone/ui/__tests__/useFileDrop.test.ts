@@ -102,3 +102,20 @@ test('leaving the region clears the outline', () => {
 
   expect(only.over).toStrictEqual([false]);
 });
+
+test('files dropped on a region are never the browser’s to open, even when none can be read', () => {
+  const only = region();
+  let prevented = 0;
+  const event = {
+    nativeEvent: {},
+    defaultPrevented: false,
+    preventDefault() {
+      prevented += 1;
+    },
+    dataTransfer: { files: [], types: ['Files'], getData: () => ' ' },
+  } as unknown as DragEvent<HTMLElement>;
+
+  only.handlers.onDrop(event);
+
+  expect([prevented, only.dropped]).toStrictEqual([1, []]);
+});

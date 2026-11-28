@@ -108,3 +108,13 @@ test('Escape drops the text typed and goes no further than the field', () => {
 
   expect({ ends, heard }).toStrictEqual({ ends: [null], heard: [] });
 });
+
+test('a name is no prose: the keyboard neither spells, capitalises nor corrects it', () => {
+  const { input } = open('Taxine B HCD53');
+
+  expect(
+    ['spellcheck', 'autocapitalize', 'autocorrect', 'autocomplete'].map(
+      (name) => input.getAttribute(name),
+    ),
+  ).toStrictEqual(['false', 'off', 'off', 'off']);
+});

@@ -6,7 +6,8 @@
 
 import type { Locator } from '@playwright/test';
 
-import { UNRELEASED_VERSION } from '../build/core/buildInfo.ts';
+import { UNRELEASED_VERSION, shortCommit } from '../build/core/buildInfo.ts';
+import { escapeRegExp } from '../share/core/escape.ts';
 
 /** Where an element starts against the bottom of the window. */
 export interface FoldReading {
@@ -49,13 +50,36 @@ export function readFold(element: Locator): Promise<FoldReading> {
  * What the build badge in the About's hero reads: the release when the root
  * `package.json` names one, the commit the build was made from before the first
  * release, then the instant it was made, to the minute.
+ *
+ * ```ts
+ * buildBadgePattern(packageJson.version, headCommit());
+ * ```
  * @param version - The version of the repository's root `package.json`.
+ * @param commit - The commit the checkout stands on, as `headCommit` reads it:
+ *   the one a build made from it names before the first release. A release
+ *   names itself, and leaves it unread; unknown — `null` where git reads
+ *   none —, any seven hexadecimal digits stand for it.
+ * @default commit undefined — any seven hexadecimal digits
  * @returns The pattern the whole badge matches.
  */
-export function buildBadgePattern(version: string): RegExp {
+export function buildBadgePattern(
+  version: string,
+  commit?: string | null,
+): RegExp {
   const build =
     version === UNRELEASED_VERSION
-      ? String.raw`[\da-f]{7}`
-      : version.replaceAll('.', String.raw`\.`);
+      ? unreleasedBuild(commit)
+      : escapeRegExp(version);
   return new RegExp(String.raw`^${build} · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$`);
+}
+
+/**
+ * How the badge of a build made before the first release names its commit.
+ * @param commit - The commit, when known.
+ * @returns The pattern of its short hash.
+ */
+function unreleasedBuild(commit: string | null | undefined): string {
+  return typeof commit === 'string'
+    ? escapeRegExp(shortCommit(commit))
+    : String.raw`[\da-f]{7}`;
 }

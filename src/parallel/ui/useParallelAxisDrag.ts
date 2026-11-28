@@ -121,7 +121,7 @@ export function useParallelAxisDrag(
       const dx = event.clientX - originRef.current;
       show({ from: held.from, dx, to: dropAt(held.from, dx) });
     },
-    onEnd: (ended) => {
+    onEnd: (_event, ended) => {
       const held = dragRef.current;
       show(null);
       if (ended === 'released' && held !== null) move(held.from, held.to);

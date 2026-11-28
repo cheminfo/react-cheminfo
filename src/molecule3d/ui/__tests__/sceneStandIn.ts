@@ -4,6 +4,8 @@ import type { SceneViewer } from '../drawScene.ts';
 import type { SceneRequest } from '../sceneDrawer.ts';
 import { SceneDrawer } from '../sceneDrawer.ts';
 
+export { gate } from '../../../__tests__/gate.ts';
+
 /** How the stand-in viewer behaves. */
 export interface StandInOptions {
   /**
@@ -81,23 +83,6 @@ export async function drawnStandIn(request: SceneRequest) {
   await drawn.drawer.draw(request);
   drawn.calls.length = 0;
   return drawn;
-}
-
-/**
- * A promise the test settles when it chooses.
- * @returns The promise, and what settles it.
- */
-export function gate(): { opened: Promise<void>; open: () => void } {
-  const waiting: Array<() => void> = [];
-  const opened = new Promise<void>((resolve) => {
-    waiting.push(resolve);
-  });
-  return {
-    opened,
-    open: () => {
-      for (const resolve of waiting) resolve();
-    },
-  };
 }
 
 /**

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import { NumberInput } from '../../number/ui/NumberInput.tsx';
-import { isEditingField } from '../../panel/core/isEditingField.ts';
+import { isEditingField } from '../../panel/core/keyTargets.ts';
 import { colorInputValue } from '../core/hex.ts';
 import type {
   ColorInterpolation,

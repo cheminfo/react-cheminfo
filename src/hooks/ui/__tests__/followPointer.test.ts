@@ -64,7 +64,7 @@ test('a drag says how it ended: released when let go, cancelled when the browser
   const follow = () =>
     followPointer(element, 1, {
       move: () => undefined,
-      end: (how) => ended.push(how),
+      end: (_event, how) => ended.push(how),
     });
   follow();
   element.dispatchEvent(pointer('pointerup', 1));
@@ -74,7 +74,7 @@ test('a drag says how it ended: released when let go, cancelled when the browser
   element.dispatchEvent(pointer('lostpointercapture', 1));
   const gone = followPointer(element, 9, {
     move: () => undefined,
-    end: (how) => ended.push(how),
+    end: (_event, how) => ended.push(how),
   });
 
   expect([ended, gone]).toStrictEqual([
@@ -89,7 +89,7 @@ test('a drag hands on the event that ended it: its release, its cancel, its lost
   const follow = (pointerId: number) =>
     followPointer(element, pointerId, {
       move: () => undefined,
-      end: (how, event) =>
+      end: (event, how) =>
         ended.push([how, event?.type ?? null, event?.clientX ?? null]),
     });
   follow(1);
@@ -131,7 +131,7 @@ test('a drag holds the canvas until it ends, and ends once however it ends', () 
     move: (event) => {
       seen.push(event.type);
     },
-    end: (_how, event) => {
+    end: (event) => {
       seen.push(`end ${event?.type}`);
     },
   });

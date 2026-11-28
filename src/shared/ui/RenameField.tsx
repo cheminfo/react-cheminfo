@@ -26,7 +26,8 @@ export interface RenameFieldProps {
  * rename does everywhere else (a file manager's, a spreadsheet's) and as the
  * caret at its end never does. Enter or leaving the field keeps the text
  * typed; Escape drops it, and stops there, so it closes nothing around the
- * field. Whatever ends it, `onDone` is called once.
+ * field. Whatever ends it, `onDone` is called once. A name is no prose: the
+ * keyboard's spelling, capitals and corrections are off.
  * @param props - See {@link RenameFieldProps}.
  * @returns The field.
  */
@@ -65,6 +66,8 @@ export function RenameField(props: RenameFieldProps): ReactElement {
       defaultValue={name}
       aria-label={label}
       spellCheck={false}
+      autoCapitalize="off"
+      autoCorrect="off"
       autoComplete="off"
       style={style}
       onBlur={(event) => end(event.currentTarget.value)}

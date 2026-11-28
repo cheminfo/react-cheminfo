@@ -1,5 +1,6 @@
+import { ownsNavigationKeys } from '../../panel/core/keyTargets.ts';
+
 import { fromPortal } from './eventSource.ts';
-import { ownsNavigationKeys } from './keyTargets.ts';
 
 /** The default number of entries `PageUp` and `PageDown` move by. */
 const DEFAULT_PAGE_STEP = 10;

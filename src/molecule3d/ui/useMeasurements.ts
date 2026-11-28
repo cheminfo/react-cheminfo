@@ -7,7 +7,7 @@
 import type { RefObject } from 'react';
 import { useCallback, useEffect, useRef } from 'react';
 
-import { isEditingField } from '../../panel/core/isEditingField.ts';
+import { isEditingField } from '../../panel/core/keyTargets.ts';
 import type { Measurement } from '../core/measurement.ts';
 import { removeMeasurement } from '../core/measurement.ts';
 

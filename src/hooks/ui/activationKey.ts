@@ -1,4 +1,4 @@
-import { isInteractiveTarget, isTextEntryTarget } from './keyTargets.ts';
+import { ownsKey } from '../../panel/core/keyTargets.ts';
 
 /** The subset of a keyboard event {@link onActivateKey} reads. */
 export interface ActivationKeyEvent {
@@ -33,8 +33,9 @@ export function isActivationKey(
  *
  * `Enter` and the space bar call `activate`, with the default suppressed so the
  * space bar does not also scroll the page. A key typed into a field inside the
- * element, a key aimed at a button or a link nested in it, and the repeats of a
- * held key are all left alone, so nothing is activated twice.
+ * element, a key a control nested in it acts on — `Enter` on a link, either
+ * key on a button or a checkbox (`ownsKey`) —, and the repeats of a held key
+ * are all left alone, so nothing is activated twice.
  * @param activate - What a click on the element does; it receives the event.
  * @returns The handler, to pass as `onKeyDown`.
  */
@@ -43,15 +44,10 @@ export function onActivateKey<TEvent extends ActivationKeyEvent>(
 ): (event: TEvent) => void {
   return (event) => {
     if (!isActivationKey(event) || event.repeat === true) return;
-    const { target, currentTarget } = event;
-    if (isTextEntryTarget(target)) return;
-    if (
-      target !== currentTarget &&
-      currentTarget !== undefined &&
-      isInteractiveTarget(target)
-    ) {
-      return;
-    }
+    // The element itself is no nested control; when it is not known, none
+    // is asked.
+    const { key, target, currentTarget } = event;
+    if (ownsKey(target, key, currentTarget ?? target)) return;
     event.preventDefault();
     activate(event);
   };

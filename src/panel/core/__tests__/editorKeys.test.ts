@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { expect, test } from 'vitest';
 
-import { editorKeyAction, isTypingTarget } from '../editorKeys.ts';
+import { editorKeyAction } from '../editorKeys.ts';
+import { isTypingTarget } from '../keyTargets.ts';
 
 function press(
   key: string,

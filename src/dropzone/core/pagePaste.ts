@@ -5,7 +5,7 @@
  * start zone takes pastes and the workbench behind it can both listen.
  */
 
-import { isEditingField } from '../../panel/core/isEditingField.ts';
+import { isEditingField } from '../../panel/core/keyTargets.ts';
 
 import type { DropTransfer } from './dropTransfer.ts';
 import { readDropTransfer } from './dropTransfer.ts';

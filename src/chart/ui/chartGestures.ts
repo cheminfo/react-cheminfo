@@ -19,7 +19,7 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from 'react';
 
-import { isEditingField } from '../../panel/core/isEditingField.ts';
+import { isEditingField } from '../../panel/core/keyTargets.ts';
 import type { ChartDomain, ZoomRules } from '../core/chartDomain.ts';
 import type { PlotRect } from '../core/chartGeometry.ts';
 import type { ChartScale } from '../core/chartScale.ts';

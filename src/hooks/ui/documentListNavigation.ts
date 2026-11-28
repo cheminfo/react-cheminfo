@@ -1,4 +1,8 @@
-import { isInteractiveTarget, isTextEntryTarget } from './keyTargets.ts';
+import {
+  isEditingField,
+  isInteractiveTarget,
+} from '../../panel/core/keyTargets.ts';
+
 import type {
   ListNavigationHandlerOptions,
   ListNavigationKeyEvent,
@@ -67,12 +71,15 @@ export function handleDocumentListKey(
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
     return false;
   }
-  if (isTextEntryTarget(event.target)) return false;
+  if (isEditingField(event.target)) return false;
   if (ignoreKey?.(event) === true) return false;
 
   if (event.key === 'Enter') {
     const { selectedIndex, length } = options;
-    if (onActivate === undefined || isInteractiveTarget(event.target)) {
+    if (
+      onActivate === undefined ||
+      isInteractiveTarget(event.target, event.key)
+    ) {
       return false;
     }
     if (selectedIndex < 0 || selectedIndex >= length) return false;

@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest';
 
-import { isInteractiveTarget, isTextEntryTarget } from '../keyTargets.ts';
+import {
+  isInteractiveTarget,
+  isTextEntryTarget,
+} from '../../../panel/core/keyTargets.ts';
 import { handleListNavigationKey } from '../listNavigation.ts';
 
 test('a key aimed at a canvas belongs to it, as an editor reads its own keys', () => {

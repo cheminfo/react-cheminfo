@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+import { gate } from '../../../__tests__/gate.ts';
 import { withFigureSource } from '../../../download/core/figureSource.ts';
 import type { CarriedFigureStates } from '../../../download/core/figureState.ts';
 import { createScreenFigure, figureTool } from '../figureTool.ts';
@@ -35,7 +36,9 @@ test('the tool takes its own figures in, and hands its figure back when asked', 
   const { tool, outputs, load } = figureTool({
     name: 'symmetry',
     figure: screen.svg,
-    open: (states) => opened.push(states),
+    open: (states) => {
+      opened.push(states);
+    },
   });
 
   expect(tool).toStrictEqual({
@@ -71,4 +74,52 @@ test('the tool takes its own figures in, and hands its figure back when asked', 
     version: 1,
     value: { structure: 'nacl' },
   });
+});
+
+test('a figure opened in its own time answers the host once it is open, or with why it was refused', async () => {
+  const figure = await withFigureSource(SVG, {
+    site: 'image',
+    href: 'https://image.cheminfo.org/',
+    data: { version: 1, value: { steps: 2 } },
+  });
+  const input: LoadedInput = {
+    key: 'figure',
+    item: { kind: 'image.svg', value: { svg: figure } },
+    checked: { kind: 'image.svg', value: { svg: figure } },
+  };
+  const opening = gate();
+  const onScreen = gate();
+  let answered = false;
+  const { load } = figureTool({
+    name: 'image',
+    figure: async () => SVG,
+    open: () => {
+      opening.open();
+      return onScreen.opened;
+    },
+  });
+  const loading = load([input]).then(() => {
+    answered = true;
+  });
+  await opening.opened;
+  await Promise.resolve();
+
+  expect(answered).toBe(false);
+
+  onScreen.open();
+  await loading;
+
+  expect(answered).toBe(true);
+
+  const refusing = figureTool({
+    name: 'image',
+    figure: async () => SVG,
+    open: async () => {
+      throw new Error('That figure holds no analysis this page reads.');
+    },
+  });
+
+  await expect(refusing.load([input])).rejects.toThrow(
+    'That figure holds no analysis this page reads.',
+  );
 });

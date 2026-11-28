@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
-import { isTextEntryTarget } from '../../hooks/ui/keyTargets.ts';
+import { isEditingField } from '../../panel/core/keyTargets.ts';
 import {
   slideActionForKey,
   slideDirectionForKey,
@@ -44,7 +44,7 @@ export function useSlideshowKeys(
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       // A player embedded in a page shares the document with its fields, and
       // space is both "next slide" and a character.
-      if (isTextEntryTarget(event.target)) return;
+      if (isEditingField(event.target)) return;
       const direction = slideDirectionForKey(event.key);
       if (direction !== null) {
         event.preventDefault();

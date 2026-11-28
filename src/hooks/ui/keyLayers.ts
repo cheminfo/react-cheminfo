@@ -11,7 +11,7 @@
 
 import { useEffect, useEffectEvent } from 'react';
 
-import { isTypingTarget } from '../../panel/core/editorKeys.ts';
+import { isTypingTarget } from '../../panel/core/keyTargets.ts';
 
 /** One layer of a page's shortcuts. */
 export interface KeyLayer {

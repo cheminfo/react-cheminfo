@@ -5,9 +5,10 @@
  * times over.
  */
 
-import { InputGroup } from '@blueprintjs/core';
 import type { ReactElement } from 'react';
 import { useState } from 'react';
+
+import { RenameField } from '../../shared/ui/RenameField.tsx';
 
 /** Props of {@link SpectrumNameCell}. */
 export interface SpectrumNameCellProps {
@@ -25,30 +26,24 @@ export interface SpectrumNameCellProps {
 }
 
 /**
- * The cell. Enter or leaving the box takes the name typed; Escape, or a box
- * left empty, abandons the rename, since a nameless spectrum could not be told
- * apart in the list.
+ * The cell. The name is renamed in the family's field (`RenameField`): Enter
+ * or leaving it takes the name typed; Escape, or a field left empty, abandons
+ * the rename, since a nameless spectrum could not be told apart in the list.
  * @param props - See {@link SpectrumNameCellProps}.
  * @returns The name, or the box it is being renamed in.
  */
 export function SpectrumNameCell(props: SpectrumNameCellProps): ReactElement {
   const { name, subtitle, onSelect, onRename } = props;
-  const [draftName, setDraftName] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState(false);
 
-  function commitRename(): void {
-    const next = draftName?.trim() ?? '';
-    setDraftName(null);
-    if (next !== '') onRename(next);
-  }
-
-  if (draftName === null) {
+  if (!renaming) {
     return (
       <button
         type="button"
         style={NAME_STYLE}
         title="Click to work on this spectrum, double click to rename it"
         onClick={onSelect}
-        onDoubleClick={() => setDraftName(name)}
+        onDoubleClick={() => setRenaming(true)}
       >
         <span style={NAME_TEXT_STYLE}>{name}</span>
         <span style={SUBTITLE_STYLE}>{subtitle}</span>
@@ -56,20 +51,13 @@ export function SpectrumNameCell(props: SpectrumNameCellProps): ReactElement {
     );
   }
   return (
-    <InputGroup
-      autoFocus
-      size="small"
-      value={draftName}
-      spellCheck={false}
-      autoCapitalize="off"
-      autoCorrect="off"
-      autoComplete="off"
-      aria-label={`Name of ${name}`}
-      onValueChange={setDraftName}
-      onBlur={commitRename}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') commitRename();
-        if (event.key === 'Escape') setDraftName(null);
+    <RenameField
+      name={name}
+      label={`Name of ${name}`}
+      onDone={(typed) => {
+        setRenaming(false);
+        const next = typed?.trim() ?? '';
+        if (next !== '') onRename(next);
       }}
     />
   );

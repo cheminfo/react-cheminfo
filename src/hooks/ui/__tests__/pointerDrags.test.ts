@@ -23,7 +23,7 @@ function dragsOn(tracked: readonly number[]) {
       { currentTarget: element, pointerId },
       {
         move: (event) => told.push(`${name} move ${event.clientX}`),
-        end: (how, event) =>
+        end: (event, how) =>
           told.push(`${name} ${how} ${event?.type ?? 'with no event'}`),
       },
     );

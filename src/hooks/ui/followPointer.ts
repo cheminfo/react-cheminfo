@@ -8,9 +8,10 @@
  * its own way, when a gesture is over; `createPointerDrags` follows several
  * pointers at once.
  *
- * While a drag runs it holds the canvas (`inGesture`): each gesture commits
- * against the document it started from, so a key that changes the document
- * meanwhile — Undo, Delete — waits for it.
+ * While a drag runs it holds the canvas (`inGesture`): any drag followed this
+ * way may commit against the document it started from — a piece moved, a
+ * slider's value set —, so a key that changes the document meanwhile — Undo,
+ * Delete — waits for every one of them, a pan's and a divider's included.
  */
 
 /** How far the pointer goes, in screen pixels, before a press is a drag. */
@@ -32,14 +33,15 @@ export interface DragHandlers<TEvent = PointerEvent> {
   /** The pointer moved, still pressed. */
   move: (event: TEvent) => void;
   /**
-   * The drag ended, and how: a drag that commits on release — a reorder, a
-   * drop — commits only when it was released, where its release says. Told
-   * once, with the event that ended it: the release, the cancel or the lost
-   * capture; `null` for a drag that ended at once, its pointer already gone,
-   * and for one its follower cancelled (`PointerDrags.cancel`).
+   * The drag ended. Told once, with the event that ended it — the release,
+   * the cancel or the lost capture: `event.type` says how —, and how it ended,
+   * said for every end: a drag that commits on release — a reorder, a drop —
+   * commits only when it was released, where its release says. The event is
+   * `null` for a drag that ended at once, its pointer already gone, and for one
+   * its follower cancelled (`PointerDrags.cancel`).
    * @default undefined — not told
    */
-  end?: (ended: PointerDragEnd, event: TEvent | null) => void;
+  end?: (event: TEvent | null, ended: PointerDragEnd) => void;
 }
 
 /** The press a drag starts from: the element pressed, and its pointer. */
@@ -88,8 +90,8 @@ export function followPointer(
     if (!ofPointer(event, pointerId)) return;
     stop();
     handlers.end?.(
-      event.type === 'pointerup' ? 'released' : 'cancelled',
       event,
+      event.type === 'pointerup' ? 'released' : 'cancelled',
     );
   };
   let ended = false;
@@ -108,7 +110,7 @@ export function followPointer(
   for (const type of ENDS) target.addEventListener(type, finish);
   if (!tryCapturePointer(target, pointerId)) {
     stop();
-    handlers.end?.('cancelled', null);
+    handlers.end?.(null, 'cancelled');
     return null;
   }
   return stop;
@@ -124,7 +126,8 @@ export const followPress: FollowPointer = (press, handlers) =>
   followPointer(press.currentTarget, press.pointerId, handlers);
 
 /**
- * Whether a drag is under way.
+ * Whether a drag is under way: any drag {@link followPointer} follows, so a
+ * key that changes the document waits for it.
  * @returns Whether it is.
  */
 export function inGesture(): boolean {

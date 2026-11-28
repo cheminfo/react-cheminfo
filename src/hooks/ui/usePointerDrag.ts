@@ -19,7 +19,7 @@ export interface PointerDragOptions<THandle = undefined> {
    * The drag ended, and how (`DragHandlers.end`).
    * @default undefined — not told
    */
-  onEnd?: (ended: PointerDragEnd, event: PointerEvent | null) => void;
+  onEnd?: (event: PointerEvent | null, ended: PointerDragEnd) => void;
   /**
    * The button a drag is pressed with: a press of any other starts none.
    * @default 0 — the main button: a left click, a finger, a pen's tip
@@ -74,7 +74,7 @@ export function usePointerDrag<THandle = undefined>(
       if (onPress !== undefined && !onPress(press, handle)) return;
       drags.follow(press, {
         move: (event) => latest.current.onMove(event),
-        end: (ended, event) => latest.current.onEnd?.(ended, event),
+        end: (event, ended) => latest.current.onEnd?.(event, ended),
       });
     },
     [drags],

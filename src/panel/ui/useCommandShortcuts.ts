@@ -11,14 +11,15 @@ import { useEffect } from 'react';
 
 import type { CommandTable } from '../core/editorCommands.ts';
 import { matchCommand } from '../core/editorCommands.ts';
-import { isEditingField } from '../core/isEditingField.ts';
+import { ownsKey } from '../core/keyTargets.ts';
 
 /**
  * Run a command when its key is pressed inside one viewer.
  *
  * A key pressed with a modifier belongs to the browser or to the page — Ctrl+F
- * is a search — and a key typed into a field, or already claimed by something
- * closer to it, is left alone. Keys match case-insensitively, so a capital
+ * is a search — and a key typed into a field, one a control inside the viewer
+ * acts on (`ownsKey`), or one already claimed by something closer to it, is
+ * left alone. Keys match case-insensitively, so a capital
  * arriving from a held shift still reaches the command a lowercase key names.
  * A press that ran something is claimed and stopped before the document.
  * @param root - The viewer's root element, `null` until it is mounted.
@@ -36,7 +37,7 @@ export function useCommandShortcuts<TId extends string>(
 
     function onKeyDown(event: KeyboardEvent): void {
       if (event.defaultPrevented) return;
-      if (isEditingField(event.target)) return;
+      if (ownsKey(event.target, event.key, root)) return;
       const id = matchCommand(table, event);
       if (id === null || !run(id)) return;
       event.preventDefault();
