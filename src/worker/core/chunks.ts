@@ -110,22 +110,27 @@ export async function runInChunks<TItem>(
 }
 
 /**
- * Give the browser a turn in the middle of long work: it can paint, and read
- * the click or the message that cancels the work.
+ * Give the thread a turn in the middle of long work: a page paints and reads
+ * the click that cancels the work, a worker reads the message that does.
  *
- * A macrotask rather than a resolved promise, because the browser paints and a
- * worker reads its messages between tasks, never between microtasks; and
+ * A task rather than a resolved promise, because a page paints and a worker
+ * reads its messages between tasks, never between microtasks; and
  * `setTimeout` rather than `requestAnimationFrame`, which a background tab
  * stops calling and a worker or a test does not have.
  *
- * A hidden page takes a message instead: a background tab holds `setTimeout` to
- * one call a second, so work that yields after every molecule would all but
- * stop the moment somebody changed tabs.
- * @returns When the browser has had its turn.
+ * Only a page on screen takes `setTimeout`. Everywhere else — a background
+ * tab, a worker, a test, a server — the turn is a message on a channel of its
+ * own: a background tab holds `setTimeout` to one call a second, a worker
+ * waits at least 4 ms for a timeout set from inside a timeout five deep, and
+ * Node at least 1 ms for any, so work handing back every 12 ms would spend up
+ * to a quarter of its time waiting. The channel is new at each turn and closed
+ * once it has served: a message the thread already holds, on any port, is read
+ * first, and nothing is left holding a server's process open.
+ * @returns When the thread has had its turn.
  */
 export function yieldToBrowser(): Promise<void> {
   return new Promise((resolve) => {
-    if (typeof document === 'undefined' || !document.hidden) {
+    if (typeof document !== 'undefined' && !document.hidden) {
       setTimeout(resolve, 0);
       return;
     }
