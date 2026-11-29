@@ -4,7 +4,8 @@
  * menu takes both; a link takes Enter only; a slider takes neither (its keys
  * are the arrows); a radio, a tab and the option of a single list take Space
  * until they are chosen — once chosen, Space does nothing to them, and goes
- * to the page.
+ * to the page. An option and a tree item leave Enter to their list: WAI-ARIA
+ * gives it to the widget, whose activation it is — the entry a list opens.
  */
 
 import type { ElementLike } from './elementLike.ts';
@@ -48,14 +49,17 @@ export function keyBelongsTo(
   control: FocusedControl | null,
 ): boolean {
   if (control === null || control.role === 'slider') return false;
-  if (key === 'Enter') return true;
-  if (key !== ' ') return false;
   const { role, chosen, multiple } = control;
+  if (key === 'Enter') return !LIST_ITEMS.has(role);
+  if (key !== ' ') return false;
   if (role === 'link') return false;
   if (role === 'option') return multiple || !chosen;
   if (role === 'radio' || role === 'tab') return !chosen;
   return true;
 }
+
+/** The items a list or a tree walks, whose Enter is the list's activation. */
+const LIST_ITEMS: ReadonlySet<string> = new Set(['option', 'treeitem']);
 
 /**
  * The control an element is, or is in, short of the listener's element.

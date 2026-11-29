@@ -283,6 +283,7 @@ export { fitSize, isForeignSvg, svgAsImage } from './foreignSvg.ts';
 export type { XmlElement } from './xmlTree.ts';
 export {
   attributeOf,
+  childrenNamed,
   childrenOf,
   descendantsOf,
   readXmlTree,

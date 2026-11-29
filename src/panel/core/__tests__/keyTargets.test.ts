@@ -3,7 +3,7 @@
  * Whose key it is, asked of one module by every listener: a page's
  * shortcuts (`isTypingTarget`), a row's activation and a list's navigation
  * (`ownsKey`, `isInteractiveTarget`, `ownsNavigationKeys`) and the fields a
- * paste or a shortcut leaves alone (`isEditingField`, `isTextEntryTarget`).
+ * paste or a shortcut leaves alone (`isEditingField`).
  */
 
 import { afterEach, expect, test } from 'vitest';
@@ -11,7 +11,6 @@ import { afterEach, expect, test } from 'vitest';
 import {
   isEditingField,
   isInteractiveTarget,
-  isTextEntryTarget,
   isTypingTarget,
   ownsKey,
   ownsNavigationKeys,
@@ -45,20 +44,20 @@ test('a field is the same field for every listener: a canvas holding the focus i
     readOnlyArea: aimedAt('<textarea readonly></textarea>', 'textarea'),
     button: aimedAt('<button>Run</button>', 'button'),
   };
-  const answers: Record<string, [boolean, boolean]> = {};
+  const answers: Record<string, boolean> = {};
   for (const [name, target] of Object.entries(cases)) {
-    answers[name] = [isEditingField(target), isTextEntryTarget(target)];
+    answers[name] = isEditingField(target);
   }
 
   expect(answers).toStrictEqual({
-    text: [true, true],
-    canvas: [true, true],
-    textbox: [true, true],
-    checkbox: [false, false],
-    radio: [false, false],
-    readOnly: [false, false],
-    readOnlyArea: [false, false],
-    button: [false, false],
+    text: true,
+    canvas: true,
+    textbox: true,
+    checkbox: false,
+    radio: false,
+    readOnly: false,
+    readOnlyArea: false,
+    button: false,
   });
 });
 

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
-import { isEditingField } from '../../panel/core/keyTargets.ts';
+import { isTypingTarget } from '../../panel/core/keyTargets.ts';
 import {
   slideActionForKey,
   slideDirectionForKey,
@@ -42,9 +42,11 @@ export function useSlideshowKeys(
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      // A player embedded in a page shares the document with its fields, and
-      // space is both "next slide" and a character.
-      if (isEditingField(event.target)) return;
+      // A player embedded in a page shares the document with its fields and
+      // its controls: a key typed in a field, Space on a checkbox, the arrows
+      // of a radio group or a slider, any key in a dialog are theirs, as they
+      // are for every page's shortcuts.
+      if (isTypingTarget(event.target, event.key)) return;
       const direction = slideDirectionForKey(event.key);
       if (direction !== null) {
         event.preventDefault();

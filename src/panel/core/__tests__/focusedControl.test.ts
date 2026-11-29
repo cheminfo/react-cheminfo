@@ -54,12 +54,16 @@ test('Space stays with a control that acts on it', () => {
   expect(keyBelongsTo(' ', control('tab'))).toBe(true);
 });
 
-test('Enter stays with every control but a slider; other keys are the page’s', () => {
+test('Enter stays with every control but a slider and the items of a list or a tree; other keys are the page’s', () => {
   expect(keyBelongsTo('Enter', control('link'))).toBe(true);
   expect(keyBelongsTo('Enter', control('radio', true))).toBe(true);
   expect(keyBelongsTo('Enter', control('slider'))).toBe(false);
   expect(keyBelongsTo('Enter', null)).toBe(false);
   expect(keyBelongsTo('x', control('button'))).toBe(false);
+  // Enter on an option or a tree item is its list's activation.
+  expect(keyBelongsTo('Enter', control('option'))).toBe(false);
+  expect(keyBelongsTo('Enter', control('option', true, true))).toBe(false);
+  expect(keyBelongsTo('Enter', control('treeitem'))).toBe(false);
 });
 
 test('every key typed in a text field, a text area, an editable region or a select is theirs', () => {

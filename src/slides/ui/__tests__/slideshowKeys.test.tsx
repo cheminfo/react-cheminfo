@@ -89,6 +89,28 @@ test('a key held with a modifier, or typed into a field, is not the player’s',
   field.remove();
 });
 
+test('Space on a checkbox and the arrows of a radio group are theirs; a key they do nothing with is the talk’s', () => {
+  mountPlayer();
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  const radio = document.createElement('input');
+  radio.type = 'radio';
+  radio.checked = true;
+  document.body.append(checkbox, radio);
+
+  expect(press(' ', {}, checkbox)).toBe(false);
+  expect(press('ArrowDown', {}, radio)).toBe(false);
+  expect(shown()).toStrictEqual(['1 / 4', -1]);
+  // A checkbox does nothing with the arrows, nor the radio already chosen
+  // with Space.
+  expect(press('ArrowRight', {}, checkbox)).toBe(true);
+  expect(press(' ', {}, radio)).toBe(true);
+  expect(shown()).toStrictEqual(['2 / 4', 1]);
+
+  checkbox.remove();
+  radio.remove();
+});
+
 test('a click on the stage steps on, and a click on a control does not', () => {
   mountPlayer();
   click('.slideshow-stage');

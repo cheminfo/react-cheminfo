@@ -9,7 +9,8 @@
  * - the arrows, `PageUp`, `PageDown`, `Home` and `End` are a control's that
  *   moves within itself ({@link ownsNavigationKeys});
  * - Space and Enter are a control's while it acts on them
- *   ({@link isInteractiveTarget}).
+ *   ({@link isInteractiveTarget}); Enter on an option or a tree item is its
+ *   list's.
  *
  * Each answer reads what a listener is handed — an element, or the part of
  * one a test stands in with: its tag, its type, its role, its attributes and
@@ -31,9 +32,6 @@ import {
   focusedControl,
   keyBelongsTo,
 } from './focusedControl.ts';
-
-export type { FocusedControl } from './focusedControl.ts';
-export { keyBelongsTo } from './focusedControl.ts';
 
 /** The keys a control moves within itself by: a caret, a value, a choice. */
 const NAVIGATION_KEYS = new Set([
@@ -100,20 +98,6 @@ export function isEditingField(
 }
 
 /**
- * Whether a key event is aimed at somewhere the visitor types: the question
- * {@link isEditingField} answers, under the name the hooks of
- * `react-cheminfo/ui` give it. A keyboard shortcut listening above such a
- * field leaves every key to it.
- * @param target - The `target` of the keyboard event.
- * @returns True when the key belongs to the field.
- */
-export function isTextEntryTarget(
-  target: EventTarget | null | undefined,
-): boolean {
-  return isEditingField(target);
-}
-
-/**
  * Whether a key event is aimed at a control that reads the arrow keys,
  * `PageUp`, `PageDown`, `Home` and `End` itself: somewhere the visitor types
  * ({@link isEditingField}), a read-only field (its caret moves on them), a
@@ -156,7 +140,9 @@ export function ownsNavigationKeys(
  * are the arrows); a radio, a tab and the option of a single list take Space
  * until they are chosen — once chosen, Space does nothing to them, and goes
  * on: after a click on a slider, on the speed already chosen or on the row
- * already selected, a viewer's Space plays.
+ * already selected, a viewer's Space plays. An option and a tree item leave
+ * Enter to their list, whose activation it is: a list's `onActivate` opens
+ * the entry its rows stand for.
  * @param target - The `target` of the keyboard event.
  * @param key - The key: `' '` or `'Enter'`; any other is no control's.
  * @param within - The element listening: neither it nor what it sits in is a

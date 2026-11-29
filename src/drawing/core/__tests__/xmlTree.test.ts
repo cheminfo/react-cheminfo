@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import type { XmlElement } from '../xmlTree.ts';
 import {
   attributeOf,
+  childrenNamed,
   childrenOf,
   descendantsOf,
   readXmlTree,
@@ -15,6 +16,10 @@ function rootOf(text: string): XmlElement {
   const root = readXmlTree(text);
   if (!root) throw new Error('The text holds no element.');
   return root;
+}
+
+function ids(children: XmlElement[]): Array<string | undefined> {
+  return children.map(({ attributes }) => attributes.id);
 }
 
 function firstChild(parent: XmlElement, name: string): XmlElement {
@@ -67,6 +72,22 @@ test('an attribute is found by its namespace and its local name', () => {
   expect(attributeOf(group, '', 'href')).toBe('a');
   // A prefix bound nowhere names no namespace.
   expect(attributeOf(group, FIRST, 'href')).toBeUndefined();
+});
+
+test('children are found by their namespace and their local name, whatever prefix they are written with', () => {
+  const root = rootOf(
+    `<root xmlns="${FIRST}" xmlns:f="${FIRST}" xmlns:s="${SECOND}"><item id="1"/><f:item id="2"/><s:item id="3"/><item id="4" xmlns=""/><other id="5"/><item id="6"/></root>`,
+  );
+
+  // Those written with one prefix keep their order, not those across two.
+  expect(ids(childrenNamed(root, FIRST, 'item'))).toStrictEqual([
+    '1',
+    '6',
+    '2',
+  ]);
+  expect(ids(childrenNamed(root, SECOND, 'item'))).toStrictEqual(['3']);
+  expect(ids(childrenNamed(root, '', 'item'))).toStrictEqual(['4']);
+  expect(childrenNamed(root, SECOND, 'other')).toStrictEqual([]);
 });
 
 test('text is read with its entities decoded and its CDATA as written', () => {

@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 
 import {
+  isEditingField,
   isInteractiveTarget,
-  isTextEntryTarget,
 } from '../../../panel/core/keyTargets.ts';
 import type { ActivationKeyEvent } from '../activationKey.ts';
 import { isActivationKey, onActivateKey } from '../activationKey.ts';
@@ -48,20 +48,22 @@ test('a key typed into a field of the row, a nested button and a held key activa
 });
 
 test('the key target guards read tags, editable regions and roles', () => {
-  expect(isTextEntryTarget(element('TEXTAREA'))).toBe(true);
-  expect(isTextEntryTarget(element('DIV', 'textbox'))).toBe(true);
+  expect(isEditingField(element('TEXTAREA'))).toBe(true);
+  expect(isEditingField(element('DIV', 'textbox'))).toBe(true);
   expect(
-    isTextEntryTarget({
+    isEditingField({
       tagName: 'DIV',
       isContentEditable: true,
     } as unknown as EventTarget),
   ).toBe(true);
-  expect(isTextEntryTarget(element('DIV', 'listbox'))).toBe(false);
-  expect(isTextEntryTarget(null)).toBe(false);
+  expect(isEditingField(element('DIV', 'listbox'))).toBe(false);
+  expect(isEditingField(null)).toBe(false);
   expect(isInteractiveTarget(element('A'))).toBe(true);
   expect(isInteractiveTarget(element('SPAN', 'switch'))).toBe(true);
-  // The option of a list acts on Enter itself, and on Space until chosen.
+  // An option takes Space until it is chosen, and leaves Enter to its list,
+  // whose activation it is.
   expect(isInteractiveTarget(element('DIV', 'option'))).toBe(true);
+  expect(isInteractiveTarget(element('DIV', 'option'), 'Enter')).toBe(false);
   expect(isInteractiveTarget(element('DIV', 'listbox'))).toBe(false);
   expect(isInteractiveTarget(undefined)).toBe(false);
 });

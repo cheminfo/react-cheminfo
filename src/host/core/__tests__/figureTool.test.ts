@@ -36,9 +36,7 @@ test('the tool takes its own figures in, and hands its figure back when asked', 
   const { tool, outputs, load } = figureTool({
     name: 'symmetry',
     figure: screen.svg,
-    open: (states) => {
-      opened.push(states);
-    },
+    open: (states) => opened.push(states),
   });
 
   expect(tool).toStrictEqual({

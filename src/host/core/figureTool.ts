@@ -74,13 +74,16 @@ export interface FigureToolOptions {
    */
   figure: () => Promise<string | undefined>;
   /**
-   * Open one of the site's figures a host handed back, at once or once what
-   * it holds is read and on screen — the load answers the host then. Throwing,
-   * or a promise that rejects, refuses it, the error's message telling the
-   * host why.
+   * Open one of the site's figures a host handed back: at once — whatever the
+   * call gives back is left unread —, or in its own time, the promise it gives
+   * settling once what the figure holds is read and on screen. The load
+   * answers the host then. Throwing, or a promise that rejects, refuses it,
+   * the error's message telling the host why.
    * @param states - What the figure carries.
    */
-  open: (states: CarriedFigureStates) => void | Promise<void>;
+  open:
+    | ((states: CarriedFigureStates) => void)
+    | ((states: CarriedFigureStates) => Promise<void>);
 }
 
 /** A tool that exchanges one figure with its host. */

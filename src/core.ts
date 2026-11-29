@@ -48,6 +48,18 @@ export {
   interfaceTextWidth,
 } from './drawing/render/interfaceText.ts';
 export { textWidth } from './drawing/render/metrics.ts';
+// An XML text read into a tree — the OME-XML a TIFF carries —, so a worker can
+// read one without loading the editor either.
+export type { XmlElement } from './drawing/core/xmlTree.ts';
+export {
+  attributeOf,
+  childrenNamed,
+  childrenOf,
+  descendantsOf,
+  readXmlTree,
+  startsWithRoot,
+  withoutByteOrderMark,
+} from './drawing/core/xmlTree.ts';
 export * from './ecosystem/core/index.ts';
 export * from './error/core/index.ts';
 export * from './fetch/core/index.ts';

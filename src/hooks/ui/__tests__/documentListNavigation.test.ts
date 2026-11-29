@@ -53,6 +53,21 @@ test('Enter activates the selected entry, but not over a button or with nothing 
   expect(onRow.prevented).toBe(1);
 });
 
+test('Enter on a row that is an option of the list activates the entry: the option leaves Enter to its list', () => {
+  const { options, activated } = listOptions(1);
+
+  handleDocumentListKey(
+    { ...keyEvent('Enter'), target: optionRow(true) },
+    options,
+  );
+  handleDocumentListKey(
+    { ...keyEvent('Enter'), target: optionRow(false) },
+    options,
+  );
+
+  expect(activated).toStrictEqual([1, 1]);
+});
+
 test('a used key, a modified key, a field, an ignored target and a disabled list are left alone', () => {
   const { options, selected } = listOptions(2);
   const input = { tagName: 'INPUT' } as unknown as EventTarget;
@@ -92,6 +107,16 @@ test('the handlers say whether the selection moved, so the page knows when to sc
   ).toBe(false);
   expect(handleListNavigationKey(keyEvent('End'), options)).toBe(true);
 });
+
+function optionRow(selected: boolean): EventTarget {
+  return {
+    tagName: 'DIV',
+    getAttribute: (name: string) => {
+      if (name === 'role') return 'option';
+      return name === 'aria-selected' ? String(selected) : null;
+    },
+  } as unknown as EventTarget;
+}
 
 function listOptions(
   selectedIndex: number,

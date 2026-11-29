@@ -99,6 +99,33 @@ export function childrenOf(element: XmlElement, name: string): XmlElement[] {
 }
 
 /**
+ * The children of an element named by their namespace and their local name,
+ * whatever prefix the file writes them with: `<ome:Image>` and an `<Image>`
+ * under a default namespace are one name when both stand for the same
+ * namespace.
+ * @param element - The element.
+ * @param namespace - The namespace of the children; empty for those in none.
+ * @param localName - Their name without its prefix.
+ * @returns The children; those written with one prefix in the order they are
+ * written.
+ */
+export function childrenNamed(
+  element: XmlElement,
+  namespace: string,
+  localName: string,
+): XmlElement[] {
+  const found: XmlElement[] = [];
+  for (const children of Object.values(element.children)) {
+    for (const child of children) {
+      if (child.localName === localName && child.namespace === namespace) {
+        found.push(child);
+      }
+    }
+  }
+  return found;
+}
+
+/**
  * Every element under an element, at any depth, each before its children.
  * @param element - The element.
  * @returns The elements; those of one name in the order they are written.

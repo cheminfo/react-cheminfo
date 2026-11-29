@@ -24,10 +24,7 @@ export {
 } from './followPointer.ts';
 export type { KeyLayer } from './keyLayers.ts';
 export { addKeyLayer, offerKey, useKeyLayer } from './keyLayers.ts';
-export {
-  isInteractiveTarget,
-  isTextEntryTarget,
-} from '../../panel/core/keyTargets.ts';
+export { isInteractiveTarget } from '../../panel/core/keyTargets.ts';
 export { pressedOutside, usePressOutside } from './usePressOutside.ts';
 export type {
   ListNavigationHandlerOptions,
