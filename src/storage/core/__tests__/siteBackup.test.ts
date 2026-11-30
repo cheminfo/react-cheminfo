@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
+import { readArchive } from '../archiveFiles.ts';
 import type { BackupEntryCodec } from '../backupEntries.ts';
-import { readArchive, writeArchive } from '../backupFiles.ts';
+import { writeArchive } from '../backupFiles.ts';
 import type { Draft, DraftStore } from '../createDraftStore.ts';
 import { createSavedDocuments } from '../createSavedDocuments.ts';
 import type { DraftSession } from '../draftSessionTypes.ts';

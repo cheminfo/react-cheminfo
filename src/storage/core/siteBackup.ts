@@ -1,3 +1,4 @@
+import { readArchive } from './archiveFiles.ts';
 import type { BackupEntryCodec } from './backupEntries.ts';
 import {
   JSON_ENTRIES,
@@ -5,12 +6,7 @@ import {
   readBackupEntry,
 } from './backupEntries.ts';
 import type { ArchiveEntry } from './backupFiles.ts';
-import {
-  backupFileName,
-  filesByPath,
-  readArchive,
-  writeArchive,
-} from './backupFiles.ts';
+import { backupFileName, filesByPath, writeArchive } from './backupFiles.ts';
 import type { BackupManifest } from './backupManifest.ts';
 import { BACKUP_MANIFEST, readBackupManifest } from './backupManifest.ts';
 import type { Draft, DraftStore } from './createDraftStore.ts';
@@ -147,7 +143,7 @@ export function createSiteBackup<D>(options: SiteBackupOptions<D>): SiteBackup {
     },
     read: async (file) => {
       const files = await readArchive(file);
-      const contents = readBackupManifest(files);
+      const contents = await readBackupManifest(files);
       if (!contents) return undefined;
       const { manifest, folder } = contents;
       const byPath = filesByPath(files);

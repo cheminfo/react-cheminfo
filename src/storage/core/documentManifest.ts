@@ -13,7 +13,8 @@ import {
 } from '../../download/core/sourceEnvelope.ts';
 import { isPlainRecord } from '../../state/core/mergeStored.ts';
 
-import { isArchive, manifestCandidates, readJsonText } from './backupFiles.ts';
+import { isArchive } from './archiveFiles.ts';
+import { findArchiveManifest } from './backupFiles.ts';
 import { ZIP_READ_OPTIONS, loadZip } from './zipLibrary.ts';
 
 /**
@@ -74,13 +75,12 @@ export async function readArchiveManifest(
     for (const entry of entries) {
       if (!entry.directory) files.push({ path: entry.filename, entry });
     }
-    for (const { entry } of manifestCandidates(files)) {
-      // eslint-disable-next-line no-await-in-loop -- the shallowest manifest that reads wins, so they are read in order
-      const text = await entry.getData(new TextWriter());
-      const manifest = readManifest(readJsonText(text));
-      if (manifest !== undefined) return manifest;
-    }
-    return undefined;
+    const found = await findArchiveManifest(
+      files,
+      ({ entry }) => entry.getData(new TextWriter()),
+      readManifest,
+    );
+    return found?.manifest;
   } finally {
     await reader.close();
   }

@@ -3,25 +3,20 @@ import {
   SOURCE_FORMAT,
   SOURCE_VERSION,
 } from '../../download/core/sourceEnvelope.ts';
-import { isSameSite } from '../../ecosystem/core/lookup.ts';
 
-import type { ArchiveEntry, ArchiveFile } from './backupFiles.ts';
-import {
-  filesByPath,
-  findArchiveManifest,
-  readArchive,
-  readArchiveJson,
-  writeArchive,
-} from './backupFiles.ts';
+import type { ArchiveBlob } from './archiveFiles.ts';
+import { openArchive, readArchive } from './archiveFiles.ts';
+import type { ArchiveEntry } from './backupFiles.ts';
+import { writeArchive } from './backupFiles.ts';
 import type { DocumentManifest } from './documentManifest.ts';
-import { readManifest } from './documentManifest.ts';
+import type { SiteDocument } from './siteDocumentFiles.ts';
+import { ATTACHMENTS_FOLDER, documentFromFiles } from './siteDocumentFiles.ts';
 import type { WorkspaceRecord } from './workspaceFile.ts';
-import { readWorkspaceValue, writeWorkspaceText } from './workspaceFile.ts';
+import { writeWorkspaceText } from './workspaceFile.ts';
 
 const MANIFEST = 'manifest.json';
 const VIEW = 'view.json';
 const PREFERENCES = 'preferences.json';
-const ATTACHMENTS = 'files/';
 const RESERVED: ReadonlySet<string> = new Set([MANIFEST, VIEW, PREFERENCES]);
 
 /** What a document holds: its data, and what it may carry beside. */
@@ -65,24 +60,6 @@ export interface WriteSiteDocumentOptions {
   date?: Date;
 }
 
-/** A document read back. */
-export interface SiteDocument {
-  /** The site it belongs to. */
-  site: string;
-  /** The build that wrote it, when it says. */
-  generator?: string;
-  /** When it was saved, as ISO 8601, when it says. */
-  savedAt?: string;
-  /** Its data files, in the order they were written. */
-  data: ArchiveFile[];
-  /** The view it was saved with, parsed but not checked. */
-  view?: unknown;
-  /** The preferences it carries, not yet fitted to the reader's. */
-  preferences?: WorkspaceRecord;
-  /** The files it carries beside, their paths taken from inside `files/`. */
-  attachments: ArchiveFile[];
-}
-
 /**
  * Write a document: one ZIP archive holding the site's data files as they open
  * anywhere — an SVG stays a picture any program shows — and, when asked, the
@@ -102,7 +79,7 @@ export async function writeSiteDocument(
     throw new Error('A document holds at least one data file.');
   }
   for (const { path } of data) {
-    if (RESERVED.has(path) || path.startsWith(ATTACHMENTS)) {
+    if (RESERVED.has(path) || path.startsWith(ATTACHMENTS_FOLDER)) {
       throw new Error(`${path} is a name the document keeps for itself.`);
     }
   }
@@ -133,15 +110,19 @@ export async function writeSiteDocument(
     });
   }
   for (const attachment of attachments) {
-    entries.push({ ...attachment, path: `${ATTACHMENTS}${attachment.path}` });
+    entries.push({
+      ...attachment,
+      path: `${ATTACHMENTS_FOLDER}${attachment.path}`,
+    });
   }
   return writeArchive(entries);
 }
 
 /**
- * Read a document back. The manifest is found wherever the archive keeps it,
- * so a document unzipped and zipped again inside a folder still opens. A view
- * or preferences that do not read are left out rather than costing the data.
+ * Read a document back, every file of it. The manifest is found wherever the
+ * archive keeps it, so a document unzipped and zipped again inside a folder
+ * still opens. A view or preferences that do not read are left out rather
+ * than costing the data.
  * @param file - The archive.
  * @param site - The site reading it: a document of another one is refused.
  * Left out, a document of any site is read, and says which it belongs to.
@@ -154,52 +135,34 @@ export async function readSiteDocument(
   file: Blob,
   site?: string,
 ): Promise<SiteDocument> {
-  const files = await readArchive(file);
-  const found = findArchiveManifest(files, readManifest);
-  if (!found) {
-    throw new Error(
-      'This archive holds no saved document, so nothing was opened.',
-    );
-  }
-  const { manifest, folder } = found;
-  if (site !== undefined && !isSameSite(manifest.site, site)) {
-    throw new Error(
-      `This document was saved by ${manifest.site}, so it does not open here.`,
-    );
-  }
-  const byPath = filesByPath(files);
-  const data: ArchiveFile[] = [];
-  for (const path of manifest.data) {
-    const entry = byPath.get(`${folder}${path}`);
-    if (entry) data.push({ ...entry, path });
-  }
-  if (data.length === 0) {
-    throw new Error('This document has lost its data, so nothing was opened.');
-  }
-  const attachments: ArchiveFile[] = [];
-  const kept = `${folder}${ATTACHMENTS}`;
-  for (const entry of files) {
-    if (!entry.path.startsWith(kept)) continue;
-    attachments.push({ ...entry, path: entry.path.slice(kept.length) });
-  }
-  const view = manifest.view
-    ? readArchiveJson(byPath.get(`${folder}${manifest.view}`))
-    : undefined;
-  return {
-    site: manifest.site,
-    ...(manifest.generator ? { generator: manifest.generator } : {}),
-    ...(manifest.savedAt ? { savedAt: manifest.savedAt } : {}),
-    data,
-    ...(view === undefined ? {} : { view }),
-    ...readPreferencesPart(
-      byPath.get(`${folder}${manifest.preferences ?? ''}`),
-      {
-        listed: manifest.preferences !== undefined,
-        site: manifest.site,
-      },
-    ),
-    attachments,
-  };
+  return documentFromFiles(
+    await readArchive(file),
+    (entry) => entry.text(),
+    site,
+  );
+}
+
+/**
+ * Open a document: what {@link readSiteDocument} reads, its data and its
+ * attachments each a Blob. A file the archive stores as it is, such as an
+ * original kept in a project, is a slice of the archive, read only when its
+ * Blob is.
+ * @param file - The archive.
+ * @param site - The site opening it: a document of another one is refused.
+ * Left out, a document of any site is opened, and says which it belongs to.
+ * @default undefined
+ * @returns The document.
+ * @throws {Error} As {@link readSiteDocument}.
+ */
+export async function openSiteDocument(
+  file: Blob,
+  site?: string,
+): Promise<SiteDocument<ArchiveBlob>> {
+  return documentFromFiles(
+    await openArchive(file),
+    (entry) => entry.blob.text(),
+    site,
+  );
 }
 
 /**
@@ -220,18 +183,4 @@ export function siteDocumentName(stem: string, site: string): string {
  */
 export function siteDocumentExtension(site: string): string {
   return `.${site}.zip`;
-}
-
-function readPreferencesPart(
-  entry: ArchiveFile | undefined,
-  options: { listed: boolean; site: string },
-): { preferences?: WorkspaceRecord } {
-  if (!options.listed || !entry) return {};
-  try {
-    return {
-      preferences: readWorkspaceValue(readArchiveJson(entry), options.site),
-    };
-  } catch {
-    return {};
-  }
 }

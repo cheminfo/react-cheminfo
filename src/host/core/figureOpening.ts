@@ -9,8 +9,8 @@ import type { CarriedFigureStates } from '../../download/core/figureState.ts';
 import { readFigureStates } from '../../download/core/figureState.ts';
 import { isSameSite } from '../../ecosystem/core/lookup.ts';
 import { documentFigure } from '../../storage/core/documentFigure.ts';
-import type { SiteDocument } from '../../storage/core/siteDocument.ts';
 import { readSiteDocument } from '../../storage/core/siteDocument.ts';
+import type { SiteDocument } from '../../storage/core/siteDocumentFiles.ts';
 import type { WorkspaceRecord } from '../../storage/core/workspaceFile.ts';
 
 import type { FigureDestination } from './figureForward.ts';

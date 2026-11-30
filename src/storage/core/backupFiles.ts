@@ -1,7 +1,4 @@
-import { toError } from '../../error/core/toError.ts';
-
 import {
-  ZIP_READ_OPTIONS,
   ZIP_STORED_OPTIONS,
   ZIP_WRITE_OPTIONS,
   loadZip,
@@ -24,19 +21,6 @@ export interface ArchiveEntry {
    * @default false
    */
   stored?: boolean;
-}
-
-/** One file read out of a backup archive. */
-export interface ArchiveFile {
-  /** Its path in the archive. */
-  path: string;
-  /** Its bytes. */
-  bytes: Uint8Array;
-  /**
-   * Its bytes read as UTF-8.
-   * @returns The text.
-   */
-  text: () => string;
 }
 
 /**
@@ -93,68 +77,6 @@ export async function writeArchive(
 }
 
 /**
- * Whether a file is a ZIP archive, read off its first bytes rather than its
- * name: a backup renamed by a mail client is still a backup.
- * @param file - The file.
- * @returns Whether it starts like a ZIP archive.
- */
-export async function isArchive(file: Blob): Promise<boolean> {
-  const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-  return (
-    head.length === 4 &&
-    head[0] === 0x50 &&
-    head[1] === 0x4b &&
-    ((head[2] === 0x03 && head[3] === 0x04) ||
-      (head[2] === 0x05 && head[3] === 0x06))
-  );
-}
-
-/**
- * Read every file out of a ZIP archive; folders are skipped.
- * @param file - The archive.
- * @returns Its files, in the archive's order.
- * @throws {Error} When the file is not a ZIP archive.
- */
-export async function readArchive(file: Blob): Promise<ArchiveFile[]> {
-  if (!(await isArchive(file))) {
-    throw new Error('This file is not a ZIP archive, so nothing was imported.');
-  }
-  const { BlobReader, Uint8ArrayWriter, ZipReader } = await loadZip();
-  const reader = new ZipReader(new BlobReader(file), ZIP_READ_OPTIONS);
-  try {
-    const entries = await reader.getEntries();
-    const files: Array<Promise<ArchiveFile>> = [];
-    for (const entry of entries) {
-      if (entry.directory) continue;
-      files.push(
-        entry.getData(new Uint8ArrayWriter()).then((bytes) => ({
-          path: entry.filename,
-          bytes,
-          text: () => new TextDecoder().decode(bytes),
-        })),
-      );
-    }
-    return await Promise.all(files);
-  } catch (error) {
-    throw new Error(
-      `This archive could not be read (${toError(error).message}), so nothing was imported.`,
-      { cause: error },
-    );
-  } finally {
-    await reader.close();
-  }
-}
-
-/**
- * A file of an archive read as JSON.
- * @param file - The file, or nothing.
- * @returns What it holds; undefined when it is missing or not JSON.
- */
-export function readArchiveJson(file: ArchiveFile | undefined): unknown {
-  return file === undefined ? undefined : readJsonText(file.text());
-}
-
-/**
  * The text of an archive's file read as JSON: a `manifest.json` written by
  * some other program is not one of the family's.
  * @param text - The file's text.
@@ -175,28 +97,32 @@ export function readJsonText(text: string): unknown {
  * @param files - The files.
  * @returns Each file under its path.
  */
-export function filesByPath(
-  files: readonly ArchiveFile[],
-): Map<string, ArchiveFile> {
-  const byPath = new Map<string, ArchiveFile>();
+export function filesByPath<TFile extends { path: string }>(
+  files: readonly TFile[],
+): Map<string, TFile> {
+  const byPath = new Map<string, TFile>();
   for (const file of files) byPath.set(file.path, file);
   return byPath;
 }
 
 /**
  * The `manifest.json` nearest the top of an archive that reads, in any folder,
- * so an archive unzipped and zipped again inside a folder still opens.
- * @param files - The files of the archive.
+ * so an archive unzipped and zipped again inside a folder still opens. The
+ * candidates are read one at a time, the shallowest first, until one reads.
+ * @param files - The files of the archive, by path.
+ * @param textOf - Reads a file's text.
  * @param read - What makes a manifest of parsed JSON, or refuses it.
  * @returns The manifest, with the folder its paths start from; undefined when
  *   no `manifest.json` reads.
  */
-export function findArchiveManifest<T>(
-  files: readonly ArchiveFile[],
+export async function findArchiveManifest<TFile extends { path: string }, T>(
+  files: readonly TFile[],
+  textOf: (file: TFile) => string | Promise<string>,
   read: (value: unknown) => T | undefined,
-): { manifest: T; folder: string } | undefined {
+): Promise<{ manifest: T; folder: string } | undefined> {
   for (const candidate of manifestCandidates(files)) {
-    const manifest = read(readArchiveJson(candidate));
+    // eslint-disable-next-line no-await-in-loop -- the shallowest manifest that reads wins, so they are read in order
+    const manifest = read(readJsonText(await textOf(candidate)));
     if (manifest !== undefined) {
       return {
         manifest,
@@ -209,8 +135,7 @@ export function findArchiveManifest<T>(
 
 /**
  * The entries of an archive that may be its manifest, the shallowest first:
- * the order {@link findArchiveManifest} reads them in, for a reader that
- * reads one entry at a time.
+ * the order {@link findArchiveManifest} reads them in.
  * @param entries - The archive's entries, by path.
  * @returns The ones named `manifest.json`, at the root or in a folder.
  */

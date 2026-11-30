@@ -1,6 +1,6 @@
 import { isPlainRecord } from '../../state/core/mergeStored.ts';
 
-import type { ArchiveFile } from './backupFiles.ts';
+import type { ArchiveFile } from './archiveFiles.ts';
 import { findArchiveManifest } from './backupFiles.ts';
 
 /** The name a backup's table of contents is written under. */
@@ -35,8 +35,8 @@ export interface BackupManifest {
  */
 export function readBackupManifest(
   files: readonly ArchiveFile[],
-): { manifest: BackupManifest; folder: string } | undefined {
-  return findArchiveManifest(files, manifestFrom);
+): Promise<{ manifest: BackupManifest; folder: string } | undefined> {
+  return findArchiveManifest(files, (file) => file.text(), manifestFrom);
 }
 
 function manifestFrom(value: unknown): BackupManifest | undefined {

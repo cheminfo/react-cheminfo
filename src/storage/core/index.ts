@@ -1,11 +1,7 @@
-export type { ArchiveEntry, ArchiveFile } from './backupFiles.ts';
-export {
-  backupFileName,
-  isArchive,
-  readArchive,
-  readJsonFile,
-  writeArchive,
-} from './backupFiles.ts';
+export type { ArchiveBlob, ArchiveFile } from './archiveFiles.ts';
+export { isArchive, openArchive, readArchive } from './archiveFiles.ts';
+export type { ArchiveEntry } from './backupFiles.ts';
+export { backupFileName, readJsonFile, writeArchive } from './backupFiles.ts';
 export type {
   BackupDrafts,
   RestoredBackup,
@@ -40,16 +36,17 @@ export type {
 export { createSavedDocuments } from './createSavedDocuments.ts';
 export { documentFigure, openedFigureSvg } from './documentFigure.ts';
 export type {
-  SiteDocument,
   SiteDocumentParts,
   WriteSiteDocumentOptions,
 } from './siteDocument.ts';
 export {
+  openSiteDocument,
   readSiteDocument,
   siteDocumentExtension,
   siteDocumentName,
   writeSiteDocument,
 } from './siteDocument.ts';
+export type { SiteDocument } from './siteDocumentFiles.ts';
 export type { WorkspaceRecord } from './workspaceFile.ts';
 export { readWorkspaceText, writeWorkspaceText } from './workspaceFile.ts';
 export type {

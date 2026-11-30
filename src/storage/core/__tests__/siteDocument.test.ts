@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 
-import { readArchive, writeArchive } from '../backupFiles.ts';
+import { readArchive } from '../archiveFiles.ts';
+import { writeArchive } from '../backupFiles.ts';
 import {
   readSiteDocument,
   siteDocumentExtension,

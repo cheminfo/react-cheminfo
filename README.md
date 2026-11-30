@@ -170,7 +170,10 @@ with settings of its own turns to them with `<PanelSettingsButton>` and
 keeps the changes and a red cross that puts them back. A site's
 **document** is `writeSiteDocument` / `readSiteDocument`: one `.<site>.zip`
 holding its data files as they open anywhere, and, when asked, the view and the
-workspace, which `<SaveDocumentDialog>` offers.
+workspace, which `<SaveDocumentDialog>` offers. `openSiteDocument` opens one
+with each file a Blob (`openArchive` does so for any ZIP): a file stored
+uncompressed is a slice of the archive, so the originals a document carries
+are neither read nor copied until they are used.
 
 **Where a document is** is said the same way on every site. A document is on
 this computer (a file, in the site's folder or picked elsewhere), in this

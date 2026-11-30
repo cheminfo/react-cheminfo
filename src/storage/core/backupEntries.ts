@@ -6,7 +6,7 @@
 
 import { sanitizeFileName } from '../../download/core/sanitizeFileName.ts';
 
-import type { ArchiveFile } from './backupFiles.ts';
+import type { ArchiveFile } from './archiveFiles.ts';
 
 /** How a site writes one document into a backup and reads it back. */
 export interface BackupEntryCodec<D> {

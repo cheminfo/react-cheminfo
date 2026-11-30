@@ -2,14 +2,9 @@ import { XSadd } from 'ml-xsadd';
 import { expect, onTestFinished, test } from 'vitest';
 
 import { digestHex } from '../../../download/core/digestHex.ts';
+import { isArchive, readArchive } from '../archiveFiles.ts';
 import type { ArchiveEntry } from '../backupFiles.ts';
-import {
-  backupFileName,
-  isArchive,
-  readArchive,
-  readJsonFile,
-  writeArchive,
-} from '../backupFiles.ts';
+import { backupFileName, readJsonFile, writeArchive } from '../backupFiles.ts';
 import { loadZip } from '../zipLibrary.ts';
 
 import { readLayout } from './archiveLayout.ts';

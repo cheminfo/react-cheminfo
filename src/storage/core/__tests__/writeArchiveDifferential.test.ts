@@ -3,8 +3,9 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { digestHex } from '../../../download/core/digestHex.ts';
 import { toError } from '../../../error/core/toError.ts';
+import { readArchive } from '../archiveFiles.ts';
 import type { ArchiveEntry } from '../backupFiles.ts';
-import { readArchive, writeArchive } from '../backupFiles.ts';
+import { writeArchive } from '../backupFiles.ts';
 
 import { bytesFor, bytesOf, seededArchive } from './seededArchives.ts';
 import { writeArchiveReference } from './writeArchiveReference.ts';
