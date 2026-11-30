@@ -1,7 +1,7 @@
-// The suites of benchmark/writeArchive.js, written for any runtime with Blob,
-// CompressionStream and crypto.subtle: Node and Bun run them from that file, a
-// page of headless Chromium from browser.js, where the page's own thread is
-// what the new code frees. Nothing here imports a Node module.
+// The suites of benchmark/writeArchive.js and benchmark/storedEntries.js, for
+// any runtime with Blob, CompressionStream and crypto.subtle: Node and Bun run
+// them from those files, a page of headless Chromium from page.js, where the
+// page's own thread is what zip.js's workers free. No Node module is imported.
 
 import {
   BlobReader,
@@ -16,18 +16,33 @@ import { writeArchiveTogether } from './together.js';
 
 const MEASURE = { defer: true, minSamples: 30, minTime: 1 };
 const WARM_ROUNDS = 3;
-const VARIANTS = [
-  { name: 'today: one by one, on this thread', write: writeArchiveOneByOne },
-  { name: 'new: together, in zip.js workers', write: writeArchiveTogether },
-];
 
 /**
- * Run the suites, printing one line per measurement.
- * @param {object} options - What the runtime offers.
+ * What benchmark/writeArchive.js times: writeArchive of react-cheminfo 0.152.1,
+ * one entry after the other on the calling thread, against the one starting
+ * every entry at once in zip.js's workers, on the sets of sets.js.
+ */
+export const WRITE_ARCHIVE_SUITE = {
+  title: 'writeArchive',
+  variants: [
+    { name: 'today: one by one, on this thread', write: writeArchiveOneByOne },
+    { name: 'new: together, in zip.js workers', write: writeArchiveTogether },
+  ],
+  setNames: SET_NAMES,
+  buildSet,
+  warmEntries,
+  check: checked,
+};
+
+/**
+ * Run a suite, printing one line per measurement: every variant warmed, then
+ * each set checked and timed, one variant at a time.
+ * @param {object} options - What the runtime offers, and what to time.
  * @param {object} options.Benchmark - benchmark.js.
  * @param {(line: string) => void} options.print - Writes one line.
  * @param {string} options.environment - The runtime and its version.
- * @param {string[]} [options.sets] - The sets to time; every one of SET_NAMES when left out.
+ * @param {{ title: string, variants: Array<{ name: string, write: (entries: object[]) => Promise<Blob> }>, setNames: string[], buildSet: (name: string) => { label: string, entries: object[] }, warmEntries: () => object[], check: (write: (entries: object[]) => Promise<Blob>, entries: object[], inputs: { digests: string[] }) => Promise<string> }} [options.suite] - What is timed; WRITE_ARCHIVE_SUITE when left out.
+ * @param {string[]} [options.sets] - The sets to time; every one of the suite's set names when left out.
  * @param {() => Promise<number>} [options.threadTime] - How long the calling thread has been busy so far, in ms, where the runtime tells it.
  * @param {() => Promise<number[]>} [options.longTasks] - The durations of the page's long tasks so far, in ms.
  * @returns {Promise<void>} When every suite has run.
@@ -36,13 +51,14 @@ export async function runSuites({
   Benchmark,
   print,
   environment,
-  sets = SET_NAMES,
+  suite = WRITE_ARCHIVE_SUITE,
+  sets = suite.setNames,
   threadTime,
   longTasks,
 }) {
-  print(`writeArchive, ${environment}`);
-  const warm = warmEntries();
-  for (const { write } of VARIANTS) {
+  print(`${suite.title}, ${environment}`);
+  const warm = suite.warmEntries();
+  for (const { write } of suite.variants) {
     for (let round = 0; round < WARM_ROUNDS; round++) {
       // eslint-disable-next-line no-await-in-loop -- one archive after the other, each variant warmed alone
       await write(warm);
@@ -52,19 +68,19 @@ export async function runSuites({
     `each variant first wrote the ${warm.length} entries of every kind ${WARM_ROUNDS} times`,
   );
   for (const name of sets) {
-    const set = buildSet(name);
+    const set = suite.buildSet(name);
     // eslint-disable-next-line no-await-in-loop -- one set after the other, so they never compete
     const inputs = await digestsOf(set.entries);
     print(
       `${set.label}: ${set.entries.length} entries, ${inputs.bytes} bytes [${inputs.digest}]`,
     );
-    for (const { name: variant, write } of VARIANTS) {
+    for (const { name: variant, write } of suite.variants) {
       // eslint-disable-next-line no-await-in-loop -- each variant checked alone
-      const check = await checked(write, set.entries, inputs);
-      print(`  ${variant.padEnd(34)} ${check}`);
+      const line = await suite.check(write, set.entries, inputs);
+      print(`  ${variant.padEnd(34)} ${line}`);
     }
     const results = [];
-    for (const variant of VARIANTS) {
+    for (const variant of suite.variants) {
       // eslint-disable-next-line no-await-in-loop -- each variant timed alone
       const result = await timed(Benchmark, variant, set.entries, {
         threadTime,

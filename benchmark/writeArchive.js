@@ -18,27 +18,7 @@
  * when none is named.
  */
 
-import { argv, stdout, version, versions } from 'node:process';
-
-import Benchmark from 'benchmark';
-
+import { runHere } from './writeArchive/runtime.js';
 import { runSuites } from './writeArchive/suites.js';
 
-const sets = argv.slice(2);
-// Bun's eventLoopUtilization is absent from its global performance object and
-// answers zeros from node:perf_hooks, so only Node tells the thread's time.
-const { eventLoopUtilization } = globalThis.performance;
-
-await runSuites({
-  Benchmark,
-  print: (line) => stdout.write(`${line}\n`),
-  environment:
-    versions.bun === undefined ? `node ${version}` : `bun ${versions.bun}`,
-  ...(sets.length > 0 ? { sets } : {}),
-  ...(typeof eventLoopUtilization === 'function'
-    ? {
-        threadTime: () =>
-          Promise.resolve(globalThis.performance.eventLoopUtilization().active),
-      }
-    : {}),
-});
+await runHere(runSuites);

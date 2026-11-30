@@ -71,7 +71,7 @@ export function buildSet(name) {
     const file = `frame-${String(index).padStart(4, '0')}.png`;
     entries.push({
       path: `images/${file}/${file}`,
-      content: new Blob([bytesOf(random, size)]),
+      content: new Blob([incompressibleBytes(random, size)]),
     });
   }
   return {
@@ -94,19 +94,32 @@ export function warmEntries() {
   return [
     { path: 'warm/text.txt', content: textOf(random, 70_001, DIGITS) },
     { path: 'warm/figure.svg', content: figureOf(random, 90_001) },
-    { path: 'warm/blob.bin', content: new Blob([bytesOf(random, 300_007)]) },
+    {
+      path: 'warm/blob.bin',
+      content: new Blob([incompressibleBytes(random, 300_007)]),
+    },
     {
       path: 'warm/samples.bin',
       content: samplesOf(random, 262_145, J1_SAMPLES),
     },
-    { path: 'warm/view.bin', content: bytesOf(random, 65_537).subarray(1) },
+    {
+      path: 'warm/view.bin',
+      content: incompressibleBytes(random, 65_537).subarray(1),
+    },
     { path: 'warm/empty.txt', content: '' },
     { path: 'warm/empty.bin', content: new Uint8Array(0) },
     { path: 'warm/empty.blob', content: new Blob([]) },
   ];
 }
 
-function bytesOf(random, length) {
+/**
+ * Seeded bytes deflate cannot shrink, standing in for a file compressed
+ * already: a PNG, a JPEG, a video.
+ * @param {XSadd} random - The seeded generator.
+ * @param {number} length - How many bytes.
+ * @returns {Uint8Array} The bytes.
+ */
+export function incompressibleBytes(random, length) {
   const bytes = new Uint8Array(length);
   for (let index = 0; index < length; index++) {
     bytes[index] = random.getUint32() >>> 24;
