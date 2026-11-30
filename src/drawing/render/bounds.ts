@@ -46,7 +46,7 @@ export function primitivesBounds(
         add(primitive.x, primitive.y, primitive.r);
         break;
       case 'text': {
-        const width = textWidth(primitive.text, primitive.size);
+        const width = textWidth(primitive.text, primitive.size, primitive.bold);
         const height = capHeight(primitive.size);
         add(primitive.x, primitive.y - height, 0);
         add(primitive.x + width, primitive.y + primitive.size * 0.21, 0);
