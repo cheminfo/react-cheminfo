@@ -2,6 +2,9 @@ import type * as ZipModule from '@zip.js/zip.js';
 
 import { toError } from '../../error/core/toError.ts';
 
+import type { Zip } from './zipLibrary.ts';
+import { ZIP_READ_OPTIONS, ZIP_WRITE_OPTIONS, loadZip } from './zipLibrary.ts';
+
 /** One file written into a backup archive. */
 export interface ArchiveEntry {
   /** Its path in the archive, `/`-separated, e.g. `drawings/benzene.svg`. */
@@ -24,33 +27,6 @@ export interface ArchiveFile {
 }
 
 /**
- * How zip.js writes and reads every archive of a site, backups and documents
- * alike: on the page's own thread. A backup is a few files written once, so
- * the workers zip.js would start are a second script to load for no
- * measurable gain, and a CSP that forbids them would make the backup fail.
- */
-export const ZIP_OPTIONS = { useWebWorkers: false };
-
-type Zip = typeof ZipModule;
-
-let zip: Promise<Zip> | null = null;
-
-/**
- * zip.js, fetched the first time an archive is written or read: a page that
- * never backs anything up never downloads it. A fetch that failed is tried
- * again on the next call. The reader of a document's manifest shares it, so
- * the module is fetched once whichever needs it first.
- * @returns The module.
- */
-export function loadZip(): Promise<Zip> {
-  zip ??= import('@zip.js/zip.js').catch((error: unknown) => {
-    zip = null;
-    throw error;
-  });
-  return zip;
-}
-
-/**
  * The name a backup is downloaded under: the site, then the day it was taken,
  * so several backups sort by date in a downloads folder.
  * @param stem - Names what is backed up, e.g. `draw-cheminfo`.
@@ -67,19 +43,35 @@ export function backupFileName(
 }
 
 /**
- * Write files into one ZIP archive, in the order given.
+ * Write files into one ZIP archive, in the order given. Every file is started
+ * at once, so zip.js deflates them side by side; when one fails, the others
+ * are stopped before its error is thrown.
  * @param entries - The files.
  * @returns The archive.
+ * @throws {Error} The error of the first file that could not be written.
  */
 export async function writeArchive(
   entries: readonly ArchiveEntry[],
 ): Promise<Blob> {
   const library = await loadZip();
   const { BlobWriter, ZipWriter } = library;
-  const writer = new ZipWriter(new BlobWriter('application/zip'), ZIP_OPTIONS);
+  const writer = new ZipWriter(
+    new BlobWriter('application/zip'),
+    ZIP_WRITE_OPTIONS,
+  );
+  const stop = new AbortController();
+  const adding: Array<Promise<unknown>> = [];
   for (const { path, content } of entries) {
-    // eslint-disable-next-line no-await-in-loop -- entries keep their order in the archive
-    await writer.add(path, readerOf(library, content));
+    adding.push(
+      writer.add(path, readerOf(library, content), { signal: stop.signal }),
+    );
+  }
+  try {
+    await Promise.all(adding);
+  } catch (error) {
+    stop.abort(error);
+    await Promise.allSettled(adding);
+    throw error;
   }
   return writer.close();
 }
@@ -112,7 +104,7 @@ export async function readArchive(file: Blob): Promise<ArchiveFile[]> {
     throw new Error('This file is not a ZIP archive, so nothing was imported.');
   }
   const { BlobReader, Uint8ArrayWriter, ZipReader } = await loadZip();
-  const reader = new ZipReader(new BlobReader(file), ZIP_OPTIONS);
+  const reader = new ZipReader(new BlobReader(file), ZIP_READ_OPTIONS);
   try {
     const entries = await reader.getEntries();
     const files: Array<Promise<ArchiveFile>> = [];

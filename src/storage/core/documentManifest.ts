@@ -7,15 +7,10 @@
  * opens.
  */
 
-import {
-  ZIP_OPTIONS,
-  isArchive,
-  loadZip,
-  manifestCandidates,
-  readJsonText,
-} from './backupFiles.ts';
+import { isArchive, manifestCandidates, readJsonText } from './backupFiles.ts';
 import type { DocumentManifest } from './siteDocument.ts';
 import { readManifest } from './siteDocument.ts';
+import { ZIP_READ_OPTIONS, loadZip } from './zipLibrary.ts';
 
 /**
  * The manifest of the document a file is, read from the archive's directory
@@ -30,7 +25,7 @@ export async function readArchiveManifest(
 ): Promise<DocumentManifest | undefined> {
   if (!(await isArchive(file))) return undefined;
   const { BlobReader, TextWriter, ZipReader } = await loadZip();
-  const reader = new ZipReader(new BlobReader(file), ZIP_OPTIONS);
+  const reader = new ZipReader(new BlobReader(file), ZIP_READ_OPTIONS);
   try {
     const entries = await reader.getEntries();
     const files = [];
