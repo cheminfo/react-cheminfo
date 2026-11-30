@@ -24,10 +24,14 @@ export function escapeAttribute(value: string): string {
 /**
  * Text read out of XML or HTML, its entities replaced by the characters they
  * stand for: the five of XML, `&nbsp;`, and numeric references, in one pass.
+ * Text without an `&` holds no entity and comes back as it is, so a value of
+ * millions of characters — a picture embedded as a `data:` URL — costs one
+ * search for the character.
  * @param text - Text as written in an element or an attribute.
  * @returns The text.
  */
 export function unescapeXml(text: string): string {
+  if (!text.includes('&')) return text;
   return text.replaceAll(
     /&(?<entity>#x[0-9a-f]+|#\d+|lt|gt|quot|apos|amp|nbsp);/gi,
     (_, entity: string) => {

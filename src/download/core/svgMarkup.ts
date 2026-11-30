@@ -69,6 +69,54 @@ export function svgRootTag(svg: string): string {
 }
 
 /**
+ * The opening tag of the first element of a name written with an id: the
+ * text `/<name\b[^>]*\bid="id"[^>]*>/` matches, found by searching forward.
+ * Each `<name` that no letter, digit or underscore follows opens a tag that
+ * runs to its first `>`, and the tag is the one when `id="id"` stands in it
+ * after a character that is none of those, so `data-id="id"` counts too.
+ * Matching the pattern would run to the end of a tag and back to the id:
+ * twice the length of a picture the tag embeds, millions of characters.
+ * @param svg - The SVG document.
+ * @param name - The element's name, e.g. `image`.
+ * @param id - Its id, as written between the double quotes. A tag ends at
+ *   its first `>`, so an id holding one is never found.
+ * @returns The tag, or `undefined` when the document writes no such element.
+ */
+export function svgTagById(
+  svg: string,
+  name: string,
+  id: string,
+): string | undefined {
+  const open = `<${name}`;
+  const attribute = `id="${id}"`;
+  // The first `>` at or after the current name, and the first place the id
+  // is written there or later: neither search goes back over the text.
+  let end = -1;
+  let at = -1;
+  for (
+    let start = svg.indexOf(open);
+    start !== -1;
+    start = svg.indexOf(open, start + 1)
+  ) {
+    const after = start + open.length;
+    if (!isWordBoundary(svg, after)) continue;
+    if (end < after) end = svg.indexOf('>', after);
+    if (end === -1) return undefined;
+    if (at < after) at = svg.indexOf(attribute, after);
+    while (
+      at !== -1 &&
+      at + attribute.length <= end &&
+      !isWordBoundary(svg, at)
+    ) {
+      at = svg.indexOf(attribute, at + 1);
+    }
+    if (at === -1) return undefined;
+    if (at + attribute.length <= end) return svg.slice(start, end + 1);
+  }
+  return undefined;
+}
+
+/**
  * The value of an attribute written in a tag, in double or single quotes,
  * its entities replaced by the characters they stand for (`unescapeXml`).
  * @param tag - The tag.
@@ -102,6 +150,18 @@ export function svgViewBox(value: string | undefined): SvgBox | undefined {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
   if (!width || !height || !(width > 0) || !(height > 0)) return undefined;
   return { x, y, width, height };
+}
+
+/** An ASCII letter, a digit or an underscore: a character `\w` matches. */
+const WORD_CHARACTER = /\w/;
+
+// Where `\b` holds: between a word character and anything else, the ends of
+// the text counting as anything else.
+function isWordBoundary(text: string, index: number): boolean {
+  return (
+    WORD_CHARACTER.test(text.charAt(index - 1)) !==
+    WORD_CHARACTER.test(text.charAt(index))
+  );
 }
 
 function lengthInPoints(value: string | undefined): number | undefined {

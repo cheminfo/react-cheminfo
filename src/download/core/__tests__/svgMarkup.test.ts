@@ -1,6 +1,11 @@
 import { expect, test } from 'vitest';
 
-import { svgAttribute, svgRootTag, svgSizeInPoints } from '../svgMarkup.ts';
+import {
+  svgAttribute,
+  svgRootTag,
+  svgSizeInPoints,
+  svgTagById,
+} from '../svgMarkup.ts';
 
 test('an SVG is measured at the size it states, in points', () => {
   // NMRium writes its size in pixels, three quarters of a point each.
@@ -63,4 +68,43 @@ test('an attribute is read in double or single quotes, its entities replaced', (
     '0 0 120 80',
     undefined,
   ]);
+});
+
+test('the opening tag of an element is found by its id', () => {
+  const svg =
+    '<svg width="4" height="4"><metadata><image:files xmlns:image="https://image.cheminfo.org/ns#">{}</image:files></metadata><g><image id="raster" href="data:image/png;base64,QUJD" width="2" height="2"></image><image id="other"/></g></svg>';
+
+  expect([
+    svgTagById(svg, 'image', 'raster'),
+    svgTagById(svg, 'image', 'other'),
+    svgTagById(svg, 'image', 'files'),
+    svgTagById(svg, 'g', 'raster'),
+    svgTagById(svg, 'image:files', ''),
+  ]).toStrictEqual([
+    '<image id="raster" href="data:image/png;base64,QUJD" width="2" height="2">',
+    '<image id="other"/>',
+    undefined,
+    undefined,
+    undefined,
+  ]);
+});
+
+test('an id is found past a picture of millions of characters, as the pattern finds it', () => {
+  const href = `data:image/png;base64,${'QUJD'.repeat(1_000_000)}`;
+  const svg = `<svg><imageX id="raster"/><image xid="raster"/><image href="${href}" data-id="raster" width="2"/></svg>`;
+  const tag = svgTagById(svg, 'image', 'raster');
+
+  expect(tag?.length).toBe(4_000_065);
+  expect(tag?.slice(0, 28)).toBe('<image href="data:image/png;');
+  expect(tag?.slice(-30)).toBe('" data-id="raster" width="2"/>');
+});
+
+test('a tag left open, or an id holding a >, is never found', () => {
+  expect(
+    svgTagById('<svg><image id="raster" href="data:,x"', 'image', 'raster'),
+  ).toBeUndefined();
+  expect(svgTagById('<image id="a>b"/>', 'image', 'a>b')).toBeUndefined();
+  expect(svgTagById('<image id="a&gt;b"/>', 'image', 'a&gt;b')).toBe(
+    '<image id="a&gt;b"/>',
+  );
 });

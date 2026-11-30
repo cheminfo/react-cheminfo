@@ -8,24 +8,13 @@ import type { Point } from '../core/types.ts';
 import type { Contour } from './contour.ts';
 import { isCubic } from './contour.ts';
 
+export { unescapeXml } from '../../share/core/escape.ts';
+
 /**
  * The characters XML 1.0 forbids: the C0 controls but tab, line feed and
  * carriage return, U+FFFE, U+FFFF, and a half of a surrogate pair alone.
  */
 const NOT_XML = /[^\P{Cc}\t\n\r\u007F-\u009F]|[￾￿\uD800-\uDFFF]/gu;
-
-/**
- * The named entities read back: the five of XML, and `&nbsp;`, which an HTML
- * serializer writes for U+00A0 when a page holds the SVG inline.
- */
-const ENTITIES: Readonly<Record<string, string>> = {
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  amp: '&',
-  nbsp: ' ',
-};
 
 /**
  * A number as SVG writes it: at most two decimals, no trailing zeros.
@@ -108,25 +97,4 @@ export function escapeAttribute(text: string): string {
     .replaceAll('\n', '&#10;')
     .replaceAll('\r', '&#13;')
     .replaceAll('\t', '&#9;');
-}
-
-/**
- * Text read out of XML, its entities replaced by the characters they stand
- * for.
- * @param text - Text as written in an element or an attribute.
- * @returns The text.
- */
-export function unescapeXml(text: string): string {
-  return text.replaceAll(
-    /&(?<entity>#x[0-9a-f]+|#\d+|lt|gt|quot|apos|amp|nbsp);/gi,
-    (_, entity: string) => {
-      const name = entity.toLowerCase();
-      const named = ENTITIES[name];
-      if (named !== undefined) return named;
-      const code = name.startsWith('#x')
-        ? Number.parseInt(name.slice(2), 16)
-        : Number.parseInt(name.slice(1), 10);
-      return String.fromCodePoint(code);
-    },
-  );
 }
