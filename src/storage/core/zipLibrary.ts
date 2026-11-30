@@ -19,6 +19,17 @@ export const ZIP_READ_OPTIONS = { useWebWorkers: false };
  */
 export const ZIP_WRITE_OPTIONS = { useWebWorkers: true, keepOrder: true };
 
+/**
+ * How zip.js writes an entry stored rather than deflated: its bytes as they
+ * are (ZIP's method 0), with their CRC-32 and sizes in the entry's local
+ * header instead of in a data descriptor after them. A reader that reads an
+ * archive from its start, one header after the other, finds where stored
+ * bytes end only there: Java's `ZipInputStream`, which ImageJ and Fiji open a
+ * ZIP with, refuses a stored entry followed by a descriptor. zip.js holds the
+ * entry until it has read it whole, then writes its header and its bytes.
+ */
+export const ZIP_STORED_OPTIONS = { level: 0, dataDescriptor: false };
+
 let zip: Promise<Zip> | null = null;
 
 /**
@@ -34,4 +45,20 @@ export function loadZip(): Promise<Zip> {
     throw error;
   });
   return zip;
+}
+
+/**
+ * The zip.js reader an archive's entry is written from: a text, as UTF-8, a
+ * Blob or bytes.
+ * @param library - zip.js, as {@link loadZip} gives it.
+ * @param content - What the entry holds.
+ * @returns The reader.
+ */
+export function zipReaderOf(
+  library: Zip,
+  content: string | Blob | Uint8Array,
+): ZipModule.TextReader | ZipModule.BlobReader | ZipModule.Uint8ArrayReader {
+  if (typeof content === 'string') return new library.TextReader(content);
+  if (content instanceof Blob) return new library.BlobReader(content);
+  return new library.Uint8ArrayReader(content);
 }

@@ -1,5 +1,8 @@
+import { XSadd } from 'ml-xsadd';
 import { expect, onTestFinished, test } from 'vitest';
 
+import { digestHex } from '../../../download/core/digestHex.ts';
+import type { ArchiveEntry } from '../backupFiles.ts';
 import {
   backupFileName,
   isArchive,
@@ -8,6 +11,9 @@ import {
   writeArchive,
 } from '../backupFiles.ts';
 import { loadZip } from '../zipLibrary.ts';
+
+import { readLayout } from './archiveLayout.ts';
+import { bytesFor, bytesOf } from './seededArchives.ts';
 
 test('a backup is named after the site and the day it is taken', () => {
   expect(
@@ -35,6 +41,114 @@ test('files written into an archive come back in order, text and bytes alike', a
   expect(files[0]?.text()).toBe('{"version":1}');
   expect(files[1]?.text()).toBe('<svg/>');
   expect([...(files[2]?.bytes ?? [])]).toStrictEqual([0, 1, 255]);
+});
+
+test('an entry marked stored is written as it is, between deflated ones and in their order, and every one reads back as given', async () => {
+  const big = bytesFor(new XSadd(31).random, 'random', 3_000_001);
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const entries: ArchiveEntry[] = [
+    { path: 'big.bin', content: new Blob([big]) },
+    { path: 'images/cells.png', content: new Blob([png]), stored: true },
+    { path: 'middle.jpg', content: big.subarray(1, 1_000_002), stored: true },
+    { path: 'notes.txt', content: 'é'.repeat(1000), stored: false },
+    { path: 'empty.gif', content: '', stored: true },
+  ];
+  const given: string[] = [];
+  for (const { content } of entries) {
+    // eslint-disable-next-line no-await-in-loop -- one entry at a time
+    given.push(await digestHex('SHA-256', await bytesOf(content)));
+  }
+
+  const layout = await readLayout(await writeArchive(entries));
+
+  expect(layout.inOrder).toBe(true);
+  expect(
+    layout.entries.map(({ path, method, size, compressedSize }) => [
+      path,
+      method,
+      size,
+      compressedSize === size,
+    ]),
+  ).toStrictEqual([
+    ['big.bin', 8, 3_000_001, false],
+    ['images/cells.png', 0, 8, true],
+    ['middle.jpg', 0, 1_000_001, true],
+    ['notes.txt', 8, 2000, false],
+    ['empty.gif', 0, 0, true],
+  ]);
+  expect(layout.entries.map(({ sha256 }) => sha256)).toStrictEqual(given);
+});
+
+test('an entry stored carries its CRC-32 and sizes in its local header, where a reader reading the archive from its start looks for them', async () => {
+  const frame = bytesFor(new XSadd(7).random, 'random', 100_003);
+
+  const layout = await readLayout(
+    await writeArchive([
+      { path: 'frame.png', content: frame, stored: true },
+      { path: 'notes.txt', content: 'hello\n'.repeat(500) },
+      {
+        path: 'tile.jpg',
+        content: new Blob([frame.subarray(3, 50_003)]),
+        stored: true,
+      },
+      { path: 'empty.gif', content: '', stored: true },
+    ]),
+  );
+
+  // The CRC-32s are node:zlib's of the same bytes; deflated data ends by
+  // itself, so a deflated entry keeps its data descriptor.
+  expect(
+    layout.entries.map(({ path, crc32, local }) => [path, crc32, local]),
+  ).toStrictEqual([
+    [
+      'frame.png',
+      3_651_773_752,
+      {
+        dataDescriptor: false,
+        crc32: 3_651_773_752,
+        compressedSize: 100_003,
+        size: 100_003,
+      },
+    ],
+    [
+      'notes.txt',
+      1_897_691_880,
+      { dataDescriptor: true, crc32: 0, compressedSize: 0, size: 0 },
+    ],
+    [
+      'tile.jpg',
+      2_704_465_529,
+      {
+        dataDescriptor: false,
+        crc32: 2_704_465_529,
+        compressedSize: 50_000,
+        size: 50_000,
+      },
+    ],
+    [
+      'empty.gif',
+      0,
+      { dataDescriptor: false, crc32: 0, compressedSize: 0, size: 0 },
+    ],
+  ]);
+});
+
+test('an entry stored that cannot be read fails the archive with its own error', async () => {
+  const unreadable = new StreamedBlob(
+    () =>
+      new ReadableStream({
+        pull(controller) {
+          controller.error(new Error('the file changed on disk'));
+        },
+      }),
+  );
+
+  await expect(
+    writeArchive([
+      { path: 'frame.png', content: unreadable, stored: true },
+      { path: 'notes.txt', content: 'notes' },
+    ]),
+  ).rejects.toThrow('the file changed on disk');
 });
 
 test('an empty archive is an archive with no files', async () => {

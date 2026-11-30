@@ -4,7 +4,6 @@ import {
   SOURCE_VERSION,
 } from '../../download/core/sourceEnvelope.ts';
 import { isSameSite } from '../../ecosystem/core/lookup.ts';
-import { isPlainRecord } from '../../state/core/mergeStored.ts';
 
 import type { ArchiveEntry, ArchiveFile } from './backupFiles.ts';
 import {
@@ -14,13 +13,10 @@ import {
   readArchiveJson,
   writeArchive,
 } from './backupFiles.ts';
+import type { DocumentManifest } from './documentManifest.ts';
+import { readManifest } from './documentManifest.ts';
 import type { WorkspaceRecord } from './workspaceFile.ts';
 import { readWorkspaceValue, writeWorkspaceText } from './workspaceFile.ts';
-
-/**
- * What a document's manifest says it is: the family's envelope, the one every
- * file of the family carries (`sourceEnvelope.ts`).
- */
 
 const MANIFEST = 'manifest.json';
 const VIEW = 'view.json';
@@ -87,40 +83,6 @@ export interface SiteDocument {
   attachments: ArchiveFile[];
 }
 
-/** The manifest at the root of a document. */
-export interface DocumentManifest {
-  /** The family's envelope format. */
-  format: typeof SOURCE_FORMAT;
-  /** Its version. */
-  version: typeof SOURCE_VERSION;
-  /** The site that saved it. */
-  site: string;
-  /**
-   * The build that saved it.
-   * @default unnamed
-   */
-  generator?: string;
-  /** When it was saved, ISO 8601; `''` when not said. */
-  savedAt: string;
-  /** The paths of its data files. */
-  data: string[];
-  /**
-   * The path of its view.
-   * @default none
-   */
-  view?: string;
-  /**
-   * The path of its preferences.
-   * @default none
-   */
-  preferences?: string;
-  /**
-   * The paths of the files it carries beside, inside `files/`.
-   * @default none
-   */
-  attachments?: string[];
-}
-
 /**
  * Write a document: one ZIP archive holding the site's data files as they open
  * anywhere — an SVG stays a picture any program shows — and, when asked, the
@@ -170,8 +132,8 @@ export async function writeSiteDocument(
       content: writeWorkspaceText(preferences, site),
     });
   }
-  for (const { path, content } of attachments) {
-    entries.push({ path: `${ATTACHMENTS}${path}`, content });
+  for (const attachment of attachments) {
+    entries.push({ ...attachment, path: `${ATTACHMENTS}${attachment.path}` });
   }
   return writeArchive(entries);
 }
@@ -258,33 +220,6 @@ export function siteDocumentName(stem: string, site: string): string {
  */
 export function siteDocumentExtension(site: string): string {
   return `.${site}.zip`;
-}
-
-/**
- * The manifest a parsed `manifest.json` holds.
- * @param value - The parsed JSON.
- * @returns The manifest, or `undefined` when it is not the family's.
- */
-export function readManifest(value: unknown): DocumentManifest | undefined {
-  if (
-    !isPlainRecord(value) ||
-    value.format !== SOURCE_FORMAT ||
-    value.version !== SOURCE_VERSION
-  ) {
-    return undefined;
-  }
-  const { site, generator, savedAt, data, view, preferences } = value;
-  if (typeof site !== 'string' || !Array.isArray(data)) return undefined;
-  return {
-    format: SOURCE_FORMAT,
-    version: SOURCE_VERSION,
-    site,
-    ...(typeof generator === 'string' ? { generator } : {}),
-    savedAt: typeof savedAt === 'string' ? savedAt : '',
-    data: data.filter((path): path is string => typeof path === 'string'),
-    ...(typeof view === 'string' ? { view } : {}),
-    ...(typeof preferences === 'string' ? { preferences } : {}),
-  };
 }
 
 function readPreferencesPart(

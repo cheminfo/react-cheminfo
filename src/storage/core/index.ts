@@ -17,7 +17,7 @@ export type { BackupEntryCodec } from './backupEntries.ts';
 export { JSON_ENTRIES } from './backupEntries.ts';
 export type { Autosave, AutosaveOptions } from './createAutosave.ts';
 export { createAutosave } from './createAutosave.ts';
-export type { DocumentManifest } from './siteDocument.ts';
+export type { DocumentManifest } from './documentManifest.ts';
 export { readArchiveManifest } from './documentManifest.ts';
 export type { RestoreGuard } from './createRestoreGuard.ts';
 export { createRestoreGuard } from './createRestoreGuard.ts';

@@ -1,9 +1,12 @@
-import type * as ZipModule from '@zip.js/zip.js';
-
 import { toError } from '../../error/core/toError.ts';
 
-import type { Zip } from './zipLibrary.ts';
-import { ZIP_READ_OPTIONS, ZIP_WRITE_OPTIONS, loadZip } from './zipLibrary.ts';
+import {
+  ZIP_READ_OPTIONS,
+  ZIP_STORED_OPTIONS,
+  ZIP_WRITE_OPTIONS,
+  loadZip,
+  zipReaderOf,
+} from './zipLibrary.ts';
 
 /** One file written into a backup archive. */
 export interface ArchiveEntry {
@@ -11,6 +14,16 @@ export interface ArchiveEntry {
   path: string;
   /** What it holds. */
   content: string | Blob | Uint8Array;
+  /**
+   * Written as it is (stored, ZIP's method 0) instead of deflated: for content
+   * compressed already, such as a PNG, a JPEG or a video, which deflate only
+   * spends time on, or wherever saving sooner matters more than a smaller
+   * archive. Its CRC-32 and sizes go in its local header, before its bytes, so
+   * a reader reading the archive from its start, as ImageJ and Fiji do, reads
+   * it back too.
+   * @default false
+   */
+  stored?: boolean;
 }
 
 /** One file read out of a backup archive. */
@@ -44,8 +57,8 @@ export function backupFileName(
 
 /**
  * Write files into one ZIP archive, in the order given. Every file is started
- * at once, so zip.js deflates them side by side; when one fails, the others
- * are stopped before its error is thrown.
+ * at once, so zip.js deflates them side by side, or copies those stored; when
+ * one fails, the others are stopped before its error is thrown.
  * @param entries - The files.
  * @returns The archive.
  * @throws {Error} The error of the first file that could not be written.
@@ -61,9 +74,12 @@ export async function writeArchive(
   );
   const stop = new AbortController();
   const adding: Array<Promise<unknown>> = [];
-  for (const { path, content } of entries) {
+  for (const { path, content, stored = false } of entries) {
     adding.push(
-      writer.add(path, readerOf(library, content), { signal: stop.signal }),
+      writer.add(path, zipReaderOf(library, content), {
+        signal: stop.signal,
+        ...(stored ? ZIP_STORED_OPTIONS : {}),
+      }),
     );
   }
   try {
@@ -225,13 +241,4 @@ export async function readJsonFile(file: Blob): Promise<unknown> {
       cause: error,
     });
   }
-}
-
-function readerOf(
-  library: Zip,
-  content: ArchiveEntry['content'],
-): ZipModule.TextReader | ZipModule.BlobReader | ZipModule.Uint8ArrayReader {
-  if (typeof content === 'string') return new library.TextReader(content);
-  if (content instanceof Blob) return new library.BlobReader(content);
-  return new library.Uint8ArrayReader(content);
 }
