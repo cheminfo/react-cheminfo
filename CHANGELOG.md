@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.153.0](https://github.com/cheminfo/react-cheminfo/compare/v0.152.3...v0.153.0) (2026-11-30)
+
+
+### Features
+
+* **drawing:** set a text primitive in bold or italic ([a12c767](https://github.com/cheminfo/react-cheminfo/commit/a12c76779674993c5379261cef3fcd16901bf50b))
+
 ## [0.152.3](https://github.com/cheminfo/react-cheminfo/compare/v0.152.2...v0.152.3) (2026-11-28)
 
 
