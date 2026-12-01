@@ -11,6 +11,14 @@ import { decode, encode } from 'uint8-base64';
 const SVG_TYPE = 'image/svg+xml';
 
 /**
+ * Bytes that write themselves in base64, with `Uint8Array.prototype.toBase64`,
+ * which TypeScript declares in its ESNext library only.
+ */
+interface Base64Writer extends Uint8Array {
+  toBase64: () => string;
+}
+
+/**
  * Bytes as a base64 `data:` URL: a PNG encoded in memory, written where an
  * `<img>` reads it, so the picture travels with the SVG or the page that
  * shows it.
@@ -19,7 +27,23 @@ const SVG_TYPE = 'image/svg+xml';
  * @returns The URL.
  */
 export function bytesDataUrl(bytes: Uint8Array, type: string): string {
-  return `data:${type};base64,${base64(bytes)}`;
+  return `data:${type};base64,${bytesBase64(bytes)}`;
+}
+
+/**
+ * Bytes in base64 — the standard alphabet, padded with `=` — as a `data:` URL,
+ * a figure on the clipboard and a figure's packed state write them: by the
+ * platform's own encoder, `Uint8Array.prototype.toBase64` (Chrome 140,
+ * Firefox 133, Safari 18.2), where there is one, and elsewhere by
+ * uint8-base64's table, which writes the same text.
+ * @param bytes - The bytes.
+ * @returns Their base64.
+ * @throws {TypeError} Where the platform encodes them, when their buffer was
+ * transferred away; uint8-base64 writes such bytes as an empty text.
+ */
+export function bytesBase64(bytes: Uint8Array): string {
+  if (writesBase64(bytes)) return bytes.toBase64();
+  return new TextDecoder().decode(encode(bytes));
 }
 
 /**
@@ -80,6 +104,6 @@ export function dataUrlBytes(src: string): Uint8Array {
   return decode(new TextEncoder().encode(src.slice(comma + 1)));
 }
 
-function base64(bytes: Uint8Array): string {
-  return new TextDecoder().decode(encode(bytes));
+function writesBase64(bytes: Uint8Array): bytes is Base64Writer {
+  return 'toBase64' in bytes && typeof bytes.toBase64 === 'function';
 }

@@ -15,11 +15,12 @@
  * the HTML of a paste from another site.
  */
 
-import { decode, encode } from 'uint8-base64';
+import { decode } from 'uint8-base64';
 
 import { clipboardSupports } from '../../clipboard/core/clipboardItem.ts';
 
 import { SVG_CLIPBOARD_TYPE } from './copySvg.ts';
+import { bytesBase64, bytesDataUrl } from './dataUrl.ts';
 import { CSS_PIXELS_PER_INCH } from './figureDpi.ts';
 import { pngDpi } from './pngDpi.ts';
 
@@ -86,11 +87,9 @@ export function readClipboardFigure(html: string): string | undefined {
  * @returns The `<img>` element.
  */
 function figureHtml(png: Uint8Array, svg: string): string {
-  const picture = new TextDecoder().decode(encode(png));
-  const figure = new TextDecoder().decode(
-    encode(new TextEncoder().encode(svg)),
-  );
-  return `<img src="data:image/png;base64,${picture}"${pngLayout(png)} ${FIGURE_CLIPBOARD_ATTRIBUTE}="${figure}">`;
+  const picture = bytesDataUrl(png, 'image/png');
+  const figure = bytesBase64(new TextEncoder().encode(svg));
+  return `<img src="${picture}"${pngLayout(png)} ${FIGURE_CLIPBOARD_ATTRIBUTE}="${figure}">`;
 }
 
 /**

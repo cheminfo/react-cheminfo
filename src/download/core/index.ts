@@ -67,6 +67,7 @@ export {
 export { cssTokenNames, resolveCssTokens } from './cssTokens.ts';
 export {
   blobDataUrl,
+  bytesBase64,
   bytesDataUrl,
   dataUrlBytes,
   svgDataUrl,

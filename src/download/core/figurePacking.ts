@@ -4,9 +4,11 @@
  * wherever it lands, with no file beside it and no server behind it.
  */
 
-import { decode, encode } from 'uint8-base64';
+import { decode } from 'uint8-base64';
 
 import { pipeBytes } from '../../share/core/linkBytes.ts';
+
+import { bytesBase64 } from './dataUrl.ts';
 
 /** How a state is packed, as its element says. */
 export const FIGURE_STATE_ENCODING = 'gzip+base64';
@@ -27,7 +29,7 @@ const BASE64 = /^[A-Za-z\d+/]*={0,2}$/;
 export async function packFigureValue(value: unknown): Promise<string> {
   const json = new TextEncoder().encode(JSON.stringify(value));
   const packed = await pipeBytes(json, new CompressionStream('gzip'));
-  return new TextDecoder().decode(encode(packed));
+  return bytesBase64(packed);
 }
 
 /**
