@@ -116,7 +116,7 @@ export function QuestionCard<Question>(
     () => tool.grade(question, answers),
     [tool, question, answers],
   );
-  const hints = useMemo(() => tool.hints(question), [tool, question]);
+  const hints = useMemo(() => tool.hints?.(question) ?? [], [tool, question]);
   const snapshot = JSON.stringify(answers);
   const checked = checkedAnswers === snapshot;
   const solutionsHidden = isHidden('solutions');
@@ -167,11 +167,15 @@ export function QuestionCard<Question>(
       <ExerciseActions
         onCheck={commit}
         checkDisabled={isBlank(answers)}
-        onRevealHint={() => {
-          store.updateAttempt(storageKey, {
-            hintsRevealed: Math.min(hintsRevealed + 1, hints.length),
-          });
-        }}
+        onRevealHint={
+          hints.length === 0
+            ? undefined
+            : () => {
+                store.updateAttempt(storageKey, {
+                  hintsRevealed: Math.min(hintsRevealed + 1, hints.length),
+                });
+              }
+        }
         hintsRevealed={hintsRevealed}
         hintCount={hints.length}
         onToggleSolution={
@@ -207,7 +211,9 @@ export function QuestionCard<Question>(
                 revealed: hintsRevealed,
                 total: hints.length,
               })
-            : t('pedagogy.solvedWithoutHint')}
+            : hints.length > 0
+              ? t('pedagogy.solvedWithoutHint')
+              : null}
           {onNext ? (
             <Button
               className="series-question__next"

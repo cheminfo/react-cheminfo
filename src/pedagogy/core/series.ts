@@ -80,8 +80,11 @@ export interface SeriesTool<Question> {
   fields: (question: Question) => AnswerField[];
   /** Grade an answer, one case per field, each reason written as a tutor says it. */
   grade: (question: Question, answers: Answers) => AnswerCheck;
-  /** Two to four hints, vague to nearly the answer. */
-  hints: (question: Question) => string[];
+  /**
+   * Two to four hints, vague to nearly the answer.
+   * @default undefined — the questions carry no hint, and no hint button is shown
+   */
+  hints?: (question: Question) => string[];
   /** The worked answer, always revealable. */
   solution: (question: Question) => string;
   /**
