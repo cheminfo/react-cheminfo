@@ -63,3 +63,26 @@ test('a series is named in its parameter, and a share replaces the entry, keepin
     { kind: 'replace', address: '/moles?units=si&seed=12' },
   ]);
 });
+
+test('a series and a share written on a page that takes an id keep the id on screen', () => {
+  const browser = installBrowser('/exercises/draw?units=si');
+  const site = createSeriesRouter<'home' | 'exercises', 'exercises'>({
+    tabs: [
+      { id: 'home', path: '/' },
+      { id: 'exercises', path: '/exercises', takesId: true },
+    ],
+    home: 'home',
+    head: { site: 'functions', routes: [] },
+    isSeriesTab: (tab): tab is 'exercises' => tab === 'exercises',
+    seriesParam: 'seed',
+    serializeSplit: (_tab, share) => (share === null ? null : String(share)),
+    keep: ['units'],
+  });
+  site.writeSeries('exercises', 12, 'push');
+  site.writeSplit('exercises', 35);
+
+  expect(browser.moves).toStrictEqual([
+    { kind: 'push', address: '/exercises/draw?seed=12&units=si' },
+    { kind: 'replace', address: '/exercises/draw?split=35&units=si&seed=12' },
+  ]);
+});
