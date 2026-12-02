@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.154.0](https://github.com/cheminfo/react-cheminfo/compare/v0.153.0...v0.154.0) (2026-12-02)
+
+
+### Features
+
+* **ecosystem:** add functions and stereochemistry, under a new Organic chemistry topic ([ad90dba](https://github.com/cheminfo/react-cheminfo/commit/ad90dba88667fd504bc8170d19a90a77fdd011cf))
+* **pedagogy:** a series may carry no hints ([aab78cc](https://github.com/cheminfo/react-cheminfo/commit/aab78cc89908be990ab120dc5375726dd48d2b1c))
+
+
+### Bug Fixes
+
+* **router:** a series written on /exercises/&lt;kind&gt; keeps its kind ([317016b](https://github.com/cheminfo/react-cheminfo/commit/317016be933c2213e6a041170f1d10f1a700eeff))
+
 ## [0.153.0](https://github.com/cheminfo/react-cheminfo/compare/v0.152.3...v0.153.0) (2026-11-30)
 
 
