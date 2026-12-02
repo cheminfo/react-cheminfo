@@ -37,7 +37,7 @@ test('emptying the search gives every topic back', () => {
   search('physics');
   search('');
 
-  expect(topics()).toHaveLength(9);
+  expect(topics()).toHaveLength(10);
 });
 
 test('a search nothing answers says so, and lists no topic', () => {

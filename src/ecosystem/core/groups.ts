@@ -15,6 +15,7 @@ export type SiteGroupId =
   | 'practice'
   | 'physics'
   | 'structures'
+  | 'organic'
   | 'spectra'
   | 'identification'
   | 'research'
@@ -60,6 +61,11 @@ export const SITE_GROUPS: readonly SiteGroup[] = [
     id: 'structures',
     label: 'Structures & notation',
     blurb: 'Draw a molecule, convert it between notations, see it in space.',
+  },
+  {
+    id: 'organic',
+    label: 'Organic chemistry',
+    blurb: 'Where an organic course learns to read a molecule.',
   },
   {
     id: 'spectra',
