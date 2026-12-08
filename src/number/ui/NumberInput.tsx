@@ -115,7 +115,7 @@ export function NumberInput(props: NumberInputProps): ReactElement {
 
   function type(text: string) {
     const emptied = text.trim() === '';
-    const parsed = readNumber(text, integer);
+    const parsed = readNumber(text, integer, language);
     hold(text, emptied && allowEmpty ? undefined : (parsed ?? value));
     if (emptied) {
       if (allowEmpty) onChange(undefined);
@@ -129,13 +129,18 @@ export function NumberInput(props: NumberInputProps): ReactElement {
       if (!allowEmpty) hold(numberText(value, language), value);
       return;
     }
-    const parsed = readNumber(draft.text);
+    const parsed = readNumber(draft.text, false, language);
     if (parsed === undefined) {
       hold(numberText(value, language), value);
       return;
     }
     const settled = settle(parsed, integer, min, max);
-    if (settled !== parsed || !Object.is(settled, value)) commit(settled);
+    if (settled !== parsed || !Object.is(settled, value)) {
+      commit(settled);
+    } else if (readNumber(draft.text) !== parsed) {
+      // `1,000` can be read in two ways, so the box says which number it holds.
+      hold(numberText(parsed, language), parsed);
+    }
   }
 
   function press(event: KeyboardEvent<HTMLInputElement>) {
@@ -148,7 +153,8 @@ export function NumberInput(props: NumberInputProps): ReactElement {
   }
 
   function move(scale: number) {
-    const from = readNumber(draft.text) ?? value ?? stepFrom ?? 0;
+    const from =
+      readNumber(draft.text, false, language) ?? value ?? stepFrom ?? 0;
     commit(settle(stepNumber(from, step * scale), integer, min, max));
   }
 
@@ -191,7 +197,7 @@ export function NumberInput(props: NumberInputProps): ReactElement {
 
   if (!buttons) return box;
 
-  const shown = readNumber(draft.text) ?? value ?? stepFrom;
+  const shown = readNumber(draft.text, false, language) ?? value ?? stepFrom;
   return (
     <ControlGroup
       fill={fill}
