@@ -21,6 +21,17 @@ const PARTIAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d*)(?:e[+-]?\d*)?$/i;
 /** A sign on its own, which is where typing a negative number starts. */
 const SIGN = /^[+-]?$/;
 
+/**
+ * A number whose thousands are apart, finished or not: the separator between
+ * them is the same throughout, and the decimals, if any, come after the other.
+ */
+const GROUPED =
+  /^(?<whole>[+-]?[1-9]\d{0,2}(?:(?<group>[.,'’ \u{A0}\u{202F}])\d{3})(?:\k<group>\d{3})*)(?<rest>(?:(?!\k<group>)[.,]\d*)?(?:e[+-]?\d*)?)$/iu;
+
+/** The same while a further group is typed: `1,234,5`. */
+const PARTLY_GROUPED =
+  /^[+-]?[1-9]\d{0,2}(?:(?<group>[.,'’ \u{A0}\u{202F}])\d{3})(?:\k<group>\d{3})*\k<group>\d{0,2}$/u;
+
 /** Decimals `roundTo` can keep, and the most a step is rounded to. */
 const MAXIMUM_DECIMALS = 15;
 
@@ -30,12 +41,23 @@ const MAXIMUM_DECIMALS = 15;
  * A decimal comma is read as a decimal point, because a keyboard laid out for
  * French or German puts a comma where the number pad's decimal key is and a
  * reader typing `0,2` means two tenths.
+ *
+ * Thousands may be apart, as any page of the family writes them: `1 000`,
+ * `1'000`, `1,000,000`, `1.000,5`. One comma and three digits after it, `1,000`,
+ * are a thousand on an English page, which writes a thousand that way itself,
+ * and 1 everywhere else. One point is always a decimal point.
  * @param text - What is in the box.
  * @param integer - Whether only whole numbers are wanted. Defaults to `false`.
+ * @param language - The language of the page the text was typed on. Without
+ * one, as for a table out of a file, `1,000` is 1.
  * @returns The number, or undefined while the text does not read as one.
  */
-export function readNumber(text: string, integer = false): number | undefined {
-  const trimmed = text.trim().replace(',', '.');
+export function readNumber(
+  text: string,
+  integer = false,
+  language?: Language,
+): number | undefined {
+  const trimmed = pointForm(text, language);
   if (!NUMBER.test(trimmed)) return undefined;
   const parsed = Number(trimmed);
   if (!Number.isFinite(parsed)) return undefined;
@@ -52,8 +74,12 @@ export function readNumber(text: string, integer = false): number | undefined {
  * @returns Whether anything typed so far rules a number out.
  */
 export function isPartialNumber(text: string): boolean {
-  const trimmed = text.trim().replace(',', '.');
-  return SIGN.test(trimmed) || PARTIAL.test(trimmed);
+  const trimmed = pointForm(text);
+  return (
+    SIGN.test(trimmed) ||
+    PARTIAL.test(trimmed) ||
+    PARTLY_GROUPED.test(text.trim())
+  );
 }
 
 /**
@@ -105,6 +131,27 @@ export function snapToStep(value: number, step: number, origin = 0): number {
   if (!(step > 0) || !Number.isFinite(value)) return value;
   const snapped = origin + Math.round((value - origin) / step) * step;
   return roundedTo(snapped, Math.max(decimalsOf(step), decimalsOf(origin)));
+}
+
+/**
+ * A number's text with its thousands together and a decimal point.
+ * @param text - What is in the box.
+ * @param language - The language of the page it was typed on, if any.
+ * @returns The text `Number` reads, when there is a number in it.
+ */
+function pointForm(text: string, language?: Language): string {
+  const trimmed = text.trim();
+  const groups = GROUPED.exec(trimmed)?.groups;
+  if (groups !== undefined) {
+    const { whole = '', group = '', rest = '' } = groups;
+    const isOnlyOne = whole.indexOf(group) === whole.lastIndexOf(group);
+    const mayBeDecimal =
+      isOnlyOne && !/^[.,]/.test(rest) && (group === '.' || group === ',');
+    if (!mayBeDecimal || (group === ',' && language === 'en')) {
+      return whole.replaceAll(group, '') + rest.replace(',', '.');
+    }
+  }
+  return trimmed.replace(',', '.');
 }
 
 /**
