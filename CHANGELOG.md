@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.156.0](https://github.com/cheminfo/react-cheminfo/compare/v0.155.0...v0.156.0) (2026-12-09)
+
+
+### Features
+
+* credit RBush, the spatial index of the particle outlines ([bbbec7f](https://github.com/cheminfo/react-cheminfo/commit/bbbec7f29793542c6ad8b190efcfe48e2009e4ac))
+* **drawing:** give a caption a box, and keep a colour's opacity when a preset is picked ([d5a4137](https://github.com/cheminfo/react-cheminfo/commit/d5a41377ee1ec76b13ec4e484aea16e7d45f85f8))
+
 ## [0.155.0](https://github.com/cheminfo/react-cheminfo/compare/v0.154.0...v0.155.0) (2026-12-09)
 
 
