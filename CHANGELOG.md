@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.158.0](https://github.com/cheminfo/react-cheminfo/compare/v0.157.0...v0.158.0) (2026-12-09)
+
+
+### Features
+
+* **drawing:** one colour and opacity row; caption menus open in portals ([d2070be](https://github.com/cheminfo/react-cheminfo/commit/d2070bea85db94e618d3df5c6ea106c1070cad28))
+
 ## [0.157.0](https://github.com/cheminfo/react-cheminfo/compare/v0.156.0...v0.157.0) (2026-12-09)
 
 
