@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.158.1](https://github.com/cheminfo/react-cheminfo/compare/v0.158.0...v0.158.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **worker:** read the timers when a worker is served ([54006a1](https://github.com/cheminfo/react-cheminfo/commit/54006a1fee74075b34f3c9b8d91f16f49423c1dd))
+
+
+### Performance Improvements
+
+* **i18n:** write only the values a message names ([ebbcd3f](https://github.com/cheminfo/react-cheminfo/commit/ebbcd3f24d9dfc84a9845e97566bb16ef5697d40))
+
 ## [0.158.0](https://github.com/cheminfo/react-cheminfo/compare/v0.157.0...v0.158.0) (2026-12-09)
 
 
