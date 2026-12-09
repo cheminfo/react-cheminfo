@@ -12,8 +12,8 @@ import type { DrawText, TextPatch } from '../core/captions.ts';
 import type { Patching } from '../core/shared.ts';
 import { sharedValue } from '../core/shared.ts';
 
-import { CaptionBoxColorField } from './CaptionBoxColorField.tsx';
 import { CaptionPaddingFields } from './CaptionPaddingFields.tsx';
+import { ColorOpacityRow } from './ColorOpacityRow.tsx';
 import { DashSelect } from './DashSelect.tsx';
 import { SharedNumberInput } from './MixedFields.tsx';
 
@@ -35,13 +35,6 @@ export interface CaptionBoxFieldsProps {
    * continues the last one, which a site keeps as one undo step.
    */
   onChange: (patch: Patching<TextPatch, DrawText>, continued?: boolean) => void;
-  /**
-   * Whether the colour picker and the dash menu open next to their buttons
-   * rather than at the end of the page, as they must inside a box that
-   * closes once the keys leave it: a caption being typed.
-   * @default false
-   */
-  inline?: boolean;
 }
 
 /** The two halves of a box, a tab each. */
@@ -61,7 +54,7 @@ type BoxPart = 'fill' | 'border';
  * @returns The fields.
  */
 export function CaptionBoxFields(props: CaptionBoxFieldsProps): ReactElement {
-  const { texts, style, onChange, inline = false } = props;
+  const { texts, style, onChange } = props;
   const id = useId();
   const [part, setPart] = useState<BoxPart>(() =>
     texts.some((text) => text.box?.fill) ||
@@ -99,16 +92,17 @@ export function CaptionBoxFields(props: CaptionBoxFieldsProps): ReactElement {
       </FormGroup>
       <div className="caption-box-fields__stack">
         <BoxPartRows shown={part === 'fill'}>
-          <CaptionBoxColorField
-            texts={texts}
-            inline={inline}
-            name="Fill"
-            none="No fill"
-            read={(box) => box.fill}
-            onChange={(fill, continued) => {
-              change((box) => ({ fill: fill(box.fill) }), continued);
-            }}
-          />
+          <FormGroup label="Colour">
+            <ColorOpacityRow
+              colors={colorsOf(texts, (box) => box.fill)}
+              name="Fill"
+              none="No fill"
+              nameOf={(color) => `Fill in ${color.toLowerCase()}`}
+              onChange={(fill, continued) => {
+                change((box) => ({ fill: fill(box.fill) }), continued);
+              }}
+            />
+          </FormGroup>
           <FormGroup label="Padding" disabled={!boxed}>
             <CaptionPaddingFields
               texts={texts}
@@ -125,16 +119,17 @@ export function CaptionBoxFields(props: CaptionBoxFieldsProps): ReactElement {
           </FormGroup>
         </BoxPartRows>
         <BoxPartRows shown={part === 'border'}>
-          <CaptionBoxColorField
-            texts={texts}
-            inline={inline}
-            name="Border"
-            none="No border"
-            read={(box) => box.border}
-            onChange={(border, continued) => {
-              change((box) => ({ border: border(box.border) }), continued);
-            }}
-          />
+          <FormGroup label="Colour">
+            <ColorOpacityRow
+              colors={colorsOf(texts, (box) => box.border)}
+              name="Border"
+              none="No border"
+              nameOf={(color) => `Border in ${color.toLowerCase()}`}
+              onChange={(border, continued) => {
+                change((box) => ({ border: border(box.border) }), continued);
+              }}
+            />
+          </FormGroup>
           <FormGroup label="Line" disabled={!bordered}>
             <span className="caption-box-fields__row">
               <SharedNumberInput
@@ -155,7 +150,6 @@ export function CaptionBoxFields(props: CaptionBoxFieldsProps): ReactElement {
               />
               <span className="caption-box-fields__dashes">
                 <DashSelect
-                  usePortal={!inline}
                   disabled={!bordered}
                   label="Dashes of the border"
                   value={sharedValue(
@@ -204,4 +198,14 @@ function BoxPartRows(props: {
       {props.children}
     </div>
   );
+}
+
+// One colour of every caption's box, undefined where it has none.
+function colorsOf(
+  texts: readonly DrawText[],
+  read: (box: CaptionBox) => string | undefined,
+): Array<string | undefined> {
+  const colors: Array<string | undefined> = [];
+  for (const text of texts) colors.push(text.box ? read(text.box) : undefined);
+  return colors;
 }

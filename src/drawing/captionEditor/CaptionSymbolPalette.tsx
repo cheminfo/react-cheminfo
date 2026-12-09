@@ -1,7 +1,6 @@
 import { Button } from '@blueprintjs/core';
 import type { Command } from 'prosemirror-state';
 import type { ReactElement } from 'react';
-import { useRef } from 'react';
 
 import { keepCaret } from './captionPanels.ts';
 import {
@@ -9,7 +8,6 @@ import {
   greekCaptionSelection,
   insertCaptionSymbol,
 } from './captionSymbols.ts';
-import { useToolbarInView } from './toolbarInView.ts';
 
 /** What the symbol button of a caption's toolbar is given. */
 export interface CaptionSymbolPaletteProps {
@@ -37,14 +35,10 @@ export function CaptionSymbolPalette(
   props: CaptionSymbolPaletteProps,
 ): ReactElement {
   const { family, latin, run, open, onOpen } = props;
-  const button = useRef<HTMLButtonElement>(null);
-  // The palette makes the toolbar taller: it is placed again as it opens.
-  useToolbarInView(button);
 
   return (
     <>
       <Button
-        ref={button}
         className="caption-toolbar__symbols"
         size="small"
         variant="minimal"

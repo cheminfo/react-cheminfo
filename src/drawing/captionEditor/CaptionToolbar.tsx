@@ -1,7 +1,7 @@
 import { Button, ButtonGroup, HTMLSelect } from '@blueprintjs/core';
 import type { Command } from 'prosemirror-state';
 import type { ReactElement } from 'react';
-import { useCallback, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { NumberInput } from '../../number/ui/NumberInput.tsx';
 import type { CaptionBox } from '../core/captionBoxes.ts';
@@ -18,6 +18,7 @@ import { setCaptionSize, toggleCaptionMark } from './captionCommands.ts';
 import type { CaptionPanel } from './captionPanels.ts';
 import { useCloseOnEscape } from './captionPanels.ts';
 import { ALIGNMENTS, MARKS } from './captionToolbarChoices.ts';
+import { useToolbarInView } from './toolbarInView.ts';
 
 /** What the toolbar of a caption being typed is given. */
 export interface CaptionToolbarProps {
@@ -92,17 +93,20 @@ export function CaptionToolbar(props: CaptionToolbarProps): ReactElement {
     onDone,
   } = props;
   const [panel, setPanel] = useState<CaptionPanel>();
-  const closePanel = useCallback(() => {
+  const bar = useRef<HTMLDivElement>(null);
+  // Placed again after every render, an open panel making it taller.
+  useToolbarInView(bar);
+  useCloseOnEscape(panel !== undefined, () => {
     setPanel(undefined);
     // A field of the panel may hold the keys: they go back to the text.
     run(() => true, true);
-  }, [run]);
-  useCloseOnEscape(panel !== undefined, closePanel);
+  });
   const toggle = (which: CaptionPanel) => (open: boolean) => {
     setPanel(open ? which : undefined);
   };
   return (
     <div
+      ref={bar}
       className="caption-toolbar no-print"
       role="toolbar"
       aria-label="Caption style"

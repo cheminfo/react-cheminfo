@@ -20,11 +20,6 @@ export interface OpacitySliderProps {
    * drag goes on: a site records the whole drag as one undo step.
    */
   onChange: (opacity: number, continued: boolean) => void;
-  /**
-   * Whether it is greyed out.
-   * @default false
-   */
-  disabled?: boolean;
 }
 
 /**
@@ -34,7 +29,7 @@ export interface OpacitySliderProps {
  * @returns The slider and its value.
  */
 export function OpacitySlider(props: OpacitySliderProps): ReactElement {
-  const { value, label, onChange, disabled = false } = props;
+  const { value, label, onChange } = props;
   const dragging = useRef(false);
   const percent = Math.round((value ?? 1) * 100);
   return (
@@ -44,7 +39,6 @@ export function OpacitySlider(props: OpacitySliderProps): ReactElement {
         max={100}
         stepSize={STEP_PERCENT}
         labelRenderer={false}
-        disabled={disabled}
         value={Math.max(MIN_PERCENT, percent)}
         onChange={(next) => {
           onChange(next / 100, dragging.current);

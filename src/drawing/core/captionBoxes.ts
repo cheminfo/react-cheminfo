@@ -6,6 +6,7 @@
  * the text, and reads such a group back as a boxed caption.
  */
 
+import { clamp } from '../../format/core/clamp.ts';
 import { isFiniteNumber, isRecord } from '../../values/core/values.ts';
 
 import type { LineDash } from './dashes.ts';
@@ -178,5 +179,5 @@ function paddingOf(value: unknown): BoxPadding | undefined {
 
 function within(value: number, key: keyof typeof CAPTION_BOX_LIMITS): number {
   const { min, max } = CAPTION_BOX_LIMITS[key];
-  return roundCoordinate(Math.min(max, Math.max(min, value)));
+  return roundCoordinate(clamp(value, min, max));
 }

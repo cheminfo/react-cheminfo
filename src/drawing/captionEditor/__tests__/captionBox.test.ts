@@ -2,9 +2,8 @@ import { expect, test } from 'vitest';
 
 import type { CaptionBoxInput } from '../captionBox.ts';
 import {
-  captionBoxInset,
   captionBoxPlacement,
-  captionBoxStyle,
+  captionEditorStyles,
   captionTurnOrigin,
   realignedShift,
 } from '../captionBox.ts';
@@ -83,13 +82,9 @@ test('a boxed caption is typed in its box, the text left where the drawing sets 
   };
 
   // At 2 px a point: the padding, then a 1 px border.
-  expect(captionBoxInset(box, 10, 0.6, 2)).toStrictEqual({
-    top: 3,
-    right: 9,
-    bottom: 3,
-    left: 5,
-  });
-  expect(captionBoxStyle(box, 10, 0.6, 2)).toStrictEqual({
+  const styles = captionEditorStyles({ ...CENTRED, box, lineWidth: 0.6 });
+
+  expect(styles.box).toStrictEqual({
     background: '#f0e44280',
     border: '1px dashed #0072b2',
     borderRadius: 4,
@@ -97,15 +92,32 @@ test('a boxed caption is typed in its box, the text left where the drawing sets 
     margin: '-3px -9px -3px -5px',
     outline: '1px solid var(--accent)',
     outlineOffset: 2,
+  });
+  // The toolbar stands clear of the box, as far as it reaches.
+  expect(styles.frame).toStrictEqual({
+    left: 100,
+    top: 31,
+    transform: 'translateX(-50%)',
+    width: undefined,
+    '--zoom': '2px',
     '--caption-box-top': '3px',
     '--caption-box-bottom': '3px',
   });
   // A background alone has no border, and the padding follows the size.
-  expect(captionBoxInset({ fill: '#ffffff' }, 10, 0.6, 2)).toStrictEqual({
-    top: 3,
-    right: 6,
-    bottom: 3,
-    left: 6,
+  expect(
+    captionEditorStyles({ ...CENTRED, box: { fill: '#ffffff' }, lineWidth: 1 })
+      .box.margin,
+  ).toBe('-3px -6px -3px -6px');
+  // With no box, the text is typed in a plain one.
+  expect(captionEditorStyles({ ...CENTRED, lineWidth: 1 })).toStrictEqual({
+    frame: {
+      left: 100,
+      top: 31,
+      transform: 'translateX(-50%)',
+      width: undefined,
+      '--zoom': '2px',
+    },
+    box: {},
   });
 });
 
@@ -122,4 +134,22 @@ test('a boxed caption turns about its anchor, inside its box', () => {
   expect(
     captionBoxPlacement({ ...CENTRED, align: 'left', inset }),
   ).toMatchObject({ transformOrigin: 'calc(0% + 5px) 22px' });
+
+  // The text turns with the caption; the frame, carrying the toolbar, does not.
+  const turned = captionEditorStyles({
+    ...CENTRED,
+    align: 'left',
+    rotation: 90,
+    box: {
+      fill: '#ffffff',
+      padding: { top: 1, right: 4, bottom: 1, left: 2.5 },
+    },
+    lineWidth: 1,
+  });
+
+  expect(turned.box).toMatchObject({
+    transform: 'rotate(90deg)',
+    transformOrigin: 'calc(0% + 5px) 21px',
+  });
+  expect(turned.frame.transform).toBe('translateX(0%)');
 });

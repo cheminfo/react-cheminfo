@@ -18,12 +18,6 @@ export interface DashSelectProps {
   /** Called with the pattern picked. */
   onChange: (dashed: LineDash) => void;
   /**
-   * Whether the menu opens at the end of the page rather than next to the
-   * button: false inside a box that closes once the keys leave it.
-   * @default true
-   */
-  usePortal?: boolean;
-  /**
    * Whether the menu is greyed out and cannot be opened.
    * @default false
    */
@@ -37,12 +31,11 @@ export interface DashSelectProps {
  * @returns The button and its menu.
  */
 export function DashSelect(props: DashSelectProps): ReactElement {
-  const { value, label, onChange, usePortal = true, disabled = false } = props;
+  const { value, label, onChange, disabled = false } = props;
   const current = LINE_DASHES.find((dash) => dash.value === value);
   return (
     <PopoverNext
       placement="bottom-start"
-      usePortal={usePortal}
       disabled={disabled}
       content={
         <Menu role="listbox" aria-label={label}>

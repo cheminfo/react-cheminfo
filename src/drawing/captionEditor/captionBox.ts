@@ -32,8 +32,7 @@ export interface CaptionBoxInput {
   /** How far the anchor has moved along the caption's line, in points. */
   shift: number;
   /**
-   * How far the box of a boxed caption reaches past its text, in pixels, as
-   * {@link captionBoxInset} gives it.
+   * How far the box of a boxed caption reaches past its text, in pixels.
    * @default undefined — no box
    */
   inset?: BoxPadding;
@@ -137,31 +136,95 @@ export function realignedShift(
   return ((ALIGN_SHARE[to] - ALIGN_SHARE[from]) * width) / zoom;
 }
 
-/** The style of the box a boxed caption is typed in, and how far it reaches. */
-export type CaptionBoxStyle = CSSProperties &
-  Record<'--caption-box-top' | '--caption-box-bottom', string>;
+/** What the box a caption is typed in is laid and drawn from. */
+export interface CaptionEditorStylesInput extends Omit<
+  CaptionBoxInput,
+  'inset'
+> {
+  /**
+   * The box the caption is set in.
+   * @default undefined — none
+   */
+  box?: CaptionBox;
+  /** The drawing's line width, in points, which a border falls back on. */
+  lineWidth: number;
+  /**
+   * The width its lines wrap at, in pixels.
+   * @default undefined — they do not wrap
+   */
+  width?: number;
+}
+
+/** The style of a caption editor's frame, which carries the toolbar. */
+export type CaptionFrameStyle = CSSProperties &
+  Partial<
+    Record<'--zoom' | '--caption-box-top' | '--caption-box-bottom', string>
+  >;
+
+/** The styles of a caption editor: its frame, and the box it is typed in. */
+export interface CaptionEditorStyles {
+  /**
+   * The frame, laid on the anchor. It tells the toolbar how far a box
+   * reaches above and below the text, so the bar stands clear of it.
+   */
+  frame: CaptionFrameStyle;
+  /**
+   * The box the text is typed in: the fill, border, corners and padding of
+   * the box the caption is set in, with a margin as wide the other way so
+   * the text stays where the drawing sets it, turned with the caption about
+   * its anchor while the toolbar stays upright.
+   */
+  box: CSSProperties;
+}
 
 /**
- * How the box a caption is typed in shows the box it is set in: its fill, its
- * border and its corners, its padding round the text, and a margin as wide
- * the other way, so the text stays where the drawing sets it. How far it
- * reaches above and below is given to the toolbar, which stands clear of it.
- * @param box - The caption's box.
- * @param size - The caption's size, in points.
- * @param lineWidth - The drawing's line width, in points.
- * @param zoom - Pixels per point.
- * @returns The style of the typing box.
+ * Where the box a caption is typed in goes, and how it shows the box the
+ * caption is set in.
+ * @param input - The anchor, the caption's size, how it is set, and its box.
+ * @returns The frame's style and the typing box's.
  */
-export function captionBoxStyle(
+export function captionEditorStyles(
+  input: CaptionEditorStylesInput,
+): CaptionEditorStyles {
+  const { box, lineWidth, width, zoom, size, rotation } = input;
+  const boxed = box ? screenBox(box, size, lineWidth, zoom) : undefined;
+  const placed = captionBoxPlacement({ ...input, inset: boxed?.inset });
+  const frame: CaptionFrameStyle = {
+    left: placed.left,
+    top: placed.top,
+    transform: placed.transform,
+    width,
+    '--zoom': `${zoom}px`,
+  };
+  const style: CSSProperties = { ...boxed?.style };
+  if (boxed) {
+    frame['--caption-box-top'] = `${boxed.inset.top}px`;
+    frame['--caption-box-bottom'] = `${boxed.inset.bottom}px`;
+  }
+  if (rotation !== 0) {
+    style.transform = `rotate(${rotation}deg)`;
+    style.transformOrigin = placed.transformOrigin;
+  }
+  return { frame, box: style };
+}
+
+// The box a caption is set in, on screen: how far it reaches past the text
+// (its padding and its border, in pixels), and the typing box's style.
+function screenBox(
   box: CaptionBox,
   size: number,
   lineWidth: number,
   zoom: number,
-): CaptionBoxStyle {
+): { inset: BoxPadding; style: CSSProperties } {
   const { top, right, bottom, left } = captionPadding(box, size);
   const border = box.border ? (box.borderWidth ?? lineWidth) * zoom : 0;
-  const inset = captionBoxInset(box, size, lineWidth, zoom);
-  return {
+  const inset = {
+    top: top * zoom + border,
+    right: right * zoom + border,
+    bottom: bottom * zoom + border,
+    left: left * zoom + border,
+  };
+  const style: CSSProperties = {
     background: box.fill ?? 'transparent',
     border: box.border
       ? `${border}px ${borderStyle(box)} ${box.border}`
@@ -172,34 +235,8 @@ export function captionBoxStyle(
     // The box being typed in still says so, outside the caption's own.
     outline: '1px solid var(--accent)',
     outlineOffset: 2,
-    '--caption-box-top': `${inset.top}px`,
-    '--caption-box-bottom': `${inset.bottom}px`,
   };
-}
-
-/**
- * How far the box a caption is set in reaches past its text on screen: its
- * padding and its border.
- * @param box - The caption's box.
- * @param size - The caption's size, in points.
- * @param lineWidth - The drawing's line width, in points.
- * @param zoom - Pixels per point.
- * @returns The reach on each side, in pixels.
- */
-export function captionBoxInset(
-  box: CaptionBox,
-  size: number,
-  lineWidth: number,
-  zoom: number,
-): BoxPadding {
-  const padding = captionPadding(box, size);
-  const border = box.border ? (box.borderWidth ?? lineWidth) * zoom : 0;
-  return {
-    top: padding.top * zoom + border,
-    right: padding.right * zoom + border,
-    bottom: padding.bottom * zoom + border,
-    left: padding.left * zoom + border,
-  };
+  return { inset, style };
 }
 
 // The closest a stylesheet comes to the border's dashes.

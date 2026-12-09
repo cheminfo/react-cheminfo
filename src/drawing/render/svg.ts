@@ -14,7 +14,7 @@ import type { Box, FigureSize } from '../core/types.ts';
 
 import { primitivesBounds } from './bounds.ts';
 import { gradientDefs } from './gradients.ts';
-import { escapeAttribute, number } from './markup.ts';
+import { colorAttributes, escapeAttribute, number } from './markup.ts';
 import { figureBox } from './pageGrid.ts';
 import { primitiveMarkup } from './primitiveMarkup.ts';
 import type { Primitive, Scene, SceneItem } from './primitives.ts';
@@ -142,9 +142,7 @@ function backgroundMarkup(scene: Scene, options: SvgOptions): string {
 
 function backgroundRect(box: Box, background: string): string {
   const { x, y, width, height } = box;
-  const { hex, opacity } = splitColor(background);
-  const alpha = opacity < 1 ? ` fill-opacity="${number(opacity)}"` : '';
-  return `<rect cd:background="true" x="${number(x)}" y="${number(y)}" width="${number(width)}" height="${number(height)}" fill="${hex}"${alpha}/>`;
+  return `<rect cd:background="true" x="${number(x)}" y="${number(y)}" width="${number(width)}" height="${number(height)}"${colorAttributes('fill', background)}/>`;
 }
 
 function itemMarkup(item: SceneItem, options: SvgOptions): string {

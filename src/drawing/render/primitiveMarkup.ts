@@ -3,12 +3,15 @@
  * for a run of glassware, its motion.
  */
 
-import { splitColor } from '../core/palette.ts';
-
 import { captionMarkup } from './captionMarkup.ts';
-import { dashCap } from './dashes.ts';
 import { gradientFill } from './gradients.ts';
-import { escapeAttribute, escapeText, number } from './markup.ts';
+import {
+  colorAttributes,
+  dashAttributes,
+  escapeAttribute,
+  escapeText,
+  number,
+} from './markup.ts';
 import { RUN_FADE, bubbleDelay, runTiming } from './motion.ts';
 import { imageTransform } from './pictures.ts';
 import type {
@@ -86,21 +89,16 @@ function strokeMarkup(
     ('color' in primitive && primitive.color && primitive.outline !== false
       ? ` stroke="${primitive.color}"`
       : '');
-  if (!primitive.dash) return width;
-  return `${width} stroke-dasharray="${primitive.dash.map((value) => number(value)).join(' ')}" stroke-linecap="${dashCap(primitive)}"`;
+  return `${width}${dashAttributes(primitive)}`;
 }
 
-// A fill is written as a colour and an opacity, never as `#rrggbbaa`, which
-// Illustrator, Office and older Inkscape ignore.
 function fillMarkup(primitive: PathPrimitive): string {
   const stroke = primitive.outline === false ? ' stroke="none"' : '';
   if (!primitive.fill) return stroke;
   if (primitive.gradient) {
     return ` fill="${escapeAttribute(gradientFill(primitive.gradient))}"${stroke}`;
   }
-  const { hex, opacity } = splitColor(primitive.fill);
-  const alpha = opacity < 1 ? ` fill-opacity="${number(opacity)}"` : '';
-  return ` fill="${hex}"${alpha}${stroke}`;
+  return `${colorAttributes('fill', primitive.fill)}${stroke}`;
 }
 
 function faceMarkup(primitive: TextPrimitive): string {

@@ -78,7 +78,7 @@
 
 /* The toolbar stays upright over the box, whichever way the text is turned,
    and clear of the box a caption is set in, which reaches past the text. It is
-   drawn over the text, so a menu it opens downwards covers the caption. */
+   drawn over the text, which a turned caption may reach. */
 .caption-toolbar {
   position: absolute;
   z-index: 1;

@@ -92,7 +92,7 @@ test('a box is a rectangle written before the lines, its colours and opacities a
   );
 
   expect(unfilled).toContain(
-    ' rx="2" ry="2" fill="none" stroke="#d55e00" stroke-width="1" stroke-opacity="0.5"/>',
+    ' rx="2" ry="2" fill="none" stroke="#d55e00" stroke-opacity="0.5" stroke-width="1"/>',
   );
 });
 

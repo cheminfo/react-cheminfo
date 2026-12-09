@@ -3,10 +3,12 @@
  */
 
 import { roundCoordinate } from '../core/geometry.ts';
+import { splitColor } from '../core/palette.ts';
 import type { Point } from '../core/types.ts';
 
 import type { Contour } from './contour.ts';
 import { isCubic } from './contour.ts';
+import { dashCap } from './dashes.ts';
 
 export { unescapeXml } from '../../share/core/escape.ts';
 
@@ -23,6 +25,41 @@ const NOT_XML = /[^\P{Cc}\t\n\r\u007F-\u009F]|[￾￿\uD800-\uDFFF]/gu;
  */
 export function number(value: number): string {
   return String(roundCoordinate(value));
+}
+
+/**
+ * A colour as SVG attributes: the `#rrggbb` colour, then its opacity apart,
+ * never `#rrggbbaa`, which Illustrator, Office and older Inkscape ignore.
+ * @param name - What it paints: `fill` or `stroke`.
+ * @param color - `#rrggbb` or `#rrggbbaa`.
+ * @returns The attributes, each after a space.
+ */
+export function colorAttributes(
+  name: 'fill' | 'stroke',
+  color: string,
+): string {
+  const { hex, opacity } = splitColor(color);
+  const alpha = opacity < 1 ? ` ${name}-opacity="${number(opacity)}"` : '';
+  return ` ${name}="${hex}"${alpha}`;
+}
+
+/**
+ * A dashed line as SVG attributes: its dashes and gaps, and how they end.
+ * @param line - The line: its dashes, none for a solid line, and its cap.
+ * @param line.dash - Its dashes and gaps, in points.
+ * @param line.cap - How a dash ends.
+ * @returns The attributes, each after a space; nothing for a solid line.
+ */
+export function dashAttributes(line: {
+  dash?: readonly number[];
+  cap?: 'round';
+}): string {
+  if (!line.dash) return '';
+  let pattern = '';
+  for (const length of line.dash) {
+    pattern += `${pattern ? ' ' : ''}${number(length)}`;
+  }
+  return ` stroke-dasharray="${pattern}" stroke-linecap="${dashCap(line)}"`;
 }
 
 /**

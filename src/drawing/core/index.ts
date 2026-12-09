@@ -207,6 +207,7 @@ export {
   isColor,
   joinColor,
   pickedColor,
+  sameHex,
   shadeOf,
   splitColor,
   tintOf,

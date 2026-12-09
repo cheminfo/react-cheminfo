@@ -28,6 +28,8 @@ export {
 } from '../../hooks/ui/followPointer.ts';
 export type { DashedOutlineProps, HandleMarkProps } from './DashedOutline.tsx';
 export { DashedOutline, HandleMark } from './DashedOutline.tsx';
+export type { ColorOpacityRowProps } from './ColorOpacityRow.tsx';
+export { ColorOpacityRow } from './ColorOpacityRow.tsx';
 export type { DashSelectProps } from './DashSelect.tsx';
 export { DashSelect } from './DashSelect.tsx';
 export type {

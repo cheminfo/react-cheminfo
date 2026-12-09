@@ -19,9 +19,8 @@ export function sharedValue<T, V>(
   objects: readonly T[],
   read: (object: T) => V,
 ): V | undefined {
-  const [first] = objects;
-  if (first === undefined) return undefined;
-  const value = read(first);
+  if (objects.length === 0) return undefined;
+  const value = read(objects[0] as T);
   for (let index = 1; index < objects.length; index++) {
     if (read(objects[index] as T) !== value) return undefined;
   }

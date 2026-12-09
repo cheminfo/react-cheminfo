@@ -55,6 +55,16 @@ export function joinColor(hex: string, opacity: number): string {
   return `${base}${alpha.toString(16).padStart(2, '0')}`;
 }
 
+/**
+ * Whether two colours are the same colour, whatever their opacities.
+ * @param first - `#rrggbb` or `#rrggbbaa`.
+ * @param second - `#rrggbb` or `#rrggbbaa`.
+ * @returns True when their `#rrggbb` parts agree, in any case.
+ */
+export function sameHex(first: string, second: string): boolean {
+  return first.slice(0, 7).toLowerCase() === second.slice(0, 7).toLowerCase();
+}
+
 /** What a colour picker hands back: its hex, its alpha, and what was moved. */
 export interface PickedColor {
   /** `#rrggbb`, or `#rrggbbaa` when translucent. */

@@ -1,26 +1,20 @@
 import type { Command } from 'prosemirror-state';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
-import type { CSSProperties, ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
-import type { CaptionBox } from '../core/captionBoxes.ts';
 import type { TextAlign } from '../core/captions.ts';
 import { hasModifier } from '../core/platform.ts';
 
 import { CaptionToolbar } from './CaptionToolbar.tsx';
-import {
-  captionBoxInset,
-  captionBoxPlacement,
-  captionBoxStyle,
-  realignedShift,
-} from './captionBox.ts';
+import { captionEditorStyles, realignedShift } from './captionBox.ts';
 import type { CaptionSelectionStyle } from './captionCommands.ts';
 import { captionKeys, captionSelectionStyle } from './captionCommands.ts';
 import type { CaptionEditorProps } from './captionEditorProps.ts';
 import { captionPreview, setCaptionChemical } from './captionPreview.ts';
 import { captionDocument, captionText } from './captionSchema.ts';
-import { useToolbarInView } from './toolbarInView.ts';
+import { useFocusWithin } from './useFocusWithin.ts';
 
 /**
  * The box a caption is typed in, laid over a drawing where the caption goes,
@@ -30,8 +24,7 @@ import { useToolbarInView } from './toolbarInView.ts';
  * focused with everything selected; the tick, ⌘Enter or a click elsewhere
  * keeps it, Enter starts a line, Escape drops the change. A caption aligned
  * anew keeps its place on screen. A caption set in a box is typed in it, its
- * fill, border and padding round the text, and with `editBox` the toolbar
- * sets that box too.
+ * fill, border and padding round the text.
  * `react-cheminfo/styles/caption-editor.css` draws it.
  * @param props - The caption, and where it is laid.
  * @returns The box and its toolbar.
@@ -40,14 +33,13 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
   // What the box opens on: the editor keeps its own from there.
   const { text: openText, size: base, fonts, ariaLabel = 'Caption' } = props;
   const { align: openAlign, family: openFamily } = props;
-  const { chemical: openChemical, box: openBox, editBox = false } = props;
+  const { chemical: openChemical, box: captionBox } = props;
   const { left, top, zoom, width, color, onCommit, onClose } = props;
   const { verticalAlign = 'baseline', rotation = 0, lineWidth = 1 } = props;
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const closed = useRef(false);
-  useToolbarInView(frame);
   // Seeded once: what is typed never comes back into the box as a new state.
   const [opened] = useState(() => {
     const plugins = captionKeys(base);
@@ -69,7 +61,6 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     align: openAlign,
     family: openFamily,
     chemical: openChemical,
-    box: openBox,
     shift: 0,
   }));
 
@@ -100,9 +91,9 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     };
   }, [opened]);
 
-  const { align, family, chemical, box: captionBox, shift } = layout;
+  const { align, family, chemical, shift } = layout;
   const size = opened.base * zoom;
-  const placed = captionBoxPlacement({
+  const styles = captionEditorStyles({
     left,
     top,
     zoom,
@@ -111,24 +102,10 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     verticalAlign,
     rotation,
     shift,
-    inset: captionBox
-      ? captionBoxInset(captionBox, opened.base, lineWidth, zoom)
-      : undefined,
-  });
-  const boxed = captionBox
-    ? captionBoxStyle(captionBox, opened.base, lineWidth, zoom)
-    : undefined;
-  const box: CSSProperties &
-    Record<'--zoom', string> &
-    Partial<Record<'--caption-box-top' | '--caption-box-bottom', string>> = {
-    left: placed.left,
-    top: placed.top,
-    transform: placed.transform,
+    box: captionBox,
+    lineWidth,
     width,
-    '--zoom': `${zoom}px`,
-    '--caption-box-top': boxed?.['--caption-box-top'],
-    '--caption-box-bottom': boxed?.['--caption-box-bottom'],
-  };
+  });
 
   const close = (keep: boolean) => {
     if (closed.current) return;
@@ -136,8 +113,7 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     const editor = view.current;
     if (keep && editor) {
       const text = captionText(editor.state.doc);
-      const kept = { text, align, family, chemical };
-      if (!onCommit(editBox ? { ...kept, box: captionBox } : kept)) {
+      if (!onCommit({ text, align, family, chemical })) {
         // What cannot be kept keeps its box open, and what was typed in it.
         closed.current = false;
         editor.focus();
@@ -169,14 +145,14 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     if (refocus) editor.focus();
   };
 
-  const setBox = (next: CaptionBox | undefined) => {
-    setLayout({ ...layout, box: next });
-  };
-
   const setChemical = (next: boolean) => {
     setLayout({ ...layout, chemical: next });
     run(setCaptionChemical(next), true);
   };
+
+  const focus = useFocusWithin(() => {
+    close(true);
+  });
 
   return (
     <div
@@ -186,7 +162,7 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
           ? 'caption-editor'
           : 'caption-editor caption-editor--wrapped'
       }
-      style={box}
+      style={styles.frame}
       onKeyDown={(event) => {
         event.stopPropagation();
         if (event.key === 'Escape') close(false);
@@ -195,15 +171,7 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
           close(true);
         }
       }}
-      onBlur={(event) => {
-        const wrapper = event.currentTarget;
-        if (wrapper.contains(event.relatedTarget)) return;
-        // A remount rebuilds the box in place, which takes the keys away and
-        // straight back: only a blur that leaves them elsewhere closes it.
-        queueMicrotask(() => {
-          if (!wrapper.contains(document.activeElement)) close(true);
-        });
-      }}
+      {...focus}
     >
       <CaptionToolbar
         selection={selected}
@@ -216,9 +184,6 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
         onChemical={setChemical}
         onAlign={realign}
         onFamily={setFamily}
-        box={captionBox}
-        lineWidth={lineWidth}
-        onBox={editBox ? setBox : undefined}
         onDone={() => {
           close(true);
         }}
@@ -227,19 +192,11 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
         ref={host}
         className="caption-editor__box"
         style={{
-          ...boxed,
+          ...styles.box,
           fontSize: size,
           fontFamily: family,
           textAlign: align,
           color,
-          // Turned about the anchor, as the caption is drawn; the toolbar
-          // stays upright above it.
-          ...(rotation === 0
-            ? {}
-            : {
-                transform: `rotate(${rotation}deg)`,
-                transformOrigin: placed.transformOrigin,
-              }),
         }}
       />
     </div>

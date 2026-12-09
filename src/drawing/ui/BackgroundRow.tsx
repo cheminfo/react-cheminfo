@@ -1,7 +1,7 @@
 import { Button, FormGroup } from '@blueprintjs/core';
 import type { ReactElement } from 'react';
 
-import { PALETTE } from '../core/palette.ts';
+import { PALETTE, sameHex } from '../core/palette.ts';
 
 import { CustomColorButton } from './SwatchRow.tsx';
 
@@ -46,7 +46,11 @@ export function BackgroundRow(props: BackgroundRowProps): ReactElement {
             key={preset.name}
             size="small"
             text={preset.name}
-            active={value === preset.value}
+            active={
+              preset.value
+                ? value !== undefined && sameHex(value, preset.value)
+                : value === undefined
+            }
             onClick={() => {
               onChange(preset.value);
             }}

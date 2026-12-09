@@ -5,7 +5,9 @@
  */
 
 import type { MouseEvent } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
+
+import { isEditingField } from '../../panel/core/keyTargets.ts';
 
 /** The panels of a caption's toolbar. */
 export type CaptionPanel = 'symbols' | 'box';
@@ -17,19 +19,20 @@ export type CaptionPanel = 'symbols' | 'box';
  * @param close - Close it.
  */
 export function useCloseOnEscape(open: boolean, close: () => void): void {
+  const onClose = useEffectEvent(close);
   useEffect(() => {
     if (!open) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
-      close();
+      onClose();
     };
     globalThis.addEventListener('keydown', closeOnEscape, true);
     return () => {
       globalThis.removeEventListener('keydown', closeOnEscape, true);
     };
-  }, [open, close]);
+  }, [open]);
 }
 
 /**
@@ -48,13 +51,5 @@ export function keepCaret(event: MouseEvent): void {
  * @param event - The press.
  */
 export function keepCaretOutsideFields(event: MouseEvent): void {
-  const target = event.target;
-  if (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLSelectElement ||
-    target instanceof HTMLTextAreaElement
-  ) {
-    return;
-  }
-  event.preventDefault();
+  if (!isEditingField(event.target)) event.preventDefault();
 }

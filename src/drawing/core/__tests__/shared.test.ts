@@ -15,6 +15,12 @@ test('a value every object has is shared, one they differ on is not', () => {
   ).toBeUndefined();
 });
 
+test('objects that may be undefined are read too, the first included', () => {
+  const colors = [undefined, undefined];
+
+  expect(sharedValue(colors, (color) => color ?? 'none')).toBe('none');
+});
+
 test('a change is the same for each object, or worked out from each', () => {
   expect(patchOf({ size: 14 }, objects[0])).toStrictEqual({ size: 14 });
   expect(

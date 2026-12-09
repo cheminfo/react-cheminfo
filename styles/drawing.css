@@ -374,6 +374,17 @@ span.bp6-icon:empty::before {
   margin-bottom: 0;
 }
 
+/* `ColorOpacityRow`: the swatches, then the slider, which wraps under them on
+   a narrow panel. */
+.color-opacity-row {
+  display: flex;
+  min-width: 0;
+  min-height: 24px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
 /* `CaptionBoxFields`: several small controls on one row, which wraps under
    itself on a narrow panel. */
 .caption-box-fields__row {

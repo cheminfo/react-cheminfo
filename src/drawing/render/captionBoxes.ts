@@ -4,13 +4,13 @@
  * a shape's line is.
  */
 
+import { grownBox } from '../core/boxes.ts';
 import type { CaptionBox } from '../core/captionBoxes.ts';
 import { captionPadding } from '../core/captionBoxes.ts';
-import { splitColor } from '../core/palette.ts';
 import type { Box } from '../core/types.ts';
 
-import { dashCap, strokeDash } from './dashes.ts';
-import { number } from './markup.ts';
+import { strokeDash } from './dashes.ts';
+import { colorAttributes, dashAttributes, number } from './markup.ts';
 import type { CaptionBoxPrimitive } from './primitives.ts';
 
 /**
@@ -55,14 +55,7 @@ export function layoutCaptionBox(
  * @returns The box it takes, before the caption is turned.
  */
 export function captionBoxReach(box: CaptionBoxPrimitive): Box {
-  const half = box.lineWidth / 2;
-  const { x, y, width, height } = box.rect;
-  return {
-    x: x - half,
-    y: y - half,
-    width: width + 2 * half,
-    height: height + 2 * half,
-  };
+  return grownBox(box.rect, box.lineWidth / 2);
 }
 
 /**
@@ -83,20 +76,7 @@ export function captionBoxMarkup(box: CaptionBoxPrimitive): string {
 
 // The fill and the border, each a colour and its opacity.
 function paintMarkup(box: CaptionBoxPrimitive): string {
-  let paint = '';
-  if (box.fill) {
-    const { hex, opacity } = splitColor(box.fill);
-    paint += ` fill="${hex}"`;
-    if (opacity < 1) paint += ` fill-opacity="${number(opacity)}"`;
-  } else {
-    paint += ' fill="none"';
-  }
-  if (!box.stroke) return `${paint} stroke="none"`;
-  const { hex, opacity } = splitColor(box.stroke);
-  paint += ` stroke="${hex}" stroke-width="${number(box.lineWidth)}"`;
-  if (opacity < 1) paint += ` stroke-opacity="${number(opacity)}"`;
-  if (box.dash) {
-    paint += ` stroke-dasharray="${box.dash.map((value) => number(value)).join(' ')}" stroke-linecap="${dashCap(box)}"`;
-  }
-  return paint;
+  const fill = box.fill ? colorAttributes('fill', box.fill) : ' fill="none"';
+  if (!box.stroke) return `${fill} stroke="none"`;
+  return `${fill}${colorAttributes('stroke', box.stroke)} stroke-width="${number(box.lineWidth)}"${dashAttributes(box)}`;
 }
