@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-C0FnF6B9.js";function t(e,t){return e.left<t.right&&t.left<e.right&&e.top<t.bottom&&t.top<e.bottom}function n(e){return Math.round(e*100)/100+0}function r(){return(r=e((()=>{})))()}export{r as n,n as r,t};

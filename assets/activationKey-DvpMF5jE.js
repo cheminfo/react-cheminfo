@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-C0FnF6B9.js";import{a as t,t as n}from"./keyTargets-CZoIFbj1.js";function r(e){return e.key===`Enter`||e.key===` `}function i(e){return n=>{if(!r(n)||n.repeat===!0)return;let{key:i,target:a,currentTarget:o}=n;t(a,i,o??a)||(n.preventDefault(),e(n))}}function a(){return(a=e((()=>{n()})))()}export{r as n,i as r,a as t};
