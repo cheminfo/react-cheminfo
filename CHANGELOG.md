@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.154.0](https://github.com/cheminfo/react-cheminfo/compare/v0.153.0...v0.154.0) (2026-12-09)
+
+
+### Features
+
+* **ecosystem:** add functions and stereochemistry, under a new Organic chemistry topic ([ad90dba](https://github.com/cheminfo/react-cheminfo/commit/ad90dba88667fd504bc8170d19a90a77fdd011cf))
+* follow a press as a drag only once it passes the click slop ([a1fe8a9](https://github.com/cheminfo/react-cheminfo/commit/a1fe8a92be76057941fbcbb8ed96a5da312dfa73))
+* **pedagogy:** a series may carry no hints ([aab78cc](https://github.com/cheminfo/react-cheminfo/commit/aab78cc89908be990ab120dc5375726dd48d2b1c))
+
+
+### Bug Fixes
+
+* **router:** a series written on /exercises/&lt;kind&gt; keeps its kind ([317016b](https://github.com/cheminfo/react-cheminfo/commit/317016be933c2213e6a041170f1d10f1a700eeff))
+
+
+### Performance Improvements
+
+* find SVG tags by forward search, unescape only text with & ([b99db92](https://github.com/cheminfo/react-cheminfo/commit/b99db9262ee98b55a4aed5bf5c7d9de1700d9f91))
+* let an archive entry be stored instead of deflated ([6794963](https://github.com/cheminfo/react-cheminfo/commit/6794963ce22b1a7accf796d4a82f393cc0ba29c8))
+* read stored archive entries as slices of the archive ([da79f4c](https://github.com/cheminfo/react-cheminfo/commit/da79f4c0b50732a0bb731d3eef6e8600e8d4f18b))
+* write base64 with the platform's Uint8Array#toBase64 ([68d8c3f](https://github.com/cheminfo/react-cheminfo/commit/68d8c3fcef17aad149c1c268b66ab93589c1ae4b))
+
 ## [0.153.0](https://github.com/cheminfo/react-cheminfo/compare/v0.152.3...v0.153.0) (2026-11-30)
 
 
