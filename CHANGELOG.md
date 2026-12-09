@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.155.0](https://github.com/cheminfo/react-cheminfo/compare/v0.154.0...v0.155.0) (2026-12-09)
+
+
+### Features
+
+* **range:** lay a RangeSlider on a log scale or in one compact row ([aa35cfd](https://github.com/cheminfo/react-cheminfo/commit/aa35cfd9b75389c25c3828c780a91891f5c4ac01))
+
+
+### Bug Fixes
+
+* give a measured slider back the keyboard when a resize mounts it again ([fba4bd9](https://github.com/cheminfo/react-cheminfo/commit/fba4bd9c7fe6d1d137879554c32a71864609ac62))
+
 ## [0.154.0](https://github.com/cheminfo/react-cheminfo/compare/v0.153.0...v0.154.0) (2026-12-09)
 
 
