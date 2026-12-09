@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.157.0](https://github.com/cheminfo/react-cheminfo/compare/v0.156.0...v0.157.0) (2026-12-09)
+
+
+### Features
+
+* **drawing:** set a caption's box from its toolbar, opacities on a slider ([fab5ada](https://github.com/cheminfo/react-cheminfo/commit/fab5ada4f42a8fdc6be1d48491eb804649379022))
+
 ## [0.156.0](https://github.com/cheminfo/react-cheminfo/compare/v0.155.0...v0.156.0) (2026-12-09)
 
 
