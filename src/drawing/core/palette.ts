@@ -55,6 +55,29 @@ export function joinColor(hex: string, opacity: number): string {
   return `${base}${alpha.toString(16).padStart(2, '0')}`;
 }
 
+/** What a colour picker hands back: its hex, its alpha, and what was moved. */
+export interface PickedColor {
+  /** `#rrggbb`, or `#rrggbbaa` when translucent. */
+  hex: string;
+  /** Its channels; only the alpha is read. */
+  rgb: { a?: number };
+  /** `hex` for a preset swatch or typed digits, else the slider moved. */
+  source?: string;
+}
+
+/**
+ * The colour a picker chose, keeping the opacity in use when what was picked
+ * says nothing of it: a preset swatch, or six hex digits typed.
+ * @param change - What the picker handed back.
+ * @param current - The colour before, `#rrggbb` or `#rrggbbaa`.
+ * @returns `#rrggbb` when opaque, `#rrggbbaa` otherwise.
+ */
+export function pickedColor(change: PickedColor, current: string): string {
+  const alpha = change.rgb.a ?? 1;
+  const keep = change.source === 'hex' && alpha >= 1;
+  return joinColor(change.hex, keep ? splitColor(current).opacity : alpha);
+}
+
 /**
  * The colour a fill first blends into: the fill in shadow, half as bright,
  * or white for a fill already too dark to shade.

@@ -8,10 +8,17 @@ import { SegmentedControl } from '@blueprintjs/core';
 import type { CSSProperties, ReactElement } from 'react';
 import { ColorPickerDropdown } from 'react-science/ui';
 
+import {
+  joinColor,
+  pickedColor,
+  splitColor,
+} from '../../drawing/core/palette.ts';
+import { clamp } from '../../format/core/clamp.ts';
 import { formatDecimal } from '../../format/core/numbers.ts';
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import type { Molecule3DSettings } from '../core/settings.ts';
 import {
+  MOLECULE_3D_RANGES,
   SURFACE_CHARGE_COLORS,
   SURFACE_COLORINGS,
   SURFACE_COLORING_LABELS,
@@ -37,7 +44,8 @@ export function Molecule3DSurfaceColors(
   const { settings, onChange, polarSurfaceArea } = props;
   const t = useChromeT();
   const disabled = !settings.showSurface;
-  const { surfaceColoring, surfaceColor } = settings;
+  const { surfaceColoring, surfaceColor, surfaceAlpha } = settings;
+  const { minimum, maximum } = MOLECULE_3D_RANGES.surfaceAlpha;
 
   return (
     <div style={SECTION_STYLE}>
@@ -68,11 +76,18 @@ export function Molecule3DSurfaceColors(
           ) : (
             // The dropdown's button fills its parent; the span gives it a size.
             <span style={PICKER_STYLE} data-testid="molecule3d-surface-color">
+              {/* The picker's alpha is the surface's own opacity. */}
               <ColorPickerDropdown
-                color={{ hex: surfaceColor }}
-                disableAlpha
+                color={{ hex: joinColor(surfaceColor, surfaceAlpha) }}
                 onChange={(result) => {
-                  onChange({ ...settings, surfaceColor: result.hex });
+                  const { hex, opacity } = splitColor(
+                    pickedColor(result, joinColor(surfaceColor, surfaceAlpha)),
+                  );
+                  onChange({
+                    ...settings,
+                    surfaceColor: hex,
+                    surfaceAlpha: clamp(opacity, minimum, maximum),
+                  });
                 }}
               />
             </span>

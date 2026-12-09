@@ -1,5 +1,10 @@
 export { primitivesBounds, unionBox } from './bounds.ts';
 export { realignedAnchor } from './captionAlign.ts';
+export {
+  captionBoxMarkup,
+  captionBoxReach,
+  layoutCaptionBox,
+} from './captionBoxes.ts';
 export { captionMarkup } from './captionMarkup.ts';
 export type { LineLayout } from './captionRuns.ts';
 export {
@@ -96,6 +101,7 @@ export {
 export { mapContour, polygonContour, roundedRect } from './outlines.ts';
 export { primitiveMarkup } from './primitiveMarkup.ts';
 export type {
+  CaptionBoxPrimitive,
   CaptionPrimitive,
   DotPrimitive,
   LinePrimitive,

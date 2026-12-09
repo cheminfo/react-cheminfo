@@ -72,8 +72,10 @@ test('the surface is coloured by polarity and states its TPSA', async ({
     .getByTestId('molecule3d-surface-color')
     .getByRole('button')
     .click();
+  // A preset keeps the surface's opacity, which the picker's alpha shows.
   await page.getByTitle('#332288').click();
-  await expect(page.locator('input[value="332288"]')).toHaveCount(1);
+  await expect(page.locator('input[value="33228880"]')).toHaveCount(1);
+  await expect(page.locator('input[value="50"]')).toHaveCount(1);
   await expect(page.getByText('Surface colour', { exact: true })).toBeVisible();
 
   expect(problems).toStrictEqual([]);

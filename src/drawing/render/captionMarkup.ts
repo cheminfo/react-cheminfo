@@ -4,6 +4,7 @@
 
 import { labelAttributes } from '../../referents/core/labels.ts';
 
+import { captionBoxMarkup } from './captionBoxes.ts';
 import { lineLayout, scriptShift, spanSize } from './captionRuns.ts';
 import { captionTransform } from './captions.ts';
 import { escapeAttribute, escapeText, number } from './markup.ts';
@@ -14,14 +15,15 @@ import type { CaptionPrimitive } from './primitives.ts';
  * A caption as SVG: one text element per line, its runs as tspans in their
  * own weight, slant and size, a script lowered or raised with `dy` and a
  * charge set back over its count with `dx`, so any reader of SVG places them.
- * A turned caption is a group turned about its anchor.
+ * The box it is set in is a rectangle drawn before the lines. A turned caption
+ * is a group turned about its anchor.
  * @param caption - The caption.
  * @param ink - Its colour.
  * @returns The markup.
  */
 export function captionMarkup(caption: CaptionPrimitive, ink: string): string {
   if (caption.label) return labelMarkup(caption, ink);
-  const lines: string[] = [];
+  const lines: string[] = caption.box ? [captionBoxMarkup(caption.box)] : [];
   const metrics = metricsOf(caption.family);
   for (const [index, line] of caption.lines.entries()) {
     if (line.length === 0) continue;
@@ -62,7 +64,8 @@ function labelMarkup(caption: CaptionPrimitive, ink: string): string {
   const text = line.map((span) => span.text).join('');
   const y = caption.baselines[0] ?? caption.y;
   const mention = caption.label ? labelAttributes(caption.label) : '';
-  const element = `<text x="${number(caption.x + layout.offset)}" y="${number(y)}" text-anchor="${layout.anchor}" font-size="${number(caption.size)}" font-family="${escapeAttribute(caption.family)}" font-weight="bold" fill="${ink}" stroke="none"${mention}>${escapeText(text)}</text>`;
+  const box = caption.box ? captionBoxMarkup(caption.box) : '';
+  const element = `${box}<text x="${number(caption.x + layout.offset)}" y="${number(y)}" text-anchor="${layout.anchor}" font-size="${number(caption.size)}" font-family="${escapeAttribute(caption.family)}" font-weight="bold" fill="${ink}" stroke="none"${mention}>${escapeText(text)}</text>`;
   const transform = captionTransform(caption);
   return transform ? `<g transform="${transform}">${element}</g>` : element;
 }

@@ -1,7 +1,13 @@
 import { expect, test } from 'vitest';
 
 import type { CaptionBoxInput } from '../captionBox.ts';
-import { captionBoxPlacement, realignedShift } from '../captionBox.ts';
+import {
+  captionBoxInset,
+  captionBoxPlacement,
+  captionBoxStyle,
+  captionTurnOrigin,
+  realignedShift,
+} from '../captionBox.ts';
 
 const CENTRED: CaptionBoxInput = {
   left: 100,
@@ -64,4 +70,56 @@ test('aligned anew, the anchor moves along the line and the box stays put', () =
   expect(turned.left).toBeCloseTo(100, 9);
   expect(turned.top).toBeCloseTo(-9, 9);
   expect(realignedShift('left', 'right', 80, 2)).toBe(40);
+});
+
+test('a boxed caption is typed in its box, the text left where the drawing sets it', () => {
+  const box = {
+    fill: '#f0e44280',
+    border: '#0072b2',
+    borderWidth: 0.5,
+    dashed: true as const,
+    radius: 2,
+    padding: { top: 1, right: 4, bottom: 1, left: 2 },
+  };
+
+  // At 2 px a point: the padding, then a 1 px border.
+  expect(captionBoxInset(box, 10, 0.6, 2)).toStrictEqual({
+    top: 3,
+    right: 9,
+    bottom: 3,
+    left: 5,
+  });
+  expect(captionBoxStyle(box, 10, 0.6, 2)).toStrictEqual({
+    background: '#f0e44280',
+    border: '1px dashed #0072b2',
+    borderRadius: 4,
+    padding: '2px 8px 2px 4px',
+    margin: '-3px -9px -3px -5px',
+    outline: '1px solid var(--accent)',
+    outlineOffset: 2,
+    '--caption-box-top': '3px',
+    '--caption-box-bottom': '3px',
+  });
+  // A background alone has no border, and the padding follows the size.
+  expect(captionBoxInset({ fill: '#ffffff' }, 10, 0.6, 2)).toStrictEqual({
+    top: 3,
+    right: 6,
+    bottom: 3,
+    left: 6,
+  });
+});
+
+test('a boxed caption turns about its anchor, inside its box', () => {
+  const inset = { top: 3, right: 9, bottom: 3, left: 5 };
+
+  expect(captionTurnOrigin('left', 20)).toBe('0% 19px');
+  expect(captionTurnOrigin('left', 20, inset)).toBe('calc(0% + 5px) 22px');
+  expect(captionTurnOrigin('right', 20, inset)).toBe('calc(100% + -9px) 22px');
+  expect(captionTurnOrigin('center', 20, inset)).toBe('calc(50% + -2px) 22px');
+  expect(
+    captionTurnOrigin('center', 20, { top: 3, right: 6, bottom: 3, left: 6 }),
+  ).toBe('50% 22px');
+  expect(
+    captionBoxPlacement({ ...CENTRED, align: 'left', inset }),
+  ).toMatchObject({ transformOrigin: 'calc(0% + 5px) 22px' });
 });

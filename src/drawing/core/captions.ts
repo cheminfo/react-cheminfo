@@ -5,6 +5,8 @@
 
 import { isFiniteNumber, isRecord } from '../../values/core/values.ts';
 
+import type { CaptionBox } from './captionBoxes.ts';
+import { changedCaptionBox, parseCaptionBox } from './captionBoxes.ts';
 import { CAPTION_FAMILIES } from './fonts.ts';
 import { roundCoordinate } from './geometry.ts';
 import { nextId } from './ids.ts';
@@ -82,6 +84,12 @@ export interface DrawText {
    * @default the drawing's ink
    */
   color?: string;
+  /**
+   * The box it is set in: a fill, a border, corners and how far they stand
+   * off the text.
+   * @default undefined — the text alone
+   */
+  box?: CaptionBox;
   /**
    * The compound it labels, when it is a compound's number: its text is then
    * the number the drawing gives it, set bold, and a document it is placed in
@@ -170,6 +178,9 @@ export function updateText<D extends { objects: DrawingObject[] }>(
     if (next.size === undefined) delete next.size;
     else next.size = clampCaptionSize(next.size);
     if (next.family === undefined) delete next.family;
+    const box = changedCaptionBox(next.box, {});
+    if (box) next.box = box;
+    else delete next.box;
     const turn = normalizeDegrees(next.rotation ?? 0);
     if (turn === 0) delete next.rotation;
     else next.rotation = turn;
@@ -222,6 +233,8 @@ export function parseText(value: unknown): DrawText | undefined {
     caption.rotation = normalizeDegrees(rotation);
   }
   if (isColor(color)) caption.color = color;
+  const box = parseCaptionBox(value.box);
+  if (box) caption.box = box;
   const referent = parseLabelReferent(value.referent);
   if (referent) caption.referent = referent;
   return caption;

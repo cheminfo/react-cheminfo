@@ -140,7 +140,7 @@ test('the custom button is pressed only for a colour off the presets', () => {
   expect(none).not.toContain('bp6-active');
 });
 
-test('a colour picked in the custom picker is handed over once it settles', () => {
+test('a colour picked in the custom picker is handed over once it settles, with the opacity in use', () => {
   // jsdom has no 2D context; the picker's checkerboard draws nothing without.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   vi.useFakeTimers();
@@ -173,5 +173,6 @@ test('a colour picked in the custom picker is handed over once it settles', () =
     vi.advanceTimersByTime(100);
   });
 
-  expect(picks).toStrictEqual(['#e69f00']);
+  // A preset says nothing of opacity, so the one in use is kept.
+  expect(picks).toStrictEqual(['#e69f0080']);
 });

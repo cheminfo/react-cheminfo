@@ -2,7 +2,7 @@ import { Button, Icon, PopoverNext } from '@blueprintjs/core';
 import type { ReactElement, ReactNode } from 'react';
 import { ColorPicker } from 'react-science/ui';
 
-import { joinColor, splitColor } from '../core/palette.ts';
+import { pickedColor, splitColor } from '../core/palette.ts';
 
 /** What {@link SwatchRow} needs. */
 export interface SwatchRowProps {
@@ -105,7 +105,7 @@ export function CustomColorButton(props: CustomColorButtonProps): ReactElement {
           color={{ hex: color }}
           presetColors={presets}
           onChangeComplete={(change) => {
-            onPick(joinColor(change.hex, change.rgb.a));
+            onPick(pickedColor(change, color));
           }}
         />
       }

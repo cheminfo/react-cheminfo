@@ -30,6 +30,14 @@ export type {
   ViewSize,
 } from './fittedCamera.ts';
 export { createCameraZoom, createFittedCamera } from './fittedCamera.ts';
+export type { BoxPadding, CaptionBox } from './captionBoxes.ts';
+export {
+  CAPTION_BOX_LIMITS,
+  captionPadding,
+  changedCaptionBox,
+  parseCaptionBox,
+  scaleCaptionBox,
+} from './captionBoxes.ts';
 export type {
   DrawText,
   TextAlign,
@@ -193,10 +201,12 @@ export type { PageDirection, PageStops, PageStopsInput } from './pageStops.ts';
 export { NO_STOPS, pageStops, pagesInOrder } from './pageStops.ts';
 export type { LabelReferent } from './labelReferent.ts';
 export { isReferentKey } from './labelReferent.ts';
+export type { PickedColor } from './palette.ts';
 export {
   PALETTE,
   isColor,
   joinColor,
+  pickedColor,
   shadeOf,
   splitColor,
   tintOf,

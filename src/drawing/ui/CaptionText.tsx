@@ -5,10 +5,15 @@
 
 import type { ReactElement } from 'react';
 
+import { splitColor } from '../core/palette.ts';
 import { lineLayout, scriptShift, spanSize } from '../render/captionRuns.ts';
 import { captionTransform } from '../render/captions.ts';
+import { dashCap } from '../render/dashes.ts';
 import { metricsOf } from '../render/metrics.ts';
-import type { CaptionPrimitive } from '../render/primitives.ts';
+import type {
+  CaptionBoxPrimitive,
+  CaptionPrimitive,
+} from '../render/primitives.ts';
 
 /** Props of {@link CaptionText}. */
 export interface CaptionTextProps {
@@ -20,8 +25,8 @@ export interface CaptionTextProps {
 
 /**
  * A caption, as live SVG: one text element per line, its runs set in their
- * size, weight, slant and script shift, a charge over its count, turned
- * about its anchor. A compound number carries `data-cheminfo-ref` and
+ * size, weight, slant and script shift, a charge over its count, over the
+ * box it is set in, turned about its anchor. A compound number carries `data-cheminfo-ref` and
  * `data-cheminfo-row`, as in a saved figure.
  * @param props - See {@link CaptionTextProps}.
  * @returns The lines.
@@ -31,6 +36,7 @@ export function CaptionText(props: CaptionTextProps): ReactElement {
   const metrics = metricsOf(caption.family);
   return (
     <g transform={captionTransform(caption)}>
+      {caption.box ? <CaptionBoxRect box={caption.box} /> : null}
       {keyedByText(caption.lines, lineText).map(
         ({ key, item: line, position }) => {
           let shift = 0;
@@ -81,6 +87,30 @@ export function CaptionText(props: CaptionTextProps): ReactElement {
         },
       )}
     </g>
+  );
+}
+
+// The box, as `captionBoxMarkup` writes it.
+function CaptionBoxRect(props: { box: CaptionBoxPrimitive }): ReactElement {
+  const { box } = props;
+  const fill = box.fill ? splitColor(box.fill) : undefined;
+  const stroke = box.stroke ? splitColor(box.stroke) : undefined;
+  return (
+    <rect
+      x={box.rect.x}
+      y={box.rect.y}
+      width={box.rect.width}
+      height={box.rect.height}
+      rx={box.radius > 0 ? box.radius : undefined}
+      ry={box.radius > 0 ? box.radius : undefined}
+      fill={fill?.hex ?? 'none'}
+      fillOpacity={fill && fill.opacity < 1 ? fill.opacity : undefined}
+      stroke={stroke?.hex ?? 'none'}
+      strokeWidth={stroke ? box.lineWidth : undefined}
+      strokeOpacity={stroke && stroke.opacity < 1 ? stroke.opacity : undefined}
+      strokeDasharray={box.dash?.join(' ')}
+      strokeLinecap={dashCap(box)}
+    />
   );
 }
 

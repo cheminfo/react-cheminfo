@@ -9,6 +9,7 @@ import {
   PALETTE,
   isColor,
   joinColor,
+  pickedColor,
   shadeOf,
   splitColor,
   tintOf,
@@ -58,6 +59,28 @@ test('a colour joined is opaque at full opacity, and carries its alpha below it'
     hex: '#0072b2',
     opacity: 0.25,
   });
+});
+
+test('a picked colour keeps the opacity in use unless the alpha was moved', () => {
+  const preset = { hex: '#56b4e9', rgb: { a: 1 }, source: 'hex' };
+
+  expect(pickedColor(preset, '#0072b266')).toBe('#56b4e966');
+  expect(pickedColor(preset, '#0072b2')).toBe('#56b4e9');
+  expect(
+    pickedColor(
+      { hex: '#56b4e980', rgb: { a: 0.5 }, source: 'hex' },
+      '#0072b266',
+    ),
+  ).toBe('#56b4e980');
+  expect(
+    pickedColor({ hex: '#0072b2', rgb: { a: 1 }, source: 'rgb' }, '#0072b266'),
+  ).toBe('#0072b2');
+  expect(
+    pickedColor(
+      { hex: '#0072b259', rgb: { a: 0.35 }, source: 'rgb' },
+      '#0072b2',
+    ),
+  ).toBe('#0072b259');
 });
 
 test('a fill shades into itself half as bright, a dark one into white', () => {

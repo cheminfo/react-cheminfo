@@ -1,3 +1,4 @@
+import type { CaptionBox } from '../core/captionBoxes.ts';
 import type { TextAlign } from '../core/captions.ts';
 import type { FontChoice } from '../core/fonts.ts';
 
@@ -60,6 +61,18 @@ export interface CaptionEditorProps {
    * @default 0
    */
   rotation?: number;
+  /**
+   * The box the caption is set in, drawn round the text as it is typed: its
+   * fill, its border and its padding, the text staying where it is drawn.
+   * @default undefined — the editor's own frame
+   */
+  box?: CaptionBox;
+  /**
+   * The drawing's line width, in points, which the border of `box` falls
+   * back on.
+   * @default 1
+   */
+  lineWidth?: number;
   /** Called to keep what was typed; returning false keeps the box open. */
   onCommit: (result: CaptionEditorResult) => boolean;
   /** Called once the box is closed, kept or dropped. */

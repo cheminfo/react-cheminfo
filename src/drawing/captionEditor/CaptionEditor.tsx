@@ -8,7 +8,12 @@ import type { TextAlign } from '../core/captions.ts';
 import { hasModifier } from '../core/platform.ts';
 
 import { CaptionToolbar } from './CaptionToolbar.tsx';
-import { captionBoxPlacement, realignedShift } from './captionBox.ts';
+import {
+  captionBoxInset,
+  captionBoxPlacement,
+  captionBoxStyle,
+  realignedShift,
+} from './captionBox.ts';
 import type { CaptionSelectionStyle } from './captionCommands.ts';
 import { captionKeys, captionSelectionStyle } from './captionCommands.ts';
 import type { CaptionEditorProps } from './captionEditorProps.ts';
@@ -23,7 +28,9 @@ import { useToolbarInView } from './toolbarInView.ts';
  * turns those rules off, and sets the font and the alignment. It opens
  * focused with everything selected; the tick, ⌘Enter or a click elsewhere
  * keeps it, Enter starts a line, Escape drops the change. A caption aligned
- * anew keeps its place on screen. `react-cheminfo/styles/caption-editor.css` draws it.
+ * anew keeps its place on screen. A caption set in a box is typed in it, its
+ * fill, border and padding round the text.
+ * `react-cheminfo/styles/caption-editor.css` draws it.
  * @param props - The caption, and where it is laid.
  * @returns The box and its toolbar.
  */
@@ -36,7 +43,7 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     chemical: openChemical,
   } = props;
   const { left, top, zoom, width, color, onCommit, onClose } = props;
-  const { verticalAlign = 'baseline', rotation = 0 } = props;
+  const { verticalAlign = 'baseline', rotation = 0, lineWidth = 1 } = props;
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -104,13 +111,23 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     verticalAlign,
     rotation,
     shift,
+    inset: props.box
+      ? captionBoxInset(props.box, opened.base, lineWidth, zoom)
+      : undefined,
   });
-  const box: CSSProperties & Record<'--zoom', string> = {
+  const boxed = props.box
+    ? captionBoxStyle(props.box, opened.base, lineWidth, zoom)
+    : undefined;
+  const box: CSSProperties &
+    Record<'--zoom', string> &
+    Partial<Record<'--caption-box-top' | '--caption-box-bottom', string>> = {
     left: placed.left,
     top: placed.top,
     transform: placed.transform,
     width,
     '--zoom': `${zoom}px`,
+    '--caption-box-top': boxed?.['--caption-box-top'],
+    '--caption-box-bottom': boxed?.['--caption-box-bottom'],
   };
 
   const close = (keep: boolean) => {
@@ -202,6 +219,7 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
         ref={host}
         className="caption-editor__box"
         style={{
+          ...boxed,
           fontSize: size,
           fontFamily: family,
           textAlign: align,

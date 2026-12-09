@@ -1,4 +1,9 @@
-export type { CaptionVerticalAlign } from './captionBox.ts';
+export type { CaptionBoxStyle, CaptionVerticalAlign } from './captionBox.ts';
+export {
+  captionBoxInset,
+  captionBoxStyle,
+  captionTurnOrigin,
+} from './captionBox.ts';
 export type { CaptionMark, CaptionSelectionStyle } from './captionCommands.ts';
 export {
   captionKeys,

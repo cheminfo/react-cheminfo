@@ -76,10 +76,11 @@
   top: -0.571em;
 }
 
-/* The toolbar stays upright over the box, whichever way the text is turned. */
+/* The toolbar stays upright over the box, whichever way the text is turned,
+   and clear of the box a caption is set in, which reaches past the text. */
 .caption-toolbar {
   position: absolute;
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + 4px + var(--caption-box-top, 0px));
   left: 50%;
   width: max-content;
   display: flex;
@@ -100,7 +101,7 @@
 
 /* With no room above the caption, the bar goes under it. */
 .caption-toolbar[data-below] {
-  top: calc(100% + 4px);
+  top: calc(100% + 4px + var(--caption-box-bottom, 0px));
   bottom: auto;
 }
 

@@ -197,11 +197,46 @@ export interface CaptionPrimitive {
   /** The clockwise turn about `x`, `y`, in degrees. */
   rotation: number;
   /**
+   * The box it is set in, laid out round its lines.
+   * @default undefined — the text alone
+   */
+  box?: CaptionBoxPrimitive;
+  /**
    * The compound, or the member of a series, it is the number of: its one
    * line is the number, which a document writes over.
    * @default undefined — a caption
    */
   label?: ReferentMention;
+}
+
+/** The box of a caption, laid out: drawn before its lines, turned with them. */
+export interface CaptionBoxPrimitive {
+  /** Where the border runs, before the caption is turned, in points. */
+  rect: Box;
+  /** The radius of its corners, in points. */
+  radius: number;
+  /**
+   * What fills it, `#rrggbb` or `#rrggbbaa`.
+   * @default undefined — not filled
+   */
+  fill?: string;
+  /**
+   * The ink of its border, `#rrggbb` or `#rrggbbaa`.
+   * @default undefined — no border
+   */
+  stroke?: string;
+  /** The width of the border, in points; 0 without one. */
+  lineWidth: number;
+  /**
+   * The border's dashes and gaps, in points.
+   * @default undefined — solid
+   */
+  dash?: number[];
+  /**
+   * Whether the dashes end round, as the dots of a dotted line do.
+   * @default undefined — square ends
+   */
+  cap?: 'round';
 }
 
 /** Anything a drawing is rendered into. */

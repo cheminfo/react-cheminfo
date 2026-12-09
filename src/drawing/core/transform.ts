@@ -3,6 +3,7 @@
  * them.
  */
 
+import { scaleCaptionBox } from './captionBoxes.ts';
 import type { DrawText } from './captions.ts';
 import { clampCaptionSize } from './captions.ts';
 import type { CurveControl } from './curves.ts';
@@ -61,7 +62,8 @@ export function mapCurve<
 
 /**
  * A caption scaled and turned with a selection: its anchor follows, its size
- * scales within the bounds a caption keeps, and its turn adds up.
+ * scales within the bounds a caption keeps, so do the corners and the padding
+ * of its box, and its turn adds up.
  * @param text - The caption.
  * @param transform - The scale and the turn.
  * @param defaultSize - The size a caption without its own is drawn at.
@@ -78,6 +80,7 @@ export function transformCaption<T extends DrawText>(
     moved.size = clampCaptionSize(
       roundCoordinate((text.size ?? defaultSize) * transform.scale),
     );
+    if (text.box) moved.box = scaleCaptionBox(text.box, transform.scale);
   }
   const nextTurn = normalizeDegrees((turn ?? 0) + transform.rotation);
   if (nextTurn !== 0) moved.rotation = nextTurn;

@@ -9,6 +9,7 @@ import { parseRichText } from '../core/richText.ts';
 import type { Box, Point } from '../core/types.ts';
 import { turnAbout } from '../core/vectors.ts';
 
+import { captionBoxReach, layoutCaptionBox } from './captionBoxes.ts';
 import { lineLayout } from './captionRuns.ts';
 import { number } from './markup.ts';
 import { metricsOf } from './metrics.ts';
@@ -78,14 +79,14 @@ export function captionTransform(
 }
 
 /**
- * The corners of the box a caption's lines take, turned with it: what it is
- * framed and outlined by.
+ * The corners of the box a caption takes, turned with it: that of its lines,
+ * or the box it is set in and its border: what it is framed and outlined by.
  * @param caption - The caption.
  * @param pad - How far the box stands off the text, in points.
  * @returns The four corners, in order around the box.
  */
 export function captionCorners(caption: CaptionPrimitive, pad = 0): Point[] {
-  const box = uprightBox(caption);
+  const box = reachOf(caption);
   const left = box.x - pad;
   const top = box.y - pad;
   const right = box.x + box.width + pad;
@@ -100,7 +101,8 @@ export function captionCorners(caption: CaptionPrimitive, pad = 0): Point[] {
 }
 
 /**
- * Whether a point lies over a caption, wherever it is turned.
+ * Whether a point lies over a caption, or over the box it is set in, wherever
+ * it is turned.
  * @param caption - The caption.
  * @param point - The point, in points.
  * @param reach - How much wider the box is taken, in points.
@@ -111,7 +113,7 @@ export function captionContains(
   point: Point,
   reach: number,
 ): boolean {
-  const box = uprightBox(caption);
+  const box = reachOf(caption);
   const local = turnAbout(caption, -caption.rotation)(point);
   return (
     local.x >= box.x - reach / 2 &&
@@ -148,7 +150,7 @@ function layoutCaption(
   for (let index = 0; index < baselines.length; index++) {
     baselines[index] = (baselines[index] as number) + shift;
   }
-  return {
+  const caption: CaptionPrimitive = {
     kind: 'caption',
     x: text.x,
     y: text.y,
@@ -161,6 +163,20 @@ function layoutCaption(
     widths: lines.map((line) => lineLayout(line, size, metrics, anchor).width),
     rotation: text.rotation ?? 0,
   };
+  if (text.box) {
+    caption.box = layoutCaptionBox(
+      text.box,
+      uprightBox(caption),
+      size,
+      style.lineWidth,
+    );
+  }
+  return caption;
+}
+
+// The box a caption takes before it is turned: its box's, or its lines'.
+function reachOf(caption: CaptionPrimitive): Box {
+  return caption.box ? captionBoxReach(caption.box) : uprightBox(caption);
 }
 
 // The box the lines of a caption take before it is turned.
