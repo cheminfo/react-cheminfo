@@ -2,7 +2,8 @@
 /**
  * Blueprint's slider, mounted again whenever its width changes, so a slider
  * first mounted in a folded panel measures its track once it is shown — but
- * not under a pointer pressed on it, whose drag would lose its handle.
+ * not under a pointer pressed on it, whose drag would lose its handle, and
+ * a slider that has the keyboard keeps it.
  */
 
 import { Classes } from '@blueprintjs/core';
@@ -97,6 +98,21 @@ test('a width that changes under a pointer pressed on the slider waits for the r
   const released = slider();
 
   expect([during === held, released === held]).toStrictEqual([true, false]);
+});
+
+test('a slider mounted again while its handle has the keyboard gives the keyboard back to it', () => {
+  widthBecomes(240);
+  const before = slider();
+  act(() => {
+    host.querySelector<HTMLElement>(`.${Classes.SLIDER_HANDLE}`)?.focus();
+  });
+  widthBecomes(180);
+  const handle = host.querySelector(`.${Classes.SLIDER_HANDLE}`);
+
+  expect([
+    slider() === before,
+    document.activeElement === handle,
+  ]).toStrictEqual([false, true]);
 });
 
 test('a width that rounds to the same pixel keeps the slider as it is', () => {
