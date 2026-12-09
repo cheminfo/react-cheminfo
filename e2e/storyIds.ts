@@ -383,6 +383,7 @@ export const STORY_IDS: readonly string[] = [
   'range-rangeslider--decimals',
   'range-rangeslider--default',
   'range-rangeslider--no-track',
+  'range-rangeslider--small-log',
   'range-rangeslider--with-histogram',
   'scatter-scattercloud--default',
   'scatter-scattercloud--lasso',

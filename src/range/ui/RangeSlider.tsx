@@ -1,4 +1,3 @@
-import type { NumberRange } from '@blueprintjs/core';
 import { Button, RangeSlider as BlueprintRangeSlider } from '@blueprintjs/core';
 import type { ReactElement } from 'react';
 import { useState } from 'react';
@@ -9,20 +8,14 @@ import { joinClassNames } from '../../shared/ui/joinClassNames.ts';
 import type {
   RangeBounds,
   RangeDomain,
-  RangeHandles,
+  RangeScale,
 } from '../core/rangeBounds.ts';
-import {
-  OPEN_RANGE,
-  isRangeBounded,
-  isRangeDomain,
-  movedRange,
-  rangeHandles,
-  sameRange,
-  settleHandles,
-} from '../core/rangeBounds.ts';
+import { OPEN_RANGE, isRangeBounded, sameRange } from '../core/rangeBounds.ts';
+import { rangeTrack } from '../core/rangeTrack.ts';
 
 import { RangeHistogram } from './RangeHistogram.tsx';
-import { RangeValue } from './RangeValue.tsx';
+import { RangeValues } from './RangeValues.tsx';
+import { useRangeDrag } from './useRangeDrag.ts';
 
 /** What a `RangeSlider` needs. */
 export interface RangeSliderProps {
@@ -42,7 +35,8 @@ export interface RangeSliderProps {
   /**
    * The two ends of the track, low first: usually the smallest and largest
    * value the data holds. A handle at an end leaves that side open, so a value
-   * past the track is never cut by a filter nobody touched.
+   * past the track is never cut by a filter nobody touched. On a log track
+   * both ends must be above zero, or no track is drawn.
    */
   domain: RangeDomain;
   /** The range in force; a `null` side is open. */
@@ -60,13 +54,31 @@ export interface RangeSliderProps {
    */
   onPreview?: (range: RangeBounds) => void;
   /**
-   * The spacing the handles move by, from the low end of the track. Typed
-   * values are not held to it.
+   * The spacing the handles of a linear track move by, from its low end, and
+   * what an arrow key adds in the box a value is typed into. Typed values are
+   * not held to it. A log track's handles ignore it: they move by a
+   * two-hundredth of the track, an equal ratio wherever they stand.
    * @default 1
    */
   step?: number;
   /**
-   * Whether only whole numbers can be typed. A typed decimal is rounded.
+   * How values are laid along the track. On `'log'` each decade takes the
+   * same length, for a quantity spanning several of them — a resistance from
+   * 0.1 Ω to 10 MΩ. The domain, the range and typed values stay in real
+   * units; a value read off a handle is rounded to three significant figures.
+   * @default 'linear'
+   */
+  scale?: RangeScale;
+  /**
+   * How much room the slider takes. `'small'` is one line holding the label,
+   * the two values and the clear cross, over a histogram the handles ride
+   * on — at most 44 px tall, for a stack of filters in a side panel.
+   * @default 'regular'
+   */
+  size?: 'regular' | 'small';
+  /**
+   * Whether only whole numbers can be typed. A typed decimal is rounded, and so
+   * is a value read off a log track.
    * @default false
    */
   integer?: boolean;
@@ -77,8 +89,9 @@ export interface RangeSliderProps {
   format?: (value: number) => string;
   /**
    * How the values are spread along the track: one count per bin, the bins
-   * splitting the track into equal widths. Drawn over the track, the part the
-   * handles keep in the brand colour.
+   * splitting the track into equal widths — of the logarithm, on a log track.
+   * Drawn over the track, the part the handles keep in the brand colour.
+   * `rangeHistogramCounts` counts them.
    * @default undefined — no histogram
    */
   histogram?: ArrayLike<number>;
@@ -99,15 +112,9 @@ export interface RangeSliderProps {
   testId?: string;
 }
 
-/** The range before a drag began, and where its handles are now. */
-interface Drag {
-  from: RangeBounds;
-  handles: RangeHandles;
-}
-
 /**
- * A range picked with two handles, its two values written under the track
- * where a click turns either into a box to type an exact number.
+ * A range picked with two handles, its two values written beside them where a
+ * click turns either into a box to type an exact number.
  *
  * The handles are Blueprint's — the keyboard, the touch screen and the
  * screen reader are already handled there — dressed in the family's colours.
@@ -119,40 +126,80 @@ interface Drag {
 export function RangeSlider(props: RangeSliderProps): ReactElement {
   const { label, unit, domain, value, onChange, onPreview } = props;
   const { step = 1, integer = false, format = numberText } = props;
-  const { histogram, disabled = false, clearable = true } = props;
-  const { heading = true } = props;
+  const { scale = 'linear', size = 'regular', histogram } = props;
+  const { disabled = false, clearable = true, heading = true } = props;
   const { className, testId } = props;
   const t = useChromeT();
-  const [drag, setDrag] = useState<Drag | null>(null);
   const [editing, setEditing] = useState<'min' | 'max' | null>(null);
   const spacing = step > 0 ? step : 1;
-  const drawable = isRangeDomain(domain);
-  const handles = drag?.handles ?? rangeHandles(value, domain);
-  const shown = drag === null ? value : movedRange(drag.from, handles, domain);
-
-  function move(next: NumberRange) {
-    const from = drag?.from ?? value;
-    const settled = settleHandles(next, from, spacing, domain);
-    setDrag({ from, handles: settled });
-    onPreview?.(movedRange(from, settled, domain));
-  }
-
-  function release(next: NumberRange) {
-    const from = drag?.from ?? value;
-    const settled = settleHandles(next, from, spacing, domain);
-    const range = movedRange(from, settled, domain);
-    setDrag(null);
-    if (!sameRange(range, from)) onChange(range);
-  }
+  const small = size === 'small';
+  const track = rangeTrack(domain, { scale, step: spacing, integer });
+  const { handles, shown, move, release } = useRangeDrag(
+    value,
+    track,
+    onChange,
+    onPreview,
+  );
 
   function type(side: 'min' | 'max', typed: number | undefined) {
     const range = { ...value, [side]: typed ?? null };
     if (!sameRange(range, value)) onChange(range);
   }
 
+  const values = (
+    <RangeValues
+      inline={small}
+      shown={shown}
+      value={value}
+      domain={domain}
+      label={label}
+      format={format}
+      step={spacing}
+      integer={integer}
+      disabled={disabled}
+      editing={editing}
+      onEditing={setEditing}
+      onType={type}
+    />
+  );
+  // A log track's handles stand on stops, not on values, so the value each
+  // one stands for is what a screen reader is given.
+  const spoken = (side: 'min' | 'max') =>
+    scale === 'log'
+      ? {
+          'aria-valuetext': format(
+            shown[side] ?? domain[side === 'min' ? 0 : 1],
+          ),
+        }
+      : {};
+  const fraction = (position: number) =>
+    track === null
+      ? 0
+      : (position - track.ends[0]) / (track.ends[1] - track.ends[0]);
+  let clear: ReactElement | null = null;
+  if (clearable && isRangeBounded(value) && !disabled) {
+    clear = (
+      <Button
+        className="range-slider__clear"
+        variant="minimal"
+        size="small"
+        icon="cross"
+        aria-label={t('range.clear', { label })}
+        onClick={() => onChange(OPEN_RANGE)}
+      />
+    );
+  } else if (small && clearable) {
+    // Holds the cross's place, so the values beside it do not move.
+    clear = <span className="range-slider__clear" aria-hidden="true" />;
+  }
+
   return (
     <div
-      className={joinClassNames('range-slider', className)}
+      className={joinClassNames(
+        'range-slider',
+        small && 'range-slider--small',
+        className,
+      )}
       data-testid={testId}
     >
       {heading ? (
@@ -163,64 +210,42 @@ export function RangeSlider(props: RangeSliderProps): ReactElement {
               <span className="range-slider__unit"> ({unit})</span>
             ) : null}
           </span>
-          {clearable && isRangeBounded(value) && !disabled ? (
-            <Button
-              variant="minimal"
-              size="small"
-              icon="cross"
-              aria-label={t('range.clear', { label })}
-              onClick={() => onChange(OPEN_RANGE)}
-            />
-          ) : null}
+          {small ? values : null}
+          {clear}
         </div>
       ) : null}
-      {drawable ? (
+      {track === null ? null : (
         <div className="range-slider__track">
           {histogram === undefined ? null : (
             <RangeHistogram
               counts={histogram}
-              start={(handles[0] - domain[0]) / (domain[1] - domain[0])}
-              end={(handles[1] - domain[0]) / (domain[1] - domain[0])}
+              start={fraction(handles[0])}
+              end={fraction(handles[1])}
             />
           )}
           <BlueprintRangeSlider
-            min={domain[0]}
-            max={domain[1]}
-            stepSize={spacing}
+            min={track.ends[0]}
+            max={track.ends[1]}
+            stepSize={track.step}
             labelRenderer={false}
             disabled={disabled}
             value={[handles[0], handles[1]]}
             handleHtmlProps={{
-              start: { 'aria-label': t('range.lowest', { label }) },
-              end: { 'aria-label': t('range.highest', { label }) },
+              start: {
+                'aria-label': t('range.lowest', { label }),
+                ...spoken('min'),
+              },
+              end: {
+                'aria-label': t('range.highest', { label }),
+                ...spoken('max'),
+              },
             }}
             onChange={move}
             onRelease={release}
           />
         </div>
-      ) : null}
-      <div className="range-slider__values">
-        {(['min', 'max'] as const).map((side) => (
-          <RangeValue
-            key={side}
-            side={side}
-            bound={shown[side]}
-            end={side === 'min' ? domain[0] : domain[1]}
-            label={label}
-            format={format}
-            limit={side === 'min' ? value.max : value.min}
-            step={spacing}
-            integer={integer}
-            disabled={disabled}
-            editing={editing === side}
-            onEdit={() => setEditing(side)}
-            onDone={(typed, cancelled) => {
-              setEditing(null);
-              if (!cancelled) type(side, typed);
-            }}
-          />
-        ))}
-      </div>
+      )}
+      {small && heading ? null : values}
     </div>
   );
 }

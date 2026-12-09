@@ -11,7 +11,11 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { typeInto as typeText } from '../../../__tests__/dom.ts';
-import type { RangeBounds, RangeDomain } from '../../core/rangeBounds.ts';
+import type {
+  RangeBounds,
+  RangeDomain,
+  RangeScale,
+} from '../../core/rangeBounds.ts';
 import { OPEN_RANGE } from '../../core/rangeBounds.ts';
 import { RangeSlider } from '../RangeSlider.tsx';
 
@@ -42,21 +46,32 @@ afterEach(() => {
  * @param props.initial - The range in force when the slider is drawn.
  * @param props.domain - The track; the years 1970 to 2026 when left out.
  * @param props.histogram - Counts drawn over the track, when there are any.
+ * @param props.label - The quantity; `Year` when left out.
+ * @param props.scale - How values are laid along the track.
+ * @param props.size - How much room the slider takes.
+ * @param props.integer - Whether only whole numbers are typed; `true` when
+ * left out.
  * @returns The slider.
  */
 function Harness(props: {
   initial: RangeBounds;
   domain?: RangeDomain;
   histogram?: number[];
+  label?: string;
+  scale?: RangeScale;
+  size?: 'regular' | 'small';
+  integer?: boolean;
 }) {
   const [range, setRange] = useState(props.initial);
   return (
     <RangeSlider
-      label="Year"
+      label={props.label ?? 'Year'}
       domain={props.domain ?? YEARS}
       value={range}
       histogram={props.histogram}
-      integer
+      scale={props.scale}
+      size={props.size}
+      integer={props.integer ?? true}
       onPreview={previewed}
       onChange={(next) => {
         settled(next);
@@ -231,4 +246,95 @@ test('the histogram keeps, in the brand colour, the part between the handles', (
   expect(outlines[1]?.getAttribute('clip-path')).toMatch(
     /^url\(#range-histogram-\w+\)$/,
   );
+});
+
+/** Resistances from 0.1 Ω to 10 MΩ, laid in decades. */
+const OHMS = {
+  domain: [0.1, 1e7],
+  label: 'Resistance',
+  scale: 'log',
+  integer: false,
+} as const;
+
+test("a small slider writes its values on the label's line, joined by a dash", () => {
+  render({ initial: { min: 1990, max: null }, size: 'small' });
+
+  const slider = host.querySelector('.range-slider');
+  const values = host.querySelectorAll('.range-slider__values');
+
+  expect(slider?.classList.contains('range-slider--small')).toBe(true);
+  expect(values).toHaveLength(1);
+  expect(values[0]?.parentElement?.className).toBe('range-slider__head');
+  expect(values[0]?.textContent).toBe('1990–2026');
+  expect(named('Clear Year').parentElement?.className).toBe(
+    'range-slider__head',
+  );
+  expect(host.querySelector('.range-slider__track + *')).toBeNull();
+
+  const input = typeInto('Year, lowest: 1990', '2000');
+  key(input, 'keydown', 'Enter');
+
+  expect(settled).toHaveBeenLastCalledWith({ min: 2000, max: null });
+});
+
+test('a small slider holds the place of the cross while nothing is cut', () => {
+  render({ initial: OPEN_RANGE, size: 'small' });
+
+  const holder = host.querySelector('.range-slider__head > :last-child');
+
+  expect(holder?.tagName).toBe('SPAN');
+  expect(holder?.className).toBe('range-slider__clear');
+  expect(holder?.getAttribute('aria-hidden')).toBe('true');
+  expect(host.querySelector('[aria-label="Clear Year"]')).toBeNull();
+});
+
+test('a log handle steps by an equal ratio and reads three figures', () => {
+  render({ initial: OPEN_RANGE, ...OHMS });
+  const handle = named('Resistance, lowest');
+
+  expect(handle.getAttribute('aria-valuenow')).toBe('0');
+  expect(handle.getAttribute('aria-valuemax')).toBe('200');
+  expect(handle.getAttribute('aria-valuetext')).toBe('0.1');
+  expect(named('Resistance: no upper bound').textContent).toBe('10000000');
+
+  key(handle, 'keydown', 'ArrowRight');
+
+  expect(previewed).toHaveBeenLastCalledWith({ min: 0.11, max: null });
+  expect(handle.getAttribute('aria-valuetext')).toBe('0.11');
+
+  key(handle, 'keyup', 'ArrowRight');
+
+  expect(settled).toHaveBeenLastCalledWith({ min: 0.11, max: null });
+  expect(named('Resistance, lowest: 0.11').textContent).toBe('0.11');
+});
+
+test('a value typed on a log track is kept exactly as the other handle moves', () => {
+  render({ initial: OPEN_RANGE, ...OHMS });
+
+  const input = typeInto('Resistance: no lower bound', '4725');
+  key(input, 'keydown', 'Enter');
+
+  expect(settled).toHaveBeenLastCalledWith({ min: 4725, max: null });
+  expect(
+    Number(named('Resistance, lowest').getAttribute('aria-valuenow')),
+  ).toBeCloseTo(116.86, 2);
+
+  const high = named('Resistance, highest');
+  key(high, 'keydown', 'ArrowLeft');
+  key(high, 'keyup', 'ArrowLeft');
+
+  expect(settled).toHaveBeenLastCalledWith({ min: 4725, max: 9_120_000 });
+});
+
+test('a log histogram keeps the part between the handles, in decades', () => {
+  render({
+    initial: { min: 1000, max: null },
+    histogram: [1, 1, 1, 1],
+    ...OHMS,
+  });
+
+  const clip = host.querySelector('clipPath rect');
+
+  expect(clip?.getAttribute('x')).toBe('0.5');
+  expect(clip?.getAttribute('width')).toBe('0.5');
 });

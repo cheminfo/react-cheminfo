@@ -25,6 +25,12 @@ export type RangeDomain = readonly [number, number];
 /** Where the two handles of a slider stand, low first. */
 export type RangeHandles = readonly [number, number];
 
+/**
+ * How values are laid along a track: in equal differences, or in equal ratios
+ * so that each decade takes the same length.
+ */
+export type RangeScale = 'linear' | 'log';
+
 /** A range that keeps everything. */
 export const OPEN_RANGE: RangeBounds = Object.freeze({ min: null, max: null });
 
@@ -48,14 +54,22 @@ export function sameRange(left: RangeBounds, right: RangeBounds): boolean {
 }
 
 /**
- * Whether a track can be drawn: two finite ends, the high one above the low.
- * Statistics that have not arrived yet are usually a track of `[0, 0]`.
+ * Whether a track can be drawn: two finite ends, the high one above the low,
+ * and on a log track both above zero. Statistics that have not arrived yet are
+ * usually a track of `[0, 0]`.
  * @param domain - The two ends.
+ * @param scale - How values are laid along the track. Defaults to `'linear'`.
  * @returns Whether a slider can be laid along it.
  */
-export function isRangeDomain(domain: RangeDomain): boolean {
+export function isRangeDomain(
+  domain: RangeDomain,
+  scale: RangeScale = 'linear',
+): boolean {
   const [low, high] = domain;
-  return Number.isFinite(low) && Number.isFinite(high) && high > low;
+  if (!Number.isFinite(low) || !Number.isFinite(high) || !(high > low)) {
+    return false;
+  }
+  return scale === 'linear' || (low > 0 && Math.log10(high) > Math.log10(low));
 }
 
 /**

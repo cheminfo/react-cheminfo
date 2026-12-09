@@ -74,3 +74,22 @@ test('a value is clicked, typed and kept on Enter', async ({ page }) => {
     page.getByRole('slider', { name: 'Year, highest' }),
   ).toHaveAttribute('aria-valuenow', '2005');
 });
+
+test('a small log slider fits a side panel and steps by an equal ratio', async ({
+  page,
+}) => {
+  await openStory(page, 'range-rangeslider--small-log');
+  await expect(
+    page.getByRole('button', { name: 'Resistance, lowest: 4.7\u00A0k' }),
+  ).toBeVisible();
+  const box = await page.locator('.range-slider').boundingBox();
+
+  expect(box?.height).toBeLessThanOrEqual(44);
+
+  const high = page.getByRole('slider', { name: 'Resistance, highest' });
+  await expect(high).toHaveAttribute('aria-valuetext', '10\u00A0M');
+  await high.press('ArrowLeft');
+
+  await expect(page.getByTestId('held')).toHaveText('4700 – 9120000');
+  await expect(high).toHaveAttribute('aria-valuetext', '9.12\u00A0M');
+});
