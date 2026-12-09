@@ -17,6 +17,8 @@ const IMAGE_WORKS = [
   'onnxruntime-web',
   'micro-sam',
   'slimsam',
+  'particle-outlines',
+  'particle-outlines-network',
   'arraybuffer-xml-parser',
 ] as const satisfies readonly CreditId[];
 
@@ -38,6 +40,8 @@ test('the image works are credited under the licences their authors chose', () =
     ['onnxruntime-web', 'MIT', false],
     ['micro-sam', 'MIT AND CC-BY-4.0', false],
     ['slimsam', 'Apache-2.0', false],
+    ['particle-outlines', 'MIT', true],
+    ['particle-outlines-network', 'CC-BY-4.0', true],
     ['arraybuffer-xml-parser', 'MIT', true],
   ]);
   // A build lists them under these names, which are then not written twice.

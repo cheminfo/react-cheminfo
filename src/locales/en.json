@@ -296,6 +296,8 @@
   "credits.onnxruntime-web.description": "runs the neural networks in the page, on WebGPU or WebAssembly.",
   "credits.micro-sam.description": "the light-microscopy model that outlines a cell from a click.",
   "credits.slimsam.description": "the small general model that outlines any object from a click.",
+  "credits.particle-outlines.description": "reads an electron micrograph with a network, tile by tile, and measures the outlines it draws.",
+  "credits.particle-outlines-network.description": "the network that draws the whole outline of every particle in an electron micrograph, also where they lie over each other.",
   "credits.arraybuffer-xml-parser.description": "reads the XML a file carries, such as the metadata of an OME-TIFF.",
   "credits.file-collection.description": "the reader that takes dropped files, folders and archives.",
   "credits.zip-js.description": "the ZIP archives that are read and written in the browser.",

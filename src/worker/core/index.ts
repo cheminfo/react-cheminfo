@@ -19,6 +19,7 @@ export type { EnvelopeChannel, Enveloped } from './envelopeChannel.ts';
 export { createEnvelopeChannel } from './envelopeChannel.ts';
 export type { KindChannel, KindRequest } from './kindChannel.ts';
 export { createKindChannel } from './kindChannel.ts';
+export { portWorker } from './portWorker.ts';
 export { createWorkerChannel } from './workerChannel.ts';
 export type { WorkerPoolSizeOptions } from './workerPoolSize.ts';
 export { workerPoolSize } from './workerPoolSize.ts';

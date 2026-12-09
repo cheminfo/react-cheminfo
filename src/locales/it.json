@@ -296,6 +296,8 @@
   "credits.onnxruntime-web.description": "esegue le reti neurali nella pagina, su WebGPU o WebAssembly.",
   "credits.micro-sam.description": "il modello per la microscopia ottica che traccia il contorno di una cellula con un clic.",
   "credits.slimsam.description": "il modello generale e leggero che traccia il contorno di qualsiasi oggetto con un clic.",
+  "credits.particle-outlines.description": "legge una micrografia elettronica con una rete, riquadro per riquadro, e misura i contorni che traccia.",
+  "credits.particle-outlines-network.description": "la rete che traccia il contorno intero di ogni particella in una micrografia elettronica, anche dove si sovrappongono.",
   "credits.arraybuffer-xml-parser.description": "legge l'XML contenuto in un file, come i metadati di un OME-TIFF.",
   "credits.file-collection.description": "il lettore che raccoglie i file, le cartelle e gli archivi trascinati.",
   "credits.zip-js.description": "gli archivi ZIP che vengono letti e scritti nel browser.",
