@@ -62,6 +62,23 @@ test('polygons, dots and texts are filled with the ink they are given', () => {
   );
 });
 
+test('a text set in bold or italic says so, and a plain one says nothing', () => {
+  const text = { kind: 'text' as const, text: 'Boc', x: 1, y: 2, size: 10 };
+
+  expect(primitiveMarkup({ ...text, bold: true }, STYLE)).toBe(
+    '<text x="1" y="2" font-size="10" font-weight="bold" fill="#000000" stroke="none">Boc</text>',
+  );
+  expect(primitiveMarkup({ ...text, italic: true }, STYLE)).toBe(
+    '<text x="1" y="2" font-size="10" font-style="italic" fill="#000000" stroke="none">Boc</text>',
+  );
+  expect(primitiveMarkup({ ...text, bold: true, italic: true }, STYLE)).toBe(
+    '<text x="1" y="2" font-size="10" font-weight="bold" font-style="italic" fill="#000000" stroke="none">Boc</text>',
+  );
+  expect(primitiveMarkup({ ...text, bold: false, italic: false }, STYLE)).toBe(
+    '<text x="1" y="2" font-size="10" fill="#000000" stroke="none">Boc</text>',
+  );
+});
+
 test('a path writes its own stroke, and a fill as a colour and an opacity', () => {
   expect(primitiveMarkup(path(), STYLE)).toBe('<path d="M0 0L1 1"/>');
   expect(

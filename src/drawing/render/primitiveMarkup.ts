@@ -11,7 +11,12 @@ import { gradientFill } from './gradients.ts';
 import { escapeAttribute, escapeText, number } from './markup.ts';
 import { RUN_FADE, bubbleDelay, runTiming } from './motion.ts';
 import { imageTransform } from './pictures.ts';
-import type { LinePrimitive, PathPrimitive, Primitive } from './primitives.ts';
+import type {
+  LinePrimitive,
+  PathPrimitive,
+  Primitive,
+  TextPrimitive,
+} from './primitives.ts';
 import type { DrawingStyle } from './style.ts';
 
 /**
@@ -36,7 +41,7 @@ export function primitiveMarkup(
     case 'dot':
       return `<circle cx="${number(primitive.x)}" cy="${number(primitive.y)}" r="${number(primitive.r)}" fill="${ink}" stroke="none"/>`;
     case 'text':
-      return `<text x="${number(primitive.x)}" y="${number(primitive.y)}" font-size="${number(primitive.size)}" fill="${primitive.color ?? ink}" stroke="none">${escapeText(primitive.text)}</text>`;
+      return `<text x="${number(primitive.x)}" y="${number(primitive.y)}" font-size="${number(primitive.size)}"${faceMarkup(primitive)} fill="${primitive.color ?? ink}" stroke="none">${escapeText(primitive.text)}</text>`;
     case 'caption':
       return captionMarkup(primitive, ink);
     case 'image': {
@@ -96,4 +101,8 @@ function fillMarkup(primitive: PathPrimitive): string {
   const { hex, opacity } = splitColor(primitive.fill);
   const alpha = opacity < 1 ? ` fill-opacity="${number(opacity)}"` : '';
   return ` fill="${hex}"${alpha}${stroke}`;
+}
+
+function faceMarkup(primitive: TextPrimitive): string {
+  return `${primitive.bold ? ' font-weight="bold"' : ''}${primitive.italic ? ' font-style="italic"' : ''}`;
 }

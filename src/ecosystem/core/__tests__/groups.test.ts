@@ -5,7 +5,7 @@ import { SITE_GROUPS } from '../groups.ts';
 import { groupedSites, sitesInGroup } from '../lookup.ts';
 import { ECOSYSTEM_SITES } from '../sites.ts';
 
-test('the family is gathered under nine topics, in a deliberate order', () => {
+test('the family is gathered under ten topics, in a deliberate order', () => {
   const ids = SITE_GROUPS.map((group) => group.id);
 
   expect(ids).toStrictEqual([
@@ -13,6 +13,7 @@ test('the family is gathered under nine topics, in a deliberate order', () => {
     'practice',
     'physics',
     'structures',
+    'organic',
     'spectra',
     'identification',
     'research',
@@ -66,6 +67,11 @@ test('the tools a course opens with are the ones under the basics', () => {
     'circuits',
     'electrochemistry',
     'mechanics',
+  ]);
+  expect(sitesInGroup('organic').map((site) => site.id)).toStrictEqual([
+    'functions',
+    'isomers',
+    'stereochemistry',
   ]);
   expect(sitesInGroup('spectra').map((site) => site.id)).toStrictEqual([
     'metabo',

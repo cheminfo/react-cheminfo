@@ -10,7 +10,7 @@ import { SPLIT_PARAM } from '../../split/core/split.ts';
 
 import { readMountPath } from './basePath.ts';
 import type { EditorHeadOptions } from './editorRouterTypes.ts';
-import { followRoute, writeRoute } from './history.ts';
+import { followRoute, readRoute, writeRoute } from './history.ts';
 import { createTabRouter } from './tabRouter.ts';
 import type { TabRouter, TabRouterOptions } from './tabRouterTypes.ts';
 
@@ -85,6 +85,12 @@ export function createSeriesRouter<Tab extends string, SeriesTab extends Tab>(
   const router = createTabRouter<Tab>({ tabs, home, basePath });
   const onPage = [...keep, SPLIT_PARAM];
   const withinPage = [...onPage, seriesParam];
+  // A series or a share is written on the page on screen, so a tab that takes
+  // an id (`/exercises/<kind>`) keeps the one it shows.
+  const idOnScreen = (tab: Tab): string | null => {
+    const shown = readRoute(router);
+    return shown.tab === tab ? shown.id : null;
+  };
   return {
     router,
     navigate: (tab) => {
@@ -93,14 +99,18 @@ export function createSeriesRouter<Tab extends string, SeriesTab extends Tab>(
     writeSeries: (tab, value, history) => {
       writeRoute(
         router,
-        { tab, params: { [seriesParam]: String(value) } },
+        { tab, id: idOnScreen(tab), params: { [seriesParam]: String(value) } },
         { history, keep: onPage },
       );
     },
     writeSplit: (tab, share) => {
       writeRoute(
         router,
-        { tab, params: { [SPLIT_PARAM]: serializeSplit(tab, share) } },
+        {
+          tab,
+          id: idOnScreen(tab),
+          params: { [SPLIT_PARAM]: serializeSplit(tab, share) },
+        },
         { history: 'replace', keep: withinPage },
       );
     },

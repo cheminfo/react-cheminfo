@@ -152,6 +152,16 @@ export interface TextPrimitive {
    */
   color?: string;
   /**
+   * Whether it is set in bold, and measured so.
+   * @default false
+   */
+  bold?: boolean;
+  /**
+   * Whether it is set in italic.
+   * @default false
+   */
+  italic?: boolean;
+  /**
    * What it says about its atom when it is no part of the atom's label: the
    * mark of a stereo group, or the atom-atom map number.
    * @default undefined — the atom's label

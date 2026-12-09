@@ -6,6 +6,7 @@ import { host, mountRoot, root, unmountRoot } from '../../../__tests__/root.ts';
 import { HiddenPartsProvider } from '../../../share/ui/HiddenPartsProvider.tsx';
 import type { AttemptStore } from '../../core/attempts.ts';
 import { createAttemptStore } from '../../core/attempts.ts';
+import type { SeriesTool } from '../../core/series.ts';
 import { QuestionCard } from '../QuestionCard.tsx';
 
 import type { Ion } from './seriesFixture.ts';
@@ -25,12 +26,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function render(hidden: readonly string[] = []): void {
+function render(
+  hidden: readonly string[] = [],
+  tool: SeriesTool<Ion> = ELECTRONS,
+): void {
   act(() => {
     root.render(
       <HiddenPartsProvider hidden={hidden}>
         <QuestionCard
-          tool={ELECTRONS}
+          tool={tool}
           question={SODIUM}
           store={store}
           storageKey={KEY}
@@ -135,6 +139,25 @@ test('hints open one at a time and the solution is always offered', () => {
     hintsRevealed: 0,
     showSolution: false,
   });
+});
+
+test('a tool without hints offers no hint and solves without the word', () => {
+  const { hints, ...silent } = ELECTRONS;
+
+  expect(hints).toBeDefined();
+
+  render([], silent);
+
+  expect(() => button('Reveal hint')).toThrow('no button');
+
+  type('10');
+  act(() => {
+    button('Check').click();
+  });
+
+  expect(store.attemptFor(KEY).status).toBe('solved');
+  expect(host.textContent).not.toContain('hint');
+  expect(button('Reveal solution')).toBeDefined();
 });
 
 test('a link hiding the solutions takes the button away', () => {

@@ -64,6 +64,19 @@ test('a text runs from its cap height to its descent, as wide as its glyphs', ()
   expect(box?.height).toBeCloseTo(7.18 + 2.1, 10);
 });
 
+test('a text in bold is as wide as its bold glyphs', () => {
+  const plain = primitivesBounds([
+    { kind: 'text', text: 'Boc', x: 10, y: 20, size: 10 },
+  ]);
+  const bold = primitivesBounds([
+    { kind: 'text', text: 'Boc', x: 10, y: 20, size: 10, bold: true },
+  ]);
+
+  expect(plain?.width).toBeCloseTo(17.23, 10);
+  expect(bold?.width).toBeCloseTo(18.89, 10);
+  expect(bold?.height).toBe(plain?.height);
+});
+
 test('an image takes its turned corners', () => {
   const box = primitivesBounds([
     {

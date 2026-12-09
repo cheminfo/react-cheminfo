@@ -7,7 +7,7 @@ import { UNLISTED_SITES } from '../unlistedSites.ts';
 // A site no menu shows yet owes the family the same colours as a listed one.
 const FAMILY = [...ECOSYSTEM_SITES, ...UNLISTED_SITES];
 
-test('the family is the thirty-one sites, listed once each', () => {
+test('the family is the thirty-three sites, listed once each', () => {
   const ids = ECOSYSTEM_SITES.map((site) => site.id);
 
   expect(ids).toStrictEqual([
@@ -21,7 +21,9 @@ test('the family is the thirty-one sites, listed once each', () => {
     'dbe',
     'metabo',
     'derepflow',
+    'functions',
     'isomers',
+    'stereochemistry',
     'tex',
     'lcao',
     'regexp',

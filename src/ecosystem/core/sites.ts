@@ -132,14 +132,45 @@ export const ECOSYSTEM_SITES: readonly EcosystemSite[] = [
     mark: { plate: '#1e293b', accent: '#127ba3' },
   },
   {
+    id: 'functions',
+    name: { lead: 'functions', alt: 'cheminfo', dot: true },
+    host: 'functions.cheminfo.org',
+    tagline:
+      'Find the functional groups of a molecule, and learn to spot them.',
+    group: 'organic',
+    // A raspberry red, the oxygen of a carbonyl: 6.5:1 on white, and 6.4
+    // Oklab units from xps, the nearest lead.
+    brand: '#9f3960',
+    // The blue of nitrogen answers it, at 6.7:1.
+    brandAlt: '#1d4ed8',
+    // The mark lights the carbonyl oxygen in the paler blue, 3.6:1 on the
+    // plate.
+    mark: { plate: '#9f3960', accent: '#93c5fd' },
+  },
+  {
     id: 'isomers',
     name: { lead: 'isomers', alt: 'cheminfo', dot: true },
     host: 'isomers.cheminfo.org',
     tagline: 'Every constitutional isomer of a molecular formula.',
-    group: 'structures',
+    group: 'organic',
     brand: '#4338ca',
     brandAlt: '#be123c',
     mark: { plate: '#4338ca', accent: '#e11d48' },
+  },
+  {
+    id: 'stereochemistry',
+    name: { lead: 'stereochemistry', alt: 'cheminfo', dot: true },
+    host: 'stereochemistry.cheminfo.org',
+    tagline:
+      'Find stereocentres, list every stereoisomer, and read Fischer and Haworth projections.',
+    group: 'organic',
+    // A deep indigo: 11:1 on white, and 6.4 Oklab units from mz, the nearest
+    // lead.
+    brand: '#381ea7',
+    // An amber answers it at 5.0:1, for the name.
+    brandAlt: '#b45309',
+    // The solid wedge of the mark takes the light amber, 6.6:1 on the plate.
+    mark: { plate: '#381ea7', accent: '#fbbf24' },
   },
   {
     id: 'tex',

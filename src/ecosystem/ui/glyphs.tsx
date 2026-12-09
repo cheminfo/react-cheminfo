@@ -784,6 +784,42 @@ export const GLYPHS: Record<SiteId, (alt: string) => ReactNode> = {
       <circle cx="7.2" cy="21.8" r="4.8" fill={alt} />
     </>
   ),
+  // A carbon chain with a carbonyl at its middle: the skeleton in white, and
+  // the oxygen — the functional group — lit in the answering colour.
+  functions: (alt) => (
+    <>
+      <g
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M3.5 23.5 9.75 17.5 16 23.5 22.25 17.5 28.5 23.5" />
+        <path d="M20.6 16.4V11.4M23.9 16.4V11.4" strokeWidth="2" />
+      </g>
+      <circle cx="22.25" cy="7.1" r="3.4" fill={alt} />
+    </>
+  ),
+  // A stereocentre: two bonds in the plane in white, and the bond that comes
+  // out towards the reader drawn as a solid wedge in the answering colour.
+  stereochemistry: (alt) => (
+    <>
+      <path
+        d="M16 15.5V4.5M16 15.5 6 21.5"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M16 15.5 24.9 25.1 27.6 20.4Z"
+        fill={alt}
+        strokeLinejoin="round"
+      />
+    </>
+  ),
   // A ring in ink, with a pen nib drawing its last bond in the answering
   // colour: a structure being drawn by hand.
   draw: (alt) => (

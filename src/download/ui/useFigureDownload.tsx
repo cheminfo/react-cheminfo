@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import type { FigureFormat } from '../core/downloadFigure.ts';
@@ -13,7 +13,7 @@ import type { FigureLayout } from '../core/figureLayout.ts';
 import { figureLayoutRedraws, figureLayoutSize } from '../core/figureLayout.ts';
 import type { FigurePixels } from '../core/figureScale.ts';
 import { DEFAULT_FIGURE_SCALE, FIGURE_SCALES } from '../core/figureScale.ts';
-import { figureSize } from '../core/figureTarget.ts';
+import { figureElement, figureSize } from '../core/figureTarget.ts';
 
 import { FigureDownloadPanel } from './FigureDownloadPanel.tsx';
 import type { FigureDownloadOptions } from './figureDownloadOptions.ts';
@@ -134,6 +134,11 @@ export function useFigureDownload(
     },
     [targetId, writeFigure, clear],
   );
+  useLateFigure(
+    writeFigure === undefined ? targetId : undefined,
+    isOpen && size === null,
+    setSize,
+  );
 
   // What the last copy came to only describes the choices it was made with.
   function changed<T>(apply: (value: T) => void): (value: T) => void {
@@ -173,4 +178,48 @@ export function useFigureDownload(
   );
 
   return { isOpen, setOpen, panel, format, portal };
+}
+
+/**
+ * Measure a figure that was still being drawn when the panel opened — a
+ * structure behind `React.lazy`, a chart waiting for its data — as soon as it
+ * lands in its box, so the panel does not stay empty.
+ * @param targetId - The box the figure is drawn in; undefined when the page
+ * writes the figure itself.
+ * @param waiting - Whether the panel is open and has found nothing yet.
+ * @param onFound - Receives the figure's size.
+ */
+function useLateFigure(
+  targetId: string | undefined,
+  waiting: boolean,
+  onFound: (size: FigurePixels) => void,
+): void {
+  useEffect(() => {
+    if (!waiting || targetId === undefined) return undefined;
+    let box: Element;
+    try {
+      box = figureElement(targetId);
+    } catch {
+      return undefined;
+    }
+    const measure = () => {
+      const size = figureSize(box);
+      if (size !== null) onFound(size);
+    };
+    const mutations = new MutationObserver(measure);
+    mutations.observe(box, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+    });
+    const resizes =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(measure);
+    resizes?.observe(box);
+    return () => {
+      mutations.disconnect();
+      resizes?.disconnect();
+    };
+  }, [targetId, waiting, onFound]);
 }
