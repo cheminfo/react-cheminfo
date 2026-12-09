@@ -72,11 +72,11 @@ export function useToolbarInView(ref: RefObject<HTMLElement | null>): void {
   });
 }
 
-// The bar and, while it is open, the symbol palette standing on it.
+// The bar and, while one is open, the panel standing on it.
 function withPalette(toolbar: HTMLElement): ScreenBox {
   const bar = toolbar.getBoundingClientRect();
   const palette = toolbar
-    .querySelector('.caption-symbols')
+    .querySelector('.caption-toolbar__panel')
     ?.getBoundingClientRect();
   if (!palette) return bar;
   return {

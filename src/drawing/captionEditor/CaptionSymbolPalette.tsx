@@ -1,8 +1,9 @@
 import { Button } from '@blueprintjs/core';
 import type { Command } from 'prosemirror-state';
-import type { MouseEvent, ReactElement } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import type { ReactElement } from 'react';
+import { useRef } from 'react';
 
+import { keepCaret } from './captionPanels.ts';
 import {
   CAPTION_SYMBOLS,
   greekCaptionSelection,
@@ -18,40 +19,27 @@ export interface CaptionSymbolPaletteProps {
   latin: boolean;
   /** Run a command on the text, and give it the keys back. */
   run: (command: Command, refocus: boolean) => void;
+  /** Whether the palette is open. */
+  open: boolean;
+  /** Open or close the palette. */
+  onOpen: (open: boolean) => void;
 }
 
 /**
  * The toolbar's symbol button, and the palette it opens on the far side of
  * the toolbar from the caption: Greek letters, signs and arrows typed at the
  * caret, and the Symbol font's way of making the selected letters Greek. The
- * caret stays in the text while the palette is used, and Escape closes the
- * palette rather than the caption.
+ * caret stays in the text while the palette is used.
  * @param props - The caption's font and selection, and how to change it.
  * @returns The button, and the palette while it is open.
  */
 export function CaptionSymbolPalette(
   props: CaptionSymbolPaletteProps,
 ): ReactElement {
-  const { family, latin, run } = props;
-  const [open, setOpen] = useState(false);
+  const { family, latin, run, open, onOpen } = props;
   const button = useRef<HTMLButtonElement>(null);
   // The palette makes the toolbar taller: it is placed again as it opens.
   useToolbarInView(button);
-
-  useEffect(() => {
-    if (!open) return;
-    // Heard before the caption box hears it, which would drop the caption.
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopPropagation();
-      setOpen(false);
-    };
-    globalThis.addEventListener('keydown', closeOnEscape, true);
-    return () => {
-      globalThis.removeEventListener('keydown', closeOnEscape, true);
-    };
-  }, [open]);
 
   return (
     <>
@@ -67,12 +55,12 @@ export function CaptionSymbolPalette(
         title="Symbols: Greek letters, signs and arrows"
         onMouseDown={keepCaret}
         onClick={() => {
-          setOpen(!open);
+          onOpen(!open);
         }}
       />
       {open ? (
         <div
-          className="caption-symbols"
+          className="caption-toolbar__panel caption-symbols"
           role="group"
           aria-label="Symbols"
           style={{ fontFamily: family }}
@@ -117,10 +105,4 @@ export function CaptionSymbolPalette(
       ) : null}
     </>
   );
-}
-
-// A press on the button or anywhere in the palette, a disabled button
-// included, leaves the caret where it is in the text.
-function keepCaret(event: MouseEvent): void {
-  event.preventDefault();
 }

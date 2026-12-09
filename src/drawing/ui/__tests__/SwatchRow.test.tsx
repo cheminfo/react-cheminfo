@@ -101,6 +101,24 @@ test('a row may start with a none, end with a custom button, and keep to one lin
   expect(html).toContain('aria-label="Black"');
 });
 
+test('every swatch is painted at the opacity in use, the one in use still pressed', () => {
+  const html = renderToStaticMarkup(
+    <SwatchRow
+      label="Fill"
+      colors={COLORS}
+      value="#e69f00"
+      opacity={0.45}
+      onPick={() => undefined}
+    />,
+  );
+
+  expect(html.match(/background:#[\da-f]{8}/g)).toStrictEqual([
+    'background:#00000073',
+    'background:#e69f0073',
+  ]);
+  expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+});
+
 test('the custom button is pressed only for a colour off the presets', () => {
   const presets = ['#000000', '#e69f00'];
   const label = 'Another colour, with its opacity';
@@ -128,6 +146,16 @@ test('the custom button is pressed only for a colour off the presets', () => {
   expect(preset).not.toContain('bp6-active');
   expect(preset).toContain('aria-label="Other ink"');
   expect(preset).toContain('data-icon="tint"');
+
+  const faintPreset = renderToStaticMarkup(
+    <CustomColorButton
+      value="#e69f0073"
+      presets={presets}
+      onPick={() => undefined}
+    />,
+  );
+
+  expect(faintPreset).not.toContain('bp6-active');
 
   const none = renderToStaticMarkup(
     <CustomColorButton

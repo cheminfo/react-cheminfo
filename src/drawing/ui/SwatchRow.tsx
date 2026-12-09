@@ -2,7 +2,7 @@ import { Button, Icon, PopoverNext } from '@blueprintjs/core';
 import type { ReactElement, ReactNode } from 'react';
 import { ColorPicker } from 'react-science/ui';
 
-import { pickedColor, splitColor } from '../core/palette.ts';
+import { joinColor, pickedColor, splitColor } from '../core/palette.ts';
 
 /** What {@link SwatchRow} needs. */
 export interface SwatchRowProps {
@@ -34,21 +34,35 @@ export interface SwatchRowProps {
    * @default false
    */
   clip?: boolean;
+  /**
+   * The opacity, 0 to 1, every swatch is painted at: the one in use, so the
+   * row shows each colour as it would be drawn, the swatch pressed still its
+   * colour.
+   * @default 1
+   */
+  opacity?: number;
 }
 
 /**
- * A row of round swatches, one pressed for the colour in use.
+ * A row of round swatches, one pressed for the colour in use, painted at the
+ * opacity in use.
  * @param props - See {@link SwatchRowProps}.
  * @returns The row.
  */
 export function SwatchRow(props: SwatchRowProps): ReactElement {
   const { label, colors, value, onPick, nameOf, leading, custom, clip } = props;
+  const { opacity = 1 } = props;
   const swatches = colors.map((color) => (
     <button
       key={color.value}
       type="button"
       className="color-row__swatch"
-      style={{ background: color.value }}
+      style={{
+        background:
+          opacity < 1
+            ? joinColor(splitColor(color.value).hex, opacity)
+            : color.value,
+      }}
       title={color.name}
       aria-label={nameOf ? nameOf(color.name) : color.name}
       aria-pressed={value === color.value}
@@ -83,23 +97,31 @@ export interface CustomColorButtonProps {
   label?: string;
   /** Called with the colour picked. */
   onPick: (color: string) => void;
+  /**
+   * Whether the picker opens at the end of the page rather than next to the
+   * button: false inside a box that closes once the keys leave it.
+   * @default true
+   */
+  usePortal?: boolean;
 }
 
 /**
  * The last button of a row of swatches: any other colour, with its opacity.
- * While `value` is none of the `presets`, the button is pressed and its drop
- * painted in that colour; with no value, the picker opens on the first preset.
+ * While `value` is none of the `presets`, whatever its opacity, the button is
+ * pressed and its drop painted in that colour; with no value, the picker
+ * opens on the first preset.
  * @param props - See {@link CustomColorButtonProps}.
  * @returns The button and its picker.
  */
 export function CustomColorButton(props: CustomColorButtonProps): ReactElement {
-  const { value, presets, onPick } = props;
+  const { value, presets, onPick, usePortal = true } = props;
   const { label = 'Another colour, with its opacity' } = props;
   const color = value ?? presets[0] ?? '#000000';
-  const custom = value !== undefined && !presets.includes(value.toLowerCase());
+  const custom = value !== undefined && !isPreset(value, presets);
   return (
     <PopoverNext
       placement="bottom-end"
+      usePortal={usePortal}
       content={
         <ColorPicker
           color={{ hex: color }}
@@ -122,4 +144,13 @@ export function CustomColorButton(props: CustomColorButtonProps): ReactElement {
       />
     </PopoverNext>
   );
+}
+
+// A colour of the presets at any opacity is still that colour.
+function isPreset(value: string, presets: readonly string[]): boolean {
+  const { hex } = splitColor(value);
+  for (const preset of presets) {
+    if (splitColor(preset).hex === hex) return true;
+  }
+  return false;
 }

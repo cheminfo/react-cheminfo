@@ -1,4 +1,5 @@
-import { FormGroup } from '@blueprintjs/core';
+import type { IconName } from '@blueprintjs/core';
+import { Button, Icon } from '@blueprintjs/core';
 import type { ReactElement } from 'react';
 import { useState } from 'react';
 
@@ -6,27 +7,51 @@ import type { BoxPadding } from '../core/captionBoxes.ts';
 import { CAPTION_BOX_LIMITS } from '../core/captionBoxes.ts';
 import type { DrawText } from '../core/captions.ts';
 
-import { SharedNumberInput, SharedSwitch } from './MixedFields.tsx';
+import { SharedNumberInput } from './MixedFields.tsx';
 
-/** One row of the padding: what it is called, and the sides it sets. */
-interface PaddingRow {
+/** One field of the padding: its name, its arrow, and the sides it sets. */
+interface PaddingField {
   key: string;
   label: string;
+  icon: IconName;
   sides: ReadonlyArray<keyof BoxPadding>;
 }
 
 /** The padding as two values: on the sides, and above and below. */
-const PAIRED_ROWS: readonly PaddingRow[] = [
-  { key: 'sides', label: 'Side padding', sides: ['left', 'right'] },
-  { key: 'ends', label: 'Top/bottom padding', sides: ['top', 'bottom'] },
+const PAIRED_FIELDS: readonly PaddingField[] = [
+  {
+    key: 'sides',
+    label: 'Side padding',
+    icon: 'arrows-horizontal',
+    sides: ['left', 'right'],
+  },
+  {
+    key: 'ends',
+    label: 'Top/bottom padding',
+    icon: 'arrows-vertical',
+    sides: ['top', 'bottom'],
+  },
 ];
 
-/** The padding on each side, in the order a stylesheet writes them. */
-const SIDE_ROWS: readonly PaddingRow[] = [
-  { key: 'top', label: 'Top padding', sides: ['top'] },
-  { key: 'right', label: 'Right padding', sides: ['right'] },
-  { key: 'bottom', label: 'Bottom padding', sides: ['bottom'] },
-  { key: 'left', label: 'Left padding', sides: ['left'] },
+/**
+ * The padding on each side, two to a line: the left and the top under the
+ * pair they split, then the right and the bottom.
+ */
+const SIDE_FIELDS: readonly PaddingField[] = [
+  { key: 'left', label: 'Left padding', icon: 'arrow-left', sides: ['left'] },
+  { key: 'top', label: 'Top padding', icon: 'arrow-up', sides: ['top'] },
+  {
+    key: 'right',
+    label: 'Right padding',
+    icon: 'arrow-right',
+    sides: ['right'],
+  },
+  {
+    key: 'bottom',
+    label: 'Bottom padding',
+    icon: 'arrow-down',
+    sides: ['bottom'],
+  },
 ];
 
 /** What {@link CaptionPaddingFields} needs. */
@@ -37,52 +62,73 @@ export interface CaptionPaddingFieldsProps {
   paddingOf: (text: DrawText) => BoxPadding;
   /** Called with the sides typed, for every caption. */
   onChange: (sides: Partial<BoxPadding>) => void;
+  /**
+   * Whether the fields are greyed out: captions without a box.
+   * @default false
+   */
+  disabled?: boolean;
 }
 
 /**
- * How far the boxes of the captions selected stand off their text: on the
- * sides and above and below, or on each side apart, which boxes whose sides
- * differ open on.
+ * How far the boxes of the captions selected stand off their text, as small
+ * fields: on the sides and above and below, linked in pairs, or, once the
+ * chain beside them is broken, on each side apart, two to a line. Boxes
+ * whose sides differ open on the four.
  * @param props - See {@link CaptionPaddingFieldsProps}.
- * @returns The fields, and the switch between the two.
+ * @returns The fields, and the chain switching between the two.
  */
 export function CaptionPaddingFields(
   props: CaptionPaddingFieldsProps,
 ): ReactElement {
-  const { texts, paddingOf, onChange } = props;
+  const { texts, paddingOf, onChange, disabled = false } = props;
   const [eachSide, setEachSide] = useState(() =>
     texts.some((text) => {
       const { top, right, bottom, left } = paddingOf(text);
       return top !== bottom || left !== right;
     }),
   );
-  const rows = eachSide ? SIDE_ROWS : PAIRED_ROWS;
+  const fields = eachSide ? SIDE_FIELDS : PAIRED_FIELDS;
+  const link = eachSide
+    ? 'Set the padding in pairs: the sides, then above and below'
+    : 'Set the padding of each side apart';
   return (
-    <>
-      {rows.map((row) => (
-        <FormGroup key={row.key} label={row.label} labelInfo="pt">
-          <SharedNumberInput
-            size="small"
-            ariaLabel={`${row.label}, in points`}
-            objects={valuesOf(texts, paddingOf, row.sides)}
-            read={(value) => value}
-            min={CAPTION_BOX_LIMITS.padding.min}
-            max={CAPTION_BOX_LIMITS.padding.max}
-            step={0.5}
-            onChange={(value) => {
-              const sides: Partial<BoxPadding> = {};
-              for (const side of row.sides) sides[side] = value;
-              onChange(sides);
-            }}
-          />
-        </FormGroup>
+    <span className="caption-padding">
+      {fields.map((field) => (
+        <SharedNumberInput
+          key={field.key}
+          className="caption-box-fields__number"
+          size="small"
+          buttons={false}
+          disabled={disabled}
+          ariaLabel={`${field.label}, in points`}
+          leftElement={<Icon icon={field.icon} size={12} />}
+          rightElement={<span>pt</span>}
+          objects={valuesOf(texts, paddingOf, field.sides)}
+          read={(value) => value}
+          min={CAPTION_BOX_LIMITS.padding.min}
+          max={CAPTION_BOX_LIMITS.padding.max}
+          step={0.5}
+          onChange={(value) => {
+            const sides: Partial<BoxPadding> = {};
+            for (const side of field.sides) sides[side] = value;
+            onChange(sides);
+          }}
+        />
       ))}
-      <SharedSwitch
-        label="Padding per side"
-        checked={eachSide}
-        onChange={setEachSide}
+      <Button
+        className="caption-padding__link"
+        size="small"
+        variant="minimal"
+        icon={eachSide ? 'unlink' : 'link'}
+        disabled={disabled}
+        aria-label="Padding of each side apart"
+        aria-pressed={eachSide}
+        title={link}
+        onClick={() => {
+          setEachSide(!eachSide);
+        }}
       />
-    </>
+    </span>
   );
 }
 

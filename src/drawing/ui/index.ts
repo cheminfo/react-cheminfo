@@ -97,6 +97,8 @@ export type { PrintSheetsProps } from './PrintSheets.tsx';
 export { PrintSheets } from './PrintSheets.tsx';
 export { releaseFocusOnPress } from './releaseFocusOnPress.ts';
 export { svgMarkup } from './svgMarkup.ts';
+export type { OpacitySliderProps } from './OpacitySlider.tsx';
+export { OpacitySlider } from './OpacitySlider.tsx';
 export type { CustomColorButtonProps, SwatchRowProps } from './SwatchRow.tsx';
 export { CustomColorButton, SwatchRow } from './SwatchRow.tsx';
 export { TextToolGlyph, TextToolIcon } from './TextToolIcon.tsx';

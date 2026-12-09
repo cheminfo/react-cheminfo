@@ -111,7 +111,7 @@ export type TextPatch = Partial<Omit<DrawText, 'type' | 'id'>>;
 /** How a new caption is set, beyond what the drawing's style says. */
 export type TextLayout = Pick<
   DrawText,
-  'align' | 'verticalAlign' | 'family' | 'chemical'
+  'align' | 'verticalAlign' | 'family' | 'chemical' | 'box'
 >;
 
 /**
@@ -119,8 +119,8 @@ export type TextLayout = Pick<
  * @param document - The drawing.
  * @param point - Its anchor.
  * @param text - What it says.
- * @param layout - Its alignment, its font and its formatting, when not the
- * defaults.
+ * @param layout - Its alignment, its font, its formatting and its box, when
+ * not the defaults.
  * @returns The new drawing, or the same one for an empty text or one longer
  * than {@link MAX_TEXT}.
  */
@@ -144,6 +144,8 @@ export function addText<D extends { objects: DrawingObject[] }>(
   }
   if (layout.family) caption.family = layout.family;
   if (layout.chemical === false) caption.chemical = false;
+  const box = changedCaptionBox(layout.box, {});
+  if (box) caption.box = box;
   return { ...document, objects: [...document.objects, caption] };
 }
 

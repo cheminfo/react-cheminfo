@@ -1,63 +1,23 @@
-import type { IconName } from '@blueprintjs/core';
 import { Button, ButtonGroup, HTMLSelect } from '@blueprintjs/core';
 import type { Command } from 'prosemirror-state';
 import type { ReactElement } from 'react';
+import { useCallback, useState } from 'react';
 
 import { NumberInput } from '../../number/ui/NumberInput.tsx';
+import type { CaptionBox } from '../core/captionBoxes.ts';
 import type { TextAlign } from '../core/captions.ts';
 import { CAPTION_SIZE_LIMITS } from '../core/captions.ts';
 import type { FontChoice } from '../core/fonts.ts';
 import { CAPTION_FONTS } from '../core/fonts.ts';
 import { MOD_KEY, shortcutText } from '../core/platform.ts';
 
+import { CaptionBoxPanel } from './CaptionBoxPanel.tsx';
 import { CaptionSymbolPalette } from './CaptionSymbolPalette.tsx';
-import type { CaptionMark, CaptionSelectionStyle } from './captionCommands.ts';
+import type { CaptionSelectionStyle } from './captionCommands.ts';
 import { setCaptionSize, toggleCaptionMark } from './captionCommands.ts';
-
-/** The styles the toolbar sets, in its order. */
-const MARKS: ReadonlyArray<{
-  mark: CaptionMark;
-  icon: IconName;
-  label: string;
-  /** What the tooltip adds to the label. */
-  hint: string;
-}> = [
-  {
-    mark: 'bold',
-    icon: 'bold',
-    label: 'Bold',
-    hint: ` (${shortcutText([MOD_KEY, 'B'])})`,
-  },
-  {
-    mark: 'italic',
-    icon: 'italic',
-    label: 'Italic',
-    hint: ` (${shortcutText([MOD_KEY, 'I'])})`,
-  },
-  {
-    mark: 'sub',
-    icon: 'subscript',
-    label: 'Subscript',
-    hint: ` (${shortcutText([MOD_KEY, '='])})`,
-  },
-  {
-    mark: 'sup',
-    icon: 'superscript',
-    label: 'Superscript',
-    hint: ` (${shortcutText(['⇧', MOD_KEY, '='])})`,
-  },
-];
-
-/** The alignments of a caption, in the toolbar's order. */
-const ALIGNMENTS: ReadonlyArray<{
-  align: TextAlign;
-  icon: IconName;
-  title: string;
-}> = [
-  { align: 'left', icon: 'align-left', title: 'Align left' },
-  { align: 'center', icon: 'align-center', title: 'Centre' },
-  { align: 'right', icon: 'align-right', title: 'Align right' },
-];
+import type { CaptionPanel } from './captionPanels.ts';
+import { useCloseOnEscape } from './captionPanels.ts';
+import { ALIGNMENTS, MARKS } from './captionToolbarChoices.ts';
 
 /** What the toolbar of a caption being typed is given. */
 export interface CaptionToolbarProps {
@@ -84,6 +44,22 @@ export interface CaptionToolbarProps {
   onAlign: (align: TextAlign) => void;
   /** Set the caption in another font. */
   onFamily: (family: string) => void;
+  /**
+   * The box the caption is set in, undefined for none.
+   * @default undefined
+   */
+  box?: CaptionBox;
+  /**
+   * The drawing's line width, in points, which a border falls back on.
+   * @default 1
+   */
+  lineWidth?: number;
+  /**
+   * Set the caption in another box, or in none; given, the toolbar offers
+   * the box. `continued` is true while a slider is dragged on.
+   * @default undefined — no box button
+   */
+  onBox?: (box: CaptionBox | undefined, continued?: boolean) => void;
   /** Keep the caption and close its box, as ⌘Enter does. */
   onDone: () => void;
 }
@@ -91,9 +67,10 @@ export interface CaptionToolbarProps {
 /**
  * The styles of a caption being typed, over the box it is typed in: bold,
  * italic, subscript, superscript, the symbol palette (Greek letters, signs
- * and arrows) and the size of the selection, then the
- * automatic formulas, the font and the alignment of the whole caption, and
- * last the tick that keeps it. Its buttons leave the keys with the text.
+ * and arrows) and the size of the selection, then the automatic formulas,
+ * the font, the alignment and the box of the whole caption, and last the
+ * tick that keeps it. Its buttons leave the keys with the text; one panel
+ * opens at a time, and Escape closes it before the caption.
  * @param props - The styles of the selection, and how to change them.
  * @returns The toolbar.
  */
@@ -109,8 +86,21 @@ export function CaptionToolbar(props: CaptionToolbarProps): ReactElement {
     onChemical,
     onAlign,
     onFamily,
+    box,
+    lineWidth = 1,
+    onBox,
     onDone,
   } = props;
+  const [panel, setPanel] = useState<CaptionPanel>();
+  const closePanel = useCallback(() => {
+    setPanel(undefined);
+    // A field of the panel may hold the keys: they go back to the text.
+    run(() => true, true);
+  }, [run]);
+  useCloseOnEscape(panel !== undefined, closePanel);
+  const toggle = (which: CaptionPanel) => (open: boolean) => {
+    setPanel(open ? which : undefined);
+  };
   return (
     <div
       className="caption-toolbar no-print"
@@ -137,7 +127,13 @@ export function CaptionToolbar(props: CaptionToolbarProps): ReactElement {
           />
         ))}
       </ButtonGroup>
-      <CaptionSymbolPalette family={family} latin={selection.latin} run={run} />
+      <CaptionSymbolPalette
+        family={family}
+        latin={selection.latin}
+        run={run}
+        open={panel === 'symbols'}
+        onOpen={toggle('symbols')}
+      />
       <div
         className="caption-toolbar__size"
         title={`Size of the selection, in points (${shortcutText(['⇧', MOD_KEY, '>'])} larger, ${shortcutText(['⇧', MOD_KEY, '<'])} smaller)`}
@@ -213,6 +209,16 @@ export function CaptionToolbar(props: CaptionToolbarProps): ReactElement {
           />
         ))}
       </ButtonGroup>
+      {onBox ? (
+        <CaptionBoxPanel
+          box={box}
+          size={base}
+          lineWidth={lineWidth}
+          onBox={onBox}
+          open={panel === 'box'}
+          onOpen={toggle('box')}
+        />
+      ) : null}
       <Button
         className="caption-toolbar__done"
         size="small"

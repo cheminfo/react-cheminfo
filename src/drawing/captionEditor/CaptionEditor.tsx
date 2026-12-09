@@ -4,6 +4,7 @@ import { EditorView } from 'prosemirror-view';
 import type { CSSProperties, ReactElement } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
+import type { CaptionBox } from '../core/captionBoxes.ts';
 import type { TextAlign } from '../core/captions.ts';
 import { hasModifier } from '../core/platform.ts';
 
@@ -29,7 +30,8 @@ import { useToolbarInView } from './toolbarInView.ts';
  * focused with everything selected; the tick, ⌘Enter or a click elsewhere
  * keeps it, Enter starts a line, Escape drops the change. A caption aligned
  * anew keeps its place on screen. A caption set in a box is typed in it, its
- * fill, border and padding round the text.
+ * fill, border and padding round the text, and with `editBox` the toolbar
+ * sets that box too.
  * `react-cheminfo/styles/caption-editor.css` draws it.
  * @param props - The caption, and where it is laid.
  * @returns The box and its toolbar.
@@ -37,11 +39,8 @@ import { useToolbarInView } from './toolbarInView.ts';
 export function CaptionEditor(props: CaptionEditorProps): ReactElement {
   // What the box opens on: the editor keeps its own from there.
   const { text: openText, size: base, fonts, ariaLabel = 'Caption' } = props;
-  const {
-    align: openAlign,
-    family: openFamily,
-    chemical: openChemical,
-  } = props;
+  const { align: openAlign, family: openFamily } = props;
+  const { chemical: openChemical, box: openBox, editBox = false } = props;
   const { left, top, zoom, width, color, onCommit, onClose } = props;
   const { verticalAlign = 'baseline', rotation = 0, lineWidth = 1 } = props;
   const frame = useRef<HTMLDivElement>(null);
@@ -70,6 +69,7 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     align: openAlign,
     family: openFamily,
     chemical: openChemical,
+    box: openBox,
     shift: 0,
   }));
 
@@ -100,7 +100,7 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     };
   }, [opened]);
 
-  const { align, family, chemical, shift } = layout;
+  const { align, family, chemical, box: captionBox, shift } = layout;
   const size = opened.base * zoom;
   const placed = captionBoxPlacement({
     left,
@@ -111,12 +111,12 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     verticalAlign,
     rotation,
     shift,
-    inset: props.box
-      ? captionBoxInset(props.box, opened.base, lineWidth, zoom)
+    inset: captionBox
+      ? captionBoxInset(captionBox, opened.base, lineWidth, zoom)
       : undefined,
   });
-  const boxed = props.box
-    ? captionBoxStyle(props.box, opened.base, lineWidth, zoom)
+  const boxed = captionBox
+    ? captionBoxStyle(captionBox, opened.base, lineWidth, zoom)
     : undefined;
   const box: CSSProperties &
     Record<'--zoom', string> &
@@ -136,7 +136,8 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     const editor = view.current;
     if (keep && editor) {
       const text = captionText(editor.state.doc);
-      if (!onCommit({ text, align, family, chemical })) {
+      const kept = { text, align, family, chemical };
+      if (!onCommit(editBox ? { ...kept, box: captionBox } : kept)) {
         // What cannot be kept keeps its box open, and what was typed in it.
         closed.current = false;
         editor.focus();
@@ -166,6 +167,10 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
     if (!editor) return;
     command(editor.state, editor.dispatch);
     if (refocus) editor.focus();
+  };
+
+  const setBox = (next: CaptionBox | undefined) => {
+    setLayout({ ...layout, box: next });
   };
 
   const setChemical = (next: boolean) => {
@@ -211,6 +216,9 @@ export function CaptionEditor(props: CaptionEditorProps): ReactElement {
         onChemical={setChemical}
         onAlign={realign}
         onFamily={setFamily}
+        box={captionBox}
+        lineWidth={lineWidth}
+        onBox={editBox ? setBox : undefined}
         onDone={() => {
           close(true);
         }}

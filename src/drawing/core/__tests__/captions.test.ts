@@ -38,6 +38,36 @@ test('a caption is written with an identifier nothing else carries', () => {
   ).toStrictEqual(drawing());
 });
 
+test('a caption is written in the box it was typed in, an empty one dropped', () => {
+  const boxed = addText(drawing(), { x: 0, y: 0 }, 'reflux', {
+    box: {
+      fill: '#f0e44280',
+      padding: { top: 2, right: 4, bottom: 2, left: 4 },
+      radius: 0,
+    },
+  });
+  const empty = addText(drawing(), { x: 0, y: 0 }, 'reflux', { box: {} });
+
+  expect(boxed.objects[1]).toStrictEqual({
+    type: 'text',
+    id: 't5',
+    x: 0,
+    y: 0,
+    text: 'reflux',
+    box: {
+      fill: '#f0e44280',
+      padding: { top: 2, right: 4, bottom: 2, left: 4 },
+    },
+  });
+  expect(empty.objects[1]).toStrictEqual({
+    type: 'text',
+    id: 't5',
+    x: 0,
+    y: 0,
+    text: 'reflux',
+  });
+});
+
 test('a caption changed keeps only what differs from the defaults', () => {
   const written = addText(drawing(), { x: 0, y: 0 }, 'NaCl');
   const changed = updateText(written, 't5', {

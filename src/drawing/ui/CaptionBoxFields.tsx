@@ -1,5 +1,6 @@
-import { Button, FormGroup } from '@blueprintjs/core';
-import type { ReactElement } from 'react';
+import { FormGroup, Tab, Tabs } from '@blueprintjs/core';
+import type { ReactElement, ReactNode } from 'react';
+import { useId, useState } from 'react';
 
 import type { CaptionBox } from '../core/captionBoxes.ts';
 import {
@@ -8,17 +9,13 @@ import {
   changedCaptionBox,
 } from '../core/captionBoxes.ts';
 import type { DrawText, TextPatch } from '../core/captions.ts';
-import { PALETTE, joinColor, splitColor } from '../core/palette.ts';
 import type { Patching } from '../core/shared.ts';
 import { sharedValue } from '../core/shared.ts';
 
+import { CaptionBoxColorField } from './CaptionBoxColorField.tsx';
 import { CaptionPaddingFields } from './CaptionPaddingFields.tsx';
 import { DashSelect } from './DashSelect.tsx';
 import { SharedNumberInput } from './MixedFields.tsx';
-import { CustomColorButton, SwatchRow } from './SwatchRow.tsx';
-
-/** What a caption without that colour reads as. */
-const NONE = 'none';
 
 /** What {@link CaptionBoxFields} needs. */
 export interface CaptionBoxFieldsProps {
@@ -31,26 +28,55 @@ export interface CaptionBoxFieldsProps {
     /** The size of a caption without its own, in points. */
     captionSize: number;
   };
-  /** Called with the change every caption takes, worked out from each. */
-  onChange: (patch: Patching<TextPatch, DrawText>) => void;
+  /**
+   * Called with the change every caption takes, worked out from each.
+   * @param patch - The change.
+   * @param continued - True while a slider is dragged on: the change
+   * continues the last one, which a site keeps as one undo step.
+   */
+  onChange: (patch: Patching<TextPatch, DrawText>, continued?: boolean) => void;
+  /**
+   * Whether the colour picker and the dash menu open next to their buttons
+   * rather than at the end of the page, as they must inside a box that
+   * closes once the keys leave it: a caption being typed.
+   * @default false
+   */
+  inline?: boolean;
 }
 
+/** The two halves of a box, a tab each. */
+type BoxPart = 'fill' | 'border';
+
 /**
- * The box the captions selected are set in, as a text box is on a slide: the
- * background and the border, each none or a colour with its opacity, then,
- * once every caption has a border, its width and its dashes, and once every
- * one has a box, the corners and how far the box stands off the text: on the
- * sides and above and below, or on each side apart. A field the captions
- * differ on has nothing pressed or says "Mixed".
+ * The box the captions selected are set in, as a text box is on a slide, on
+ * two tabs of the same height, so the panel never moves as they are switched.
+ * Fill: none or a colour with its opacity on a slider, and how far the box
+ * stands off the text. Border: none or a colour with its opacity, its width
+ * and dashes, and the corners of the box. A field that does not apply yet, a
+ * padding before there is a box or a width before there is a border, is
+ * greyed out rather than taken away. The tab opened is the fill, or the
+ * border of captions that have one and no fill. A field the captions differ
+ * on has nothing pressed or says "Mixed".
  * @param props - See {@link CaptionBoxFieldsProps}.
  * @returns The fields.
  */
 export function CaptionBoxFields(props: CaptionBoxFieldsProps): ReactElement {
-  const { texts, style, onChange } = props;
-  const change = (patch: (box: CaptionBox) => Partial<CaptionBox>) => {
-    onChange((text) => ({
-      box: changedCaptionBox(text.box, patch(text.box ?? {})),
-    }));
+  const { texts, style, onChange, inline = false } = props;
+  const id = useId();
+  const [part, setPart] = useState<BoxPart>(() =>
+    texts.some((text) => text.box?.fill) ||
+    !texts.some((text) => text.box?.border)
+      ? 'fill'
+      : 'border',
+  );
+  const change = (
+    patch: (box: CaptionBox) => Partial<CaptionBox>,
+    continued = false,
+  ) => {
+    onChange(
+      (text) => ({ box: changedCaptionBox(text.box, patch(text.box ?? {})) }),
+      continued,
+    );
   };
   const boxed = texts.every((text) => text.box);
   const bordered = texts.every((text) => text.box?.border);
@@ -58,57 +84,99 @@ export function CaptionBoxFields(props: CaptionBoxFieldsProps): ReactElement {
     captionPadding(text.box ?? {}, text.size ?? style.captionSize);
   return (
     <>
-      <BoxColorFields
-        texts={texts}
-        name="Background"
-        none="No background"
-        read={(box) => box.fill}
-        onChange={(fill) => {
-          change((box) => ({ fill: fill(box.fill) }));
-        }}
-      />
-      <BoxColorFields
-        texts={texts}
-        name="Border"
-        none="No border"
-        read={(box) => box.border}
-        onChange={(border) => {
-          change((box) => ({ border: border(box.border) }));
-        }}
-      />
-      {bordered ? (
-        <>
-          <FormGroup label="Border width" labelInfo="pt">
-            <SharedNumberInput
-              size="small"
-              ariaLabel="Width of the border, in points"
-              objects={texts}
-              read={(text) => text.box?.borderWidth ?? style.lineWidth}
-              min={CAPTION_BOX_LIMITS.borderWidth.min}
-              max={CAPTION_BOX_LIMITS.borderWidth.max}
-              step={0.1}
-              onChange={(borderWidth) => {
-                change(() => ({ borderWidth }));
+      <FormGroup label="Box">
+        <Tabs
+          id={`caption-box-${id}`}
+          className="caption-box-fields__tabs"
+          selectedTabId={part}
+          onChange={(next) => {
+            setPart(next as BoxPart);
+          }}
+        >
+          <Tab id="fill" title="Fill" />
+          <Tab id="border" title="Border" />
+        </Tabs>
+      </FormGroup>
+      <div className="caption-box-fields__stack">
+        <BoxPartRows shown={part === 'fill'}>
+          <CaptionBoxColorField
+            texts={texts}
+            inline={inline}
+            name="Fill"
+            none="No fill"
+            read={(box) => box.fill}
+            onChange={(fill, continued) => {
+              change((box) => ({ fill: fill(box.fill) }), continued);
+            }}
+          />
+          <FormGroup label="Padding" disabled={!boxed}>
+            <CaptionPaddingFields
+              texts={texts}
+              disabled={!boxed}
+              paddingOf={paddingOf}
+              onChange={(sides) => {
+                onChange((text) => ({
+                  box: changedCaptionBox(text.box, {
+                    padding: { ...paddingOf(text), ...sides },
+                  }),
+                }));
               }}
             />
           </FormGroup>
-          <FormGroup label="Border dashes">
-            <DashSelect
-              label="Dashes of the border"
-              value={sharedValue(texts, (text) => text.box?.dashed ?? false)}
-              onChange={(dashed) => {
-                change(() => ({ dashed: dashed || undefined }));
-              }}
-            />
+        </BoxPartRows>
+        <BoxPartRows shown={part === 'border'}>
+          <CaptionBoxColorField
+            texts={texts}
+            inline={inline}
+            name="Border"
+            none="No border"
+            read={(box) => box.border}
+            onChange={(border, continued) => {
+              change((box) => ({ border: border(box.border) }), continued);
+            }}
+          />
+          <FormGroup label="Line" disabled={!bordered}>
+            <span className="caption-box-fields__row">
+              <SharedNumberInput
+                className="caption-box-fields__number"
+                size="small"
+                buttons={false}
+                disabled={!bordered}
+                ariaLabel="Width of the border, in points"
+                rightElement={<span>pt</span>}
+                objects={texts}
+                read={(text) => text.box?.borderWidth ?? style.lineWidth}
+                min={CAPTION_BOX_LIMITS.borderWidth.min}
+                max={CAPTION_BOX_LIMITS.borderWidth.max}
+                step={0.1}
+                onChange={(borderWidth) => {
+                  change(() => ({ borderWidth }));
+                }}
+              />
+              <span className="caption-box-fields__dashes">
+                <DashSelect
+                  usePortal={!inline}
+                  disabled={!bordered}
+                  label="Dashes of the border"
+                  value={sharedValue(
+                    texts,
+                    (text) => text.box?.dashed ?? false,
+                  )}
+                  onChange={(dashed) => {
+                    change(() => ({ dashed: dashed || undefined }));
+                  }}
+                />
+              </span>
+            </span>
           </FormGroup>
-        </>
-      ) : null}
-      {boxed ? (
-        <>
-          <FormGroup label="Corner radius" labelInfo="pt">
+          <FormGroup label="Corners" disabled={!boxed}>
             <SharedNumberInput
+              className="caption-box-fields__number"
               size="small"
+              buttons={false}
+              disabled={!boxed}
               ariaLabel="Radius of the box's corners, in points"
+              rightElement={<span>pt</span>}
               objects={texts}
               read={(text) => text.box?.radius ?? 0}
               min={CAPTION_BOX_LIMITS.radius.min}
@@ -119,116 +187,21 @@ export function CaptionBoxFields(props: CaptionBoxFieldsProps): ReactElement {
               }}
             />
           </FormGroup>
-          <CaptionPaddingFields
-            texts={texts}
-            paddingOf={paddingOf}
-            onChange={(sides) => {
-              onChange((text) => ({
-                box: changedCaptionBox(text.box, {
-                  padding: { ...paddingOf(text), ...sides },
-                }),
-              }));
-            }}
-          />
-        </>
-      ) : null}
+        </BoxPartRows>
+      </div>
     </>
   );
 }
 
-// A colour of the box: none, a colour of the palette at the opacity each
-// caption had, or any other with its own; then, once every caption has one,
-// its opacity.
-function BoxColorFields(props: {
-  texts: readonly DrawText[];
-  name: string;
-  none: string;
-  read: (box: CaptionBox) => string | undefined;
-  onChange: (
-    color: (previous: string | undefined) => string | undefined,
-  ) => void;
+// The rows of one tab, laid over those of the other so the taller sets the
+// height of both; the tab not shown keeps its room, out of sight and reach.
+function BoxPartRows(props: {
+  shown: boolean;
+  children: ReactNode;
 }): ReactElement {
-  const { texts, name, none, read, onChange } = props;
-  const colors = colorsOf(texts, read);
-  const hex = sharedValue(texts, (text) => {
-    const color = text.box ? read(text.box) : undefined;
-    return color ? splitColor(color).hex : NONE;
-  });
-  const lower = name.toLowerCase();
   return (
-    <>
-      <FormGroup label={name}>
-        <SwatchRow
-          label={name}
-          colors={PALETTE}
-          value={hex}
-          nameOf={(color) => `${name} in ${color.toLowerCase()}`}
-          clip
-          leading={
-            <Button
-              size="small"
-              variant="minimal"
-              icon="disable"
-              active={hex === NONE}
-              aria-label={none}
-              title={none}
-              onClick={() => {
-                onChange(() => undefined);
-              }}
-            />
-          }
-          custom={
-            <CustomColorButton
-              value={sharedValue(colors, (color) => color)}
-              presets={PALETTE.map((color) => color.value)}
-              label={`${name} in another colour, with its opacity`}
-              onPick={(color) => {
-                onChange(() => color);
-              }}
-            />
-          }
-          onPick={(color) => {
-            onChange((previous) =>
-              joinColor(color, previous ? splitColor(previous).opacity : 1),
-            );
-          }}
-        />
-      </FormGroup>
-      {colors.every(Boolean) ? (
-        <FormGroup label={`${name} opacity`} labelInfo="%">
-          <SharedNumberInput
-            size="small"
-            ariaLabel={`Opacity of the ${lower}, in percent`}
-            objects={colors}
-            read={percentOf}
-            min={5}
-            max={100}
-            step={5}
-            integer
-            onChange={(percent) => {
-              onChange((previous) =>
-                previous
-                  ? joinColor(splitColor(previous).hex, percent / 100)
-                  : undefined,
-              );
-            }}
-          />
-        </FormGroup>
-      ) : null}
-    </>
+    <div className="caption-box-fields__part" inert={!props.shown}>
+      {props.children}
+    </div>
   );
-}
-
-// One colour of every caption's box, undefined where it has none.
-function colorsOf(
-  texts: readonly DrawText[],
-  read: (box: CaptionBox) => string | undefined,
-): Array<string | undefined> {
-  const colors: Array<string | undefined> = [];
-  for (const text of texts) colors.push(text.box ? read(text.box) : undefined);
-  return colors;
-}
-
-function percentOf(color: string | undefined): number {
-  return Math.round((color ? splitColor(color).opacity : 1) * 100);
 }

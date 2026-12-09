@@ -52,3 +52,20 @@ test('a turned caption is a group turned about its anchor', () => {
 
   expect(html.startsWith('<g transform="rotate(90 10 20)">')).toBe(true);
 });
+
+test('a boxed caption is drawn over its box', () => {
+  const primitive = captionPrimitive(
+    { ...CAPTION, box: { fill: '#f0e44280', border: '#0072b2' } },
+    STYLE,
+  );
+  const html = renderToStaticMarkup(
+    <CaptionText caption={primitive} ink="#000000" />,
+  );
+  const rect = /<rect [^>]*>/.exec(html)?.[0] ?? '';
+
+  expect(html.indexOf('<rect')).toBeLessThan(html.indexOf('<text'));
+  expect(rect).toContain('fill="#f0e442"');
+  expect(rect).toContain('fill-opacity="0.5"');
+  expect(rect).toContain('stroke="#0072b2"');
+  expect(rect).toContain(`stroke-width="${STYLE.lineWidth}"`);
+});

@@ -77,9 +77,11 @@
 }
 
 /* The toolbar stays upright over the box, whichever way the text is turned,
-   and clear of the box a caption is set in, which reaches past the text. */
+   and clear of the box a caption is set in, which reaches past the text. It is
+   drawn over the text, so a menu it opens downwards covers the caption. */
 .caption-toolbar {
   position: absolute;
+  z-index: 1;
   bottom: calc(100% + 4px + var(--caption-box-top, 0px));
   left: 50%;
   width: max-content;
@@ -125,30 +127,39 @@
   border-left: 1px solid var(--border);
 }
 
-/* The symbol palette stands on the far side of the bar from the caption, so
-   the text it types into stays in view. It is as wide as the bar, in the
-   caption's font, one row to a group. */
-.caption-symbols {
+/* A panel of the bar, the symbols or the box, stands on the far side of the
+   bar from the caption, so the text it changes stays in view. It is at least
+   as wide as the bar. */
+.caption-toolbar__panel {
   position: absolute;
   bottom: calc(100% + 4px);
   left: 0;
   width: 100%;
   min-width: 18rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
-  gap: 2px;
   white-space: normal;
 }
 
-.caption-toolbar[data-below] .caption-symbols {
+.caption-toolbar[data-below] .caption-toolbar__panel {
   top: calc(100% + 4px);
   bottom: auto;
+}
+
+/* The symbols, in the caption's font, one row to a group. */
+.caption-symbols {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/* The box: a label, then its controls, one row each (`.form-rows`). */
+.caption-box-panel {
+  padding: 6px 8px;
 }
 
 .caption-symbols__group {

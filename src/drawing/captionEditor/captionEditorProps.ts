@@ -14,6 +14,11 @@ export interface CaptionEditorResult {
   family: string;
   /** Whether digits and charges are set by the chemical rules. */
   chemical: boolean;
+  /**
+   * The box it is set in, as the toolbar left it, undefined for none; only
+   * there when the editor offered the box (`editBox`).
+   */
+  box?: CaptionBox;
 }
 
 /** The box a caption is typed in, and where it is laid. */
@@ -67,6 +72,12 @@ export interface CaptionEditorProps {
    * @default undefined — the editor's own frame
    */
   box?: CaptionBox;
+  /**
+   * Whether the toolbar offers the box: background, border, corners and
+   * padding, drawn round the text as they are set and handed back with it.
+   * @default false
+   */
+  editBox?: boolean;
   /**
    * The drawing's line width, in points, which the border of `box` falls
    * back on.
