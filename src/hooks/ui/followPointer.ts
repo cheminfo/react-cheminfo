@@ -190,6 +190,9 @@ const ENDS = ['pointerup', 'pointercancel', 'lostpointercapture'] as const;
  * @param pointerId - The pointer.
  * @returns Whether it is a pointer event of that pointer.
  */
-function ofPointer(event: Event, pointerId: number): event is PointerEvent {
+export function ofPointer(
+  event: Event,
+  pointerId: number,
+): event is PointerEvent {
   return 'pointerId' in event && event.pointerId === pointerId;
 }

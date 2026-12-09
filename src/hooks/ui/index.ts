@@ -22,6 +22,8 @@ export {
   pastClickSlop,
   tryCapturePointer,
 } from './followPointer.ts';
+export type { PointerPressAt } from './followPressPastSlop.ts';
+export { followPressPastSlop } from './followPressPastSlop.ts';
 export type { KeyLayer } from './keyLayers.ts';
 export { addKeyLayer, offerKey, useKeyLayer } from './keyLayers.ts';
 export { isInteractiveTarget } from '../../panel/core/keyTargets.ts';
