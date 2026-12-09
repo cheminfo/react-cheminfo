@@ -580,6 +580,35 @@ export const CREDITS = [
     license: 'Apache-2.0',
   },
   {
+    id: 'particle-outlines',
+    name: 'particle-outlines',
+    href: 'https://git.fat.bb8.dev/cheminfo/particle-outlines',
+    own: true,
+    packageName: '@cheminfo/particle-outlines',
+    description:
+      'reads an electron micrograph with a network, tile by tile, and measures the outlines it draws.',
+    license: 'MIT',
+  },
+  {
+    id: 'particle-outlines-network',
+    name: 'particle-outlines-network',
+    href: 'https://git.fat.bb8.dev/cheminfo/particle-outlines',
+    own: true,
+    packageName: '@cheminfo/particle-outlines-network',
+    description:
+      'the network that draws the whole outline of every particle in an electron micrograph, also where they lie over each other.',
+    license: 'CC-BY-4.0',
+  },
+  {
+    id: 'rbush',
+    name: 'RBush',
+    href: 'https://github.com/mourner/rbush',
+    packageName: 'rbush',
+    description:
+      'the spatial index that finds which outlines lie near each other.',
+    license: 'MIT',
+  },
+  {
     id: 'arraybuffer-xml-parser',
     name: 'arraybuffer-xml-parser',
     href: 'https://www.npmjs.com/package/arraybuffer-xml-parser',
