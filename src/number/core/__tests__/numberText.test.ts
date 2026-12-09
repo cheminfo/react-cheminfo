@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+import { formatDecimal, formatInteger } from '../../../format/core/numbers.ts';
 import {
   isPartialNumber,
   numberText,
@@ -14,6 +15,79 @@ test('text reads as the number it spells, decimal comma included', () => {
   expect(readNumber(' -1.5e-3 ')).toBe(-0.0015);
   expect(readNumber('.5')).toBe(0.5);
   expect(readNumber('+7')).toBe(7);
+});
+
+test('thousands set apart are read, whatever sets them apart', () => {
+  for (const text of [
+    '1 234 567,5',
+    '1\u{A0}234\u{A0}567,5',
+    '1\u{202F}234\u{202F}567,5',
+    "1'234'567.5",
+    '1’234’567.5',
+    '1,234,567.5',
+    '1.234.567,5',
+  ]) {
+    expect(readNumber(text)).toBe(1_234_567.5);
+  }
+
+  expect(readNumber('1,000,000')).toBe(1_000_000);
+  expect(readNumber('1.000.000', true)).toBe(1_000_000);
+  expect(readNumber('1,000.5')).toBe(1000.5);
+  expect(readNumber('-1.000,5')).toBe(-1000.5);
+  expect(readNumber('12 345')).toBe(12_345);
+  expect(readNumber('1,234.5e3')).toBe(1_234_500);
+});
+
+test('one comma and three digits are a thousand on an English page only', () => {
+  expect(readNumber('1,000', false, 'en')).toBe(1000);
+  expect(readNumber('-12,345', true, 'en')).toBe(-12_345);
+  expect(readNumber('1,000e3', false, 'en')).toBe(1_000_000);
+
+  for (const language of ['fr', 'de', 'es', 'it', undefined] as const) {
+    expect(readNumber('1,000', false, language)).toBe(1);
+    expect(readNumber('400,123', false, language)).toBe(400.123);
+  }
+});
+
+test('what cannot be a thousand stays a decimal on an English page', () => {
+  expect(readNumber('0,200', false, 'en')).toBe(0.2);
+  expect(readNumber('1,0', false, 'en')).toBe(1);
+  expect(readNumber('1,2345', false, 'en')).toBe(1.2345);
+  expect(readNumber('1234,567', false, 'en')).toBe(1234.567);
+  expect(readNumber(',125', false, 'en')).toBe(0.125);
+});
+
+test('one point is a decimal point in every language', () => {
+  for (const language of ['en', 'fr', 'de', 'es', 'it'] as const) {
+    expect(readNumber('1.234', false, language)).toBe(1.234);
+  }
+});
+
+test('a number the page wrote is the number the box reads', () => {
+  for (const language of ['en', 'fr', 'de', 'es', 'it'] as const) {
+    for (const value of [12_345_678, 1234.5, -98_765.25]) {
+      const decimals = Number.isInteger(value) ? 0 : 2;
+
+      expect(
+        readNumber(formatDecimal(value, decimals, language), false, language),
+      ).toBe(value);
+    }
+  }
+
+  expect(readNumber(formatInteger(1234), true, 'en')).toBe(1234);
+  expect(readNumber(formatInteger(1234, 'fr'), true, 'fr')).toBe(1234);
+});
+
+test('groups of the wrong length, or of two kinds, are no number', () => {
+  for (const text of [
+    '1,23,456',
+    '1 23',
+    '1,234 567',
+    '1.234.56',
+    '0,123,456',
+  ]) {
+    expect(readNumber(text, false, 'en')).toBeUndefined();
+  }
 });
 
 test('text that is not a number yet reads as nothing', () => {
@@ -38,7 +112,10 @@ test('what can still become a number is not reported as a mistake', () => {
   for (const text of ['', '-', '+', '0.', '.', '1e', '1e-', '12', '0,']) {
     expect(isPartialNumber(text)).toBe(true);
   }
-  for (const text of ['0.2x', 'e', 'abc', '1..2', '--1']) {
+  for (const text of ['1,234,', '1,234,5', '1 234 56', '1,234.', '1.234,5e']) {
+    expect(isPartialNumber(text)).toBe(true);
+  }
+  for (const text of ['0.2x', 'e', 'abc', '1..2', '--1', '1,23,4']) {
     expect(isPartialNumber(text)).toBe(false);
   }
 });

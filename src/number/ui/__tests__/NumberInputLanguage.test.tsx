@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * A number box writes the decimal separator of the page's language, and reads
- * a comma or a point whatever the language.
+ * A number box writes the decimal separator of the page's language, reads a
+ * comma or a point whatever the language, and a thousand as the page writes it.
  */
 
 import { act, useState } from 'react';
@@ -67,6 +67,10 @@ function type(input: HTMLInputElement, text: string) {
   typeInto(input, text);
 }
 
+function leave(input: HTMLInputElement) {
+  input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+}
+
 test('a French box shows a decimal comma and reads one typed', () => {
   const input = render('fr');
 
@@ -109,4 +113,32 @@ test('a number shown as given follows the language, and text being typed stays',
 
   expect(input.value).toBe('0.');
   expect(committed).toHaveBeenLastCalledWith(0);
+});
+
+test('1,000 is a thousand on an English page, and the box says so when it is left', () => {
+  const input = render('en');
+
+  type(input, '1,00');
+
+  expect(committed).toHaveBeenLastCalledWith(1);
+
+  type(input, '1,000');
+
+  expect(committed).toHaveBeenLastCalledWith(1000);
+  expect(input.value).toBe('1,000');
+
+  act(() => leave(input));
+
+  expect(input.value).toBe('1000');
+  expect(committed).toHaveBeenCalledTimes(2);
+});
+
+test('1,000 is 1 on a French page', () => {
+  const input = render('fr');
+
+  type(input, '1,000');
+  act(() => leave(input));
+
+  expect(committed).toHaveBeenLastCalledWith(1);
+  expect(input.value).toBe('1,000');
 });
