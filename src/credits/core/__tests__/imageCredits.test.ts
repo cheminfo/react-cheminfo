@@ -19,6 +19,7 @@ const IMAGE_WORKS = [
   'slimsam',
   'particle-outlines',
   'particle-outlines-network',
+  'rbush',
   'arraybuffer-xml-parser',
 ] as const satisfies readonly CreditId[];
 
@@ -42,6 +43,7 @@ test('the image works are credited under the licences their authors chose', () =
     ['slimsam', 'Apache-2.0', false],
     ['particle-outlines', 'MIT', true],
     ['particle-outlines-network', 'CC-BY-4.0', true],
+    ['rbush', 'MIT', false],
     ['arraybuffer-xml-parser', 'MIT', true],
   ]);
   // A build lists them under these names, which are then not written twice.

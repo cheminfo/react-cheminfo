@@ -600,6 +600,15 @@ export const CREDITS = [
     license: 'CC-BY-4.0',
   },
   {
+    id: 'rbush',
+    name: 'RBush',
+    href: 'https://github.com/mourner/rbush',
+    packageName: 'rbush',
+    description:
+      'the spatial index that finds which outlines lie near each other.',
+    license: 'MIT',
+  },
+  {
     id: 'arraybuffer-xml-parser',
     name: 'arraybuffer-xml-parser',
     href: 'https://www.npmjs.com/package/arraybuffer-xml-parser',

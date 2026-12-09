@@ -315,6 +315,7 @@
   "credits.slimsam.description": "el modelo general y ligero que traza el contorno de cualquier objeto con un clic.",
   "credits.particle-outlines.description": "lee una micrografía electrónica con una red, tesela a tesela, y mide los contornos que traza.",
   "credits.particle-outlines-network.description": "la red que traza el contorno completo de cada partícula en una micrografía electrónica, también donde se superponen.",
+  "credits.rbush.description": "el índice espacial que encuentra qué contornos están cerca unos de otros.",
   "credits.arraybuffer-xml-parser.description": "lee el XML que lleva un archivo, como los metadatos de un OME-TIFF.",
   "credits.file-collection.description": "el lector que recoge los archivos, carpetas y archivos comprimidos que se sueltan.",
   "credits.zip-js.description": "los archivos ZIP que se leen y se escriben en el navegador.",
