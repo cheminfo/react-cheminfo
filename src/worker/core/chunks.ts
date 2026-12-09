@@ -129,12 +129,49 @@ export async function runInChunks<TItem>(
  * @returns When the thread has had its turn.
  */
 export function yieldToBrowser(): Promise<void> {
+  return takeTurn(readTurnScheduling());
+}
+
+/** The two ways a thread hands itself back, as a global scope offers them. */
+export interface TurnScheduling {
+  /** The scope's `MessageChannel`, when it has one. */
+  Channel: typeof MessageChannel | undefined;
+  /** The scope's `setTimeout`, when it has one. */
+  timeout: typeof setTimeout | undefined;
+}
+
+/**
+ * The scheduling the global scope offers now. A worker that strips its scope
+ * before it runs code it does not trust reads it first, while it is whole.
+ * @returns The scope's channel and timeout.
+ */
+export function readTurnScheduling(): TurnScheduling {
+  const scope = globalThis as {
+    MessageChannel?: typeof MessageChannel;
+    setTimeout?: typeof setTimeout;
+  };
+  return {
+    Channel: scope.MessageChannel,
+    timeout: scope.setTimeout?.bind(globalThis),
+  };
+}
+
+/**
+ * {@link yieldToBrowser} with the scheduling read earlier. A scope offering
+ * neither a channel nor a timeout resolves at once.
+ * @param scheduling - What {@link readTurnScheduling} returned.
+ * @returns When the thread has had its turn.
+ */
+export function takeTurn(scheduling: TurnScheduling): Promise<void> {
+  const { Channel, timeout } = scheduling;
   return new Promise((resolve) => {
-    if (typeof document !== 'undefined' && !document.hidden) {
-      setTimeout(resolve, 0);
+    const onScreen = typeof document !== 'undefined' && !document.hidden;
+    if (Channel === undefined || (onScreen && timeout !== undefined)) {
+      if (timeout === undefined) resolve();
+      else timeout(resolve, 0);
       return;
     }
-    const { port1, port2 } = new MessageChannel();
+    const { port1, port2 } = new Channel();
     port1.addEventListener(
       'message',
       () => {

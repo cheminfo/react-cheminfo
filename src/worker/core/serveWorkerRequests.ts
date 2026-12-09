@@ -1,6 +1,6 @@
 import { errorMessage } from '../../error/core/toError.ts';
 
-import { yieldToBrowser } from './chunks.ts';
+import { readTurnScheduling, takeTurn } from './chunks.ts';
 import { CancelledRequestError } from './errors.ts';
 import { HandOver } from './handOver.ts';
 import type {
@@ -59,7 +59,9 @@ export interface ServeWorkerRequestsOptions<TRequest, TResponse> {
  * message of a `cooperativeCancel` channel, and a `reportProgress` that posts
  * news the caller's `onProgress` receives. A job starts once the messages the
  * page sent before it have been read, so a request cancelled while the worker
- * was busy is answered with a cancellation and its handler never runs. A failure travels back as its
+ * was busy is answered with a cancellation and its handler never runs. The
+ * timers that wait for those messages are read when it is called, so a worker
+ * may strip its global scope afterwards. A failure travels back as its
  * message. A handler that knows its answer's buffers returns `handOver(answer,
  * buffers)`: the answer is posted with them handed over, and `transfer` is not
  * asked. Called in a module that the page also imports for its in-process
@@ -80,6 +82,7 @@ export function serveWorkerRequests<TRequest, TResponse, TProgress = never>(
   const scope = options.scope ?? dedicatedWorkerScope();
   if (scope === undefined) return false;
   const running = new Map<number, AbortController>();
+  const scheduling = readTurnScheduling();
 
   scope.addEventListener('message', (event) => {
     const message = event.data;
@@ -111,7 +114,7 @@ export function serveWorkerRequests<TRequest, TResponse, TProgress = never>(
 
     // A job starts once the messages already sent to the worker are read: a
     // request the page cancelled while the worker was busy never runs.
-    void yieldToBrowser()
+    void takeTurn(scheduling)
       .then(() => {
         if (controller.signal.aborted) {
           throw new CancelledRequestError(
