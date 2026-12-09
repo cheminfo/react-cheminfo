@@ -138,21 +138,38 @@ export interface TurnScheduling {
   Channel: typeof MessageChannel | undefined;
   /** The scope's `setTimeout`, when it has one. */
   timeout: typeof setTimeout | undefined;
+  /**
+   * `EventTarget`'s `addEventListener`, which a channel's ports inherit: a
+   * scope stripped down its prototype chain takes it from every port.
+   * @default the port's own
+   */
+  listen?: (
+    this: EventTarget,
+    type: 'message',
+    listener: () => void,
+    options: AddEventListenerOptions,
+  ) => void;
 }
 
 /**
  * The scheduling the global scope offers now. A worker that strips its scope
  * before it runs code it does not trust reads it first, while it is whole.
- * @returns The scope's channel and timeout.
+ * @returns The scope's channel, timeout and `addEventListener`.
  */
 export function readTurnScheduling(): TurnScheduling {
   const scope = globalThis as {
+    EventTarget?: typeof EventTarget;
     MessageChannel?: typeof MessageChannel;
     setTimeout?: typeof setTimeout;
   };
+  const events = scope.EventTarget?.prototype;
   return {
     Channel: scope.MessageChannel,
     timeout: scope.setTimeout?.bind(globalThis),
+    listen:
+      events &&
+      (Object.getOwnPropertyDescriptor(events, 'addEventListener')?.value as
+        TurnScheduling['listen'] | undefined),
   };
 }
 
@@ -163,7 +180,7 @@ export function readTurnScheduling(): TurnScheduling {
  * @returns When the thread has had its turn.
  */
 export function takeTurn(scheduling: TurnScheduling): Promise<void> {
-  const { Channel, timeout } = scheduling;
+  const { Channel, timeout, listen } = scheduling;
   return new Promise((resolve) => {
     const onScreen = typeof document !== 'undefined' && !document.hidden;
     if (Channel === undefined || (onScreen && timeout !== undefined)) {
@@ -172,14 +189,15 @@ export function takeTurn(scheduling: TurnScheduling): Promise<void> {
       return;
     }
     const { port1, port2 } = new Channel();
-    port1.addEventListener(
-      'message',
-      () => {
-        port1.close();
-        resolve();
-      },
-      { once: true },
-    );
+    const onMessage = () => {
+      port1.close();
+      resolve();
+    };
+    if (listen === undefined) {
+      port1.addEventListener('message', onMessage, { once: true });
+    } else {
+      listen.call(port1, 'message', onMessage, { once: true });
+    }
     port1.start();
     port2.postMessage(null);
   });

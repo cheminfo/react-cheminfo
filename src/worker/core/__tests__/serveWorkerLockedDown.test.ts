@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 
-import { yieldToBrowser } from '../chunks.ts';
+import { readTurnScheduling, takeTurn, yieldToBrowser } from '../chunks.ts';
 import { serveWorkerRequests } from '../serveWorkerRequests.ts';
 
 import { FakeScope } from './fakeScope.ts';
@@ -32,3 +32,24 @@ test('a scope with neither a channel nor a timeout still ends its turn', async (
     vi.unstubAllGlobals();
   }
 });
+
+test('a port stripped of what EventTarget gives it still ends its turn', async () => {
+  const scheduling = readTurnScheduling();
+
+  await expect(
+    takeTurn({ ...scheduling, Channel: StrippedChannel }),
+  ).resolves.toBeUndefined();
+});
+
+/**
+ * A channel whose ports lost what `EventTarget` gives them, as in a worker
+ * that strips its scope down the prototype chain.
+ */
+class StrippedChannel extends MessageChannel {
+  constructor() {
+    super();
+    for (const port of [this.port1, this.port2]) {
+      Object.defineProperty(port, 'addEventListener', { value: undefined });
+    }
+  }
+}
