@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-C0FnF6B9.js";import{h as t}from"./iframe-CmVoaes5.js";import{c as n,u as r}from"./classnames-D0sY1cJc.js";function i(e,t=[]){(0,a.useEffect)(()=>{r(`production`)||e()},t)}var a;function o(){return(o=e((()=>{a=t(),n()})))()}export{i as n,o as t};
