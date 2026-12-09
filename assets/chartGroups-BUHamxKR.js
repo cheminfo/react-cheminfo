@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-C0FnF6B9.js";function t(e,t,n){let r=e?.[t];if(r===void 0||!Number.isFinite(r))return-1;let i=Math.trunc(r);return i<0||i>=n?-1:i}function n(){return(n=e((()=>{})))()}export{n,t};
