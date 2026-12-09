@@ -131,3 +131,24 @@ test('English is the list of keys a catalog declares', () => {
   // messages a loop walks is the English one.
   expect(read.declares('toString')).toBe(false);
 });
+
+test('only the numbers a message names are written', () => {
+  const written: number[] = [];
+  const counted = new MessageCatalog({
+    id: 'test',
+    repository: 'cheminfo/test',
+    directory: 'src/locales',
+    source: { 'charge.passed': 'Pass {charge} C' },
+    formatNumber: (value) => {
+      written.push(value);
+      return value.toFixed(1);
+    },
+  });
+
+  expect(
+    counted.translate('charge.passed', 'en', {
+      values: { charge: 2, mass: 7, unit: 'g' },
+    }),
+  ).toBe('Pass 2.0 C');
+  expect(written).toStrictEqual([2]);
+});

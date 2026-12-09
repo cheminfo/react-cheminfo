@@ -96,7 +96,6 @@ export class MessageCatalog<TKey extends string = string> {
     options: TranslateOptions = {},
   ): string {
     const { fallback = key, values } = options;
-    const written = this.#written(values, language);
     const read = this.resolvedKey(key, language, values);
     const english = this.source.messages;
     const session = messageSession();
@@ -104,16 +103,16 @@ export class MessageCatalog<TKey extends string = string> {
       // A key the catalog does not declare is not the translator's to edit:
       // marking it would offer them a message that lives nowhere.
       if (ownMessage(english, read) === undefined) {
-        return fill(fallback, written);
+        return this.#fill(fallback, values, language);
       }
-      return session.format(this.id, read, written);
+      return session.format(this.id, read, this.#written(values, language));
     }
     const translated = this.#loaded.get(language);
     const message =
       (translated === undefined ? undefined : ownMessage(translated, read)) ??
       ownMessage(english, read) ??
       fallback;
-    return fill(message, written);
+    return this.#fill(message, values, language);
   }
 
   /**
@@ -210,6 +209,24 @@ export class MessageCatalog<TKey extends string = string> {
     return written ? branch : other;
   }
 
+  // The message with each placeholder it names filled, a number written as the
+  // catalog writes numbers. Only the values it names are read: a page may hand
+  // over hundreds of them with every message.
+  #fill(
+    message: string,
+    values: MessageValues | undefined,
+    language: Language,
+  ): string {
+    if (values === undefined) return message;
+    return message.replaceAll(PLACEHOLDER, (match, name: string) => {
+      if (!Object.hasOwn(values, name)) return match;
+      const value = values[name];
+      return typeof value === 'number'
+        ? this.#formatNumber(value, language)
+        : String(value);
+    });
+  }
+
   // The values with every number written as the catalog writes numbers.
   #written(
     values: MessageValues | undefined,
@@ -226,10 +243,3 @@ export class MessageCatalog<TKey extends string = string> {
 }
 
 const PLACEHOLDER = /\{(?<name>\w+)\}/g;
-
-function fill(message: string, values: MessageValues | undefined): string {
-  if (values === undefined) return message;
-  return message.replaceAll(PLACEHOLDER, (match, name: string) =>
-    Object.hasOwn(values, name) ? String(values[name]) : match,
-  );
-}
