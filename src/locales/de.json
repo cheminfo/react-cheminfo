@@ -1293,5 +1293,10 @@
   "editor.palette.tooltip.drawing": "{name}: auf die Zeichnung ziehen oder anklicken und dann auf die Zeichnung klicken. Ein Doppelklick fügt es sofort hinzu.",
   "editor.palette.gestures.bench": "Auf die Arbeitsfläche ziehen oder anklicken und dann auf die Arbeitsfläche klicken. Ein Doppelklick fügt es sofort hinzu.",
   "editor.palette.gestures.figure": "Auf die Abbildung ziehen oder anklicken und dann auf die Abbildung klicken. Ein Doppelklick fügt es sofort hinzu.",
-  "editor.palette.gestures.drawing": "Auf die Zeichnung ziehen oder anklicken und dann auf die Zeichnung klicken. Ein Doppelklick fügt es sofort hinzu."
+  "editor.palette.gestures.drawing": "Auf die Zeichnung ziehen oder anklicken und dann auf die Zeichnung klicken. Ein Doppelklick fügt es sofort hinzu.",
+  "symbols.group.greek": "Griechische Buchstaben",
+  "symbols.group.greekCapitals": "Griechische Großbuchstaben",
+  "symbols.group.signs": "Zeichen",
+  "symbols.group.arrows": "Pfeile",
+  "symbols.hint": "Im Text wird \\alpha beim Tippen zu α. Beim Darüberfahren zeigt jede Taste ihren Befehl."
 }

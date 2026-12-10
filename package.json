@@ -122,6 +122,7 @@
     "openchemlib": "^9.25.0",
     "prosemirror-commands": "^1.7.2",
     "prosemirror-history": "^1.5.1",
+    "prosemirror-inputrules": "^1.7.0",
     "prosemirror-keymap": "^1.2.3",
     "prosemirror-model": "^1.25.12",
     "prosemirror-state": "^1.4.4",

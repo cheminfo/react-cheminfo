@@ -13,6 +13,7 @@ import { IS_MAC } from '../core/platform.ts';
 
 import { captionSchema } from './captionSchema.ts';
 import { selectionHasLatinLetter } from './captionSymbols.ts';
+import { symbolInput } from './symbolInput.ts';
 
 /** The sizes a run grows and shrinks through, in points. */
 const SIZE_STEPS = [
@@ -140,8 +141,12 @@ export function captionSelectionStyle(
 }
 
 /**
- * The keys and the history of a caption being typed. The modifier is the one
- * the rest of the editor reads, so a shortcut does what its label says.
+ * The keys and the history of a caption being typed.
+ *
+ * - The modifier is the one the rest of the editor reads, so a shortcut does
+ *   what its label says.
+ * - A symbol typed by its LaTeX name becomes the symbol: `\alpha` → α
+ *   (`symbolInput`).
  * @param base - The size of the caption, for the size steps.
  * @returns The plugins.
  */
@@ -151,6 +156,8 @@ export function captionKeys(base: number): Plugin[] {
   const grow = stepCaptionSize(1, base);
   const shrink = stepCaptionSize(-1, base);
   return [
+    // Before the base keymap, which would take Backspace from the undo.
+    ...symbolInput(),
     history(),
     keymap({
       [`${mod}-a`]: selectAll,

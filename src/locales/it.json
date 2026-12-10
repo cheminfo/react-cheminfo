@@ -1293,5 +1293,10 @@
   "editor.palette.tooltip.drawing": "{name}: trascinalo sul disegno, oppure fai clic su di esso e poi sul disegno. Un doppio clic lo aggiunge subito.",
   "editor.palette.gestures.bench": "Trascinalo sul banco di lavoro, oppure fai clic su di esso e poi sul banco di lavoro. Un doppio clic lo aggiunge subito.",
   "editor.palette.gestures.figure": "Trascinalo sulla figura, oppure fai clic su di esso e poi sulla figura. Un doppio clic lo aggiunge subito.",
-  "editor.palette.gestures.drawing": "Trascinalo sul disegno, oppure fai clic su di esso e poi sul disegno. Un doppio clic lo aggiunge subito."
+  "editor.palette.gestures.drawing": "Trascinalo sul disegno, oppure fai clic su di esso e poi sul disegno. Un doppio clic lo aggiunge subito.",
+  "symbols.group.greek": "Lettere greche",
+  "symbols.group.greekCapitals": "Maiuscole greche",
+  "symbols.group.signs": "Segni",
+  "symbols.group.arrows": "Frecce",
+  "symbols.hint": "Digita \\alpha nel testo e diventa α. Passa il puntatore su un tasto per vederne il comando."
 }

@@ -1293,5 +1293,10 @@
   "editor.palette.tooltip.drawing": "{name}: drag it onto the drawing, or click it and then the drawing. Double-click adds it at once.",
   "editor.palette.gestures.bench": "Drag it onto the bench, or click it and then the bench. Double-click adds it at once.",
   "editor.palette.gestures.figure": "Drag it onto the figure, or click it and then the figure. Double-click adds it at once.",
-  "editor.palette.gestures.drawing": "Drag it onto the drawing, or click it and then the drawing. Double-click adds it at once."
+  "editor.palette.gestures.drawing": "Drag it onto the drawing, or click it and then the drawing. Double-click adds it at once.",
+  "symbols.group.greek": "Greek letters",
+  "symbols.group.greekCapitals": "Greek capitals",
+  "symbols.group.signs": "Signs",
+  "symbols.group.arrows": "Arrows",
+  "symbols.hint": "Type \\alpha in the text and it becomes α. Hover a key for its command."
 }

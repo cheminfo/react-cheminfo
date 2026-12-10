@@ -5,7 +5,6 @@ import { expect, test } from 'vitest';
 import { captionSelectionStyle } from '../captionCommands.ts';
 import { captionDocument, captionText } from '../captionSchema.ts';
 import {
-  CAPTION_SYMBOLS,
   greekCaptionSelection,
   insertCaptionSymbol,
 } from '../captionSymbols.ts';
@@ -59,13 +58,4 @@ test('a selection with no Latin letter is left as it is', () => {
   expect(captionSelectionStyle(state, 10).latin).toBe(false);
   expect(greekCaptionSelection(state)).toBe(false);
   expect(greekCaptionSelection(opened('ab', 1, 1))).toBe(false);
-});
-
-test('the palette offers each character once', () => {
-  const symbols = CAPTION_SYMBOLS.flatMap((group) =>
-    group.symbols.map(({ symbol }) => symbol),
-  );
-
-  expect(symbols).toHaveLength(56);
-  expect(new Set(symbols).size).toBe(56);
 });

@@ -1293,5 +1293,10 @@
   "editor.palette.tooltip.drawing": "{name} : faites glisser l’élément sur le dessin, ou cliquez dessus puis sur le dessin. Un double-clic l’ajoute aussitôt.",
   "editor.palette.gestures.bench": "Faites glisser la pièce sur la paillasse, ou cliquez dessus puis sur la paillasse. Un double-clic l’ajoute aussitôt.",
   "editor.palette.gestures.figure": "Faites glisser l’élément sur la figure, ou cliquez dessus puis sur la figure. Un double-clic l’ajoute aussitôt.",
-  "editor.palette.gestures.drawing": "Faites glisser l’élément sur le dessin, ou cliquez dessus puis sur le dessin. Un double-clic l’ajoute aussitôt."
+  "editor.palette.gestures.drawing": "Faites glisser l’élément sur le dessin, ou cliquez dessus puis sur le dessin. Un double-clic l’ajoute aussitôt.",
+  "symbols.group.greek": "Lettres grecques",
+  "symbols.group.greekCapitals": "Majuscules grecques",
+  "symbols.group.signs": "Signes",
+  "symbols.group.arrows": "Flèches",
+  "symbols.hint": "Tapez \\alpha dans le texte et il devient α. Survolez une touche pour voir sa commande."
 }

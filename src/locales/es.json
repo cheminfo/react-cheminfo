@@ -1293,5 +1293,10 @@
   "editor.palette.tooltip.drawing": "{name}: arrástrelo al dibujo, o haga clic en él y luego en el dibujo. Un doble clic lo añade al instante.",
   "editor.palette.gestures.bench": "Arrástrelo a la mesa de trabajo, o haga clic en él y luego en la mesa de trabajo. Un doble clic lo añade al instante.",
   "editor.palette.gestures.figure": "Arrástrelo a la figura, o haga clic en él y luego en la figura. Un doble clic lo añade al instante.",
-  "editor.palette.gestures.drawing": "Arrástrelo al dibujo, o haga clic en él y luego en el dibujo. Un doble clic lo añade al instante."
+  "editor.palette.gestures.drawing": "Arrástrelo al dibujo, o haga clic en él y luego en el dibujo. Un doble clic lo añade al instante.",
+  "symbols.group.greek": "Letras griegas",
+  "symbols.group.greekCapitals": "Mayúsculas griegas",
+  "symbols.group.signs": "Signos",
+  "symbols.group.arrows": "Flechas",
+  "symbols.hint": "Escriba \\alpha en el texto y se convierte en α. Pase el puntero sobre una tecla para ver su comando."
 }

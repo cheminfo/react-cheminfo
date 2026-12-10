@@ -2,9 +2,10 @@ import { Button } from '@blueprintjs/core';
 import type { Command } from 'prosemirror-state';
 import type { ReactElement } from 'react';
 
+import { SymbolGrid } from '../../symbols/ui/SymbolGrid.tsx';
+
 import { keepCaret } from './captionPanels.ts';
 import {
-  CAPTION_SYMBOLS,
   greekCaptionSelection,
   insertCaptionSymbol,
 } from './captionSymbols.ts';
@@ -25,9 +26,9 @@ export interface CaptionSymbolPaletteProps {
 
 /**
  * The toolbar's symbol button, and the palette it opens on the far side of
- * the toolbar from the caption: Greek letters, signs and arrows typed at the
- * caret, and the Symbol font's way of making the selected letters Greek. The
- * caret stays in the text while the palette is used.
+ * the toolbar from the caption: the Symbol font's way of making the selected
+ * letters Greek, then the family's symbol keys (`SymbolGrid`), typed at the
+ * caret. The caret stays in the text while the palette is used.
  * @param props - The caption's font and selection, and how to change it.
  * @returns The button, and the palette while it is open.
  */
@@ -72,29 +73,11 @@ export function CaptionSymbolPalette(
               run(greekCaptionSelection, true);
             }}
           />
-          {CAPTION_SYMBOLS.map((group) => (
-            <div
-              key={group.name}
-              className="caption-symbols__group"
-              role="group"
-              aria-label={group.name}
-            >
-              {group.symbols.map(({ symbol, name }) => (
-                <Button
-                  key={symbol}
-                  className="caption-symbols__symbol"
-                  size="small"
-                  variant="minimal"
-                  text={symbol}
-                  aria-label={name}
-                  title={name}
-                  onClick={() => {
-                    run(insertCaptionSymbol(symbol), true);
-                  }}
-                />
-              ))}
-            </div>
-          ))}
+          <SymbolGrid
+            onPick={(symbol) => {
+              run(insertCaptionSymbol(symbol), true);
+            }}
+          />
         </div>
       ) : null}
     </>
