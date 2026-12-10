@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.158.2](https://github.com/cheminfo/react-cheminfo/compare/v0.158.1...v0.158.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **worker:** take a turn where a stripped scope took addEventListener from every port ([961e06a](https://github.com/cheminfo/react-cheminfo/commit/961e06a7a1e8104338dd9c228eed73f3a631247d))
+
 ## [0.158.1](https://github.com/cheminfo/react-cheminfo/compare/v0.158.0...v0.158.1) (2026-12-09)
 
 
