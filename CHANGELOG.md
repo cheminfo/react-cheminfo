@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.159.0](https://github.com/cheminfo/react-cheminfo/compare/v0.158.2...v0.159.0) (2026-12-10)
+
+
+### Features
+
+* type symbols by their LaTeX name, and share the symbol palette ([6173d12](https://github.com/cheminfo/react-cheminfo/commit/6173d12e3b7addf1edb6364488c51484b5a6d680))
+
 ## [0.158.2](https://github.com/cheminfo/react-cheminfo/compare/v0.158.1...v0.158.2) (2026-12-09)
 
 
