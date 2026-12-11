@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.160.0](https://github.com/cheminfo/react-cheminfo/compare/v0.159.0...v0.160.0) (2026-12-11)
+
+
+### Features
+
+* put Clear last in the editor file bar, at its right end ([1a29eb0](https://github.com/cheminfo/react-cheminfo/commit/1a29eb0668fa793b2db527c3094c58755087aab9))
+
 ## [0.159.0](https://github.com/cheminfo/react-cheminfo/compare/v0.158.2...v0.159.0) (2026-12-10)
 
 
