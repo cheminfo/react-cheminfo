@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-C0FnF6B9.js";import{h as t}from"./iframe-CnKMLWA-.js";import{n,t as r}from"./useResizeObserver-BLu3LmxS.js";function i(e,t={}){let[r,i]=(0,a.useState)(o);return n(e,e=>{i(t=>t.width===e.width&&t.height===e.height?t:e)},t),r}var a,o;function s(){return(s=e((()=>{a=t(),r(),o={width:0,height:0}})))()}export{i as n,s as t};
