@@ -5,6 +5,7 @@
 
 import type { ReactElement } from 'react';
 
+import { roundCoordinate as round } from '../core/geometry.ts';
 import { splitColor } from '../core/palette.ts';
 import { lineLayout, scriptShift, spanSize } from '../render/captionRuns.ts';
 import { captionTransform } from '../render/captions.ts';
@@ -26,7 +27,8 @@ export interface CaptionTextProps {
 /**
  * A caption, as live SVG: one text element per line, its runs set in their
  * size, weight, slant and script shift, a charge over its count, over the
- * box it is set in, turned about its anchor. A compound number carries `data-cheminfo-ref` and
+ * box it is set in, turned about its anchor. Every number is kept to a
+ * hundredth of a point, as the saved figure writes it. A compound number carries `data-cheminfo-ref` and
  * `data-cheminfo-row`, as in a saved figure.
  * @param props - See {@link CaptionTextProps}.
  * @returns The lines.
@@ -50,10 +52,10 @@ export function CaptionText(props: CaptionTextProps): ReactElement {
           return line.length === 0 ? null : (
             <text
               key={key}
-              x={caption.x + layout.offset}
-              y={baseline}
+              x={round(caption.x + layout.offset)}
+              y={round(baseline)}
               textAnchor={layout.anchor}
-              fontSize={caption.size}
+              fontSize={round(caption.size)}
               fontFamily={caption.family}
               fill={ink}
               stroke="none"
@@ -71,9 +73,9 @@ export function CaptionText(props: CaptionTextProps): ReactElement {
                   return (
                     <tspan
                       key={spanKey}
-                      dx={dx === 0 ? undefined : dx}
-                      dy={dy === 0 ? undefined : dy}
-                      fontSize={size === caption.size ? undefined : size}
+                      dx={dx === 0 ? undefined : round(dx)}
+                      dy={dy === 0 ? undefined : round(dy)}
+                      fontSize={size === caption.size ? undefined : round(size)}
                       fontWeight={span.bold ? 'bold' : undefined}
                       fontStyle={span.italic ? 'italic' : undefined}
                     >
@@ -97,18 +99,20 @@ function CaptionBoxRect(props: { box: CaptionBoxPrimitive }): ReactElement {
   const stroke = box.stroke ? splitColor(box.stroke) : undefined;
   return (
     <rect
-      x={box.rect.x}
-      y={box.rect.y}
-      width={box.rect.width}
-      height={box.rect.height}
-      rx={box.radius > 0 ? box.radius : undefined}
-      ry={box.radius > 0 ? box.radius : undefined}
+      x={round(box.rect.x)}
+      y={round(box.rect.y)}
+      width={round(box.rect.width)}
+      height={round(box.rect.height)}
+      rx={box.radius > 0 ? round(box.radius) : undefined}
+      ry={box.radius > 0 ? round(box.radius) : undefined}
       fill={fill?.hex ?? 'none'}
-      fillOpacity={fill && fill.opacity < 1 ? fill.opacity : undefined}
+      fillOpacity={fill && fill.opacity < 1 ? round(fill.opacity) : undefined}
       stroke={stroke?.hex ?? 'none'}
-      strokeWidth={stroke ? box.lineWidth : undefined}
-      strokeOpacity={stroke && stroke.opacity < 1 ? stroke.opacity : undefined}
-      strokeDasharray={box.dash?.join(' ')}
+      strokeWidth={stroke ? round(box.lineWidth) : undefined}
+      strokeOpacity={
+        stroke && stroke.opacity < 1 ? round(stroke.opacity) : undefined
+      }
+      strokeDasharray={box.dash?.map(round).join(' ')}
       strokeLinecap={dashCap(box)}
     />
   );

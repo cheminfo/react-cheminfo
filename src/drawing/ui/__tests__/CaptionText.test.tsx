@@ -29,6 +29,19 @@ test('a one-line caption is the text element a saved figure writes', () => {
   expect(html).toBe(`<g>${captionMarkup(primitive, '#000000')}</g>`);
 });
 
+test('a caption off the grid, with a script, keeps the numbers a saved figure writes', () => {
+  const primitive = captionPrimitive(
+    { ...CAPTION, x: 10.123456, y: 20.987654, text: 'H2O, Fe3+' },
+    STYLE,
+  );
+  const html = renderToStaticMarkup(
+    <CaptionText caption={primitive} ink="#000000" />,
+  );
+
+  expect(html).toBe(`<g>${captionMarkup(primitive, '#000000')}</g>`);
+  expect(html).not.toMatch(/\d\.\d{3}/);
+});
+
 test('each line is a text element of its own, the empty one left out', () => {
   const primitive = captionPrimitive(
     { ...CAPTION, text: 'Heat\n\nStir' },
