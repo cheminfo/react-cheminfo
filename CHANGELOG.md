@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.161.0](https://github.com/cheminfo/react-cheminfo/compare/v0.160.0...v0.161.0) (2026-12-11)
+
+
+### Features
+
+* export GradientDef, one gradient drawn as React elements ([c15a979](https://github.com/cheminfo/react-cheminfo/commit/c15a979724cba59f19b00720379f6ed36283d8dd))
+
+
+### Bug Fixes
+
+* keep CaptionText's numbers to a hundredth, as a saved figure writes them ([f27e9f2](https://github.com/cheminfo/react-cheminfo/commit/f27e9f239e5af79c4213ef74a703557f0b4ffe89))
+
 ## [0.160.0](https://github.com/cheminfo/react-cheminfo/compare/v0.159.0...v0.160.0) (2026-12-11)
 
 
