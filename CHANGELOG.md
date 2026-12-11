@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.162.1](https://github.com/cheminfo/react-cheminfo/compare/v0.162.0...v0.162.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* keep the Figure button level with the rest of the editor bar ([bd2cc8d](https://github.com/cheminfo/react-cheminfo/commit/bd2cc8dad8acf26fee399afe8df9990da665eed0))
+
 ## [0.162.0](https://github.com/cheminfo/react-cheminfo/compare/v0.161.0...v0.162.0) (2026-12-11)
 
 
