@@ -205,10 +205,13 @@ export function NumberInput(props: NumberInputProps): ReactElement {
       className={[Classes.NUMERIC_INPUT, className].filter(Boolean).join(' ')}
     >
       {box}
+      {/* The arrows in the box step too, so Tab goes from box to box: with
+          no focus ring, a stop on a stepper looks like a Tab doing nothing. */}
       <ButtonGroup className={`${Classes.FIXED} no-print`} vertical>
         <Button
           icon="chevron-up"
           size={size}
+          tabIndex={-1}
           aria-label={t('number.increment')}
           disabled={
             disabled ||
@@ -219,6 +222,7 @@ export function NumberInput(props: NumberInputProps): ReactElement {
         <Button
           icon="chevron-down"
           size={size}
+          tabIndex={-1}
           aria-label={t('number.decrement')}
           disabled={
             disabled ||
