@@ -135,7 +135,8 @@ export interface EditorFileBarProps<D> {
    */
   remove?: EditorRemove | null;
   /**
-   * The button taking everything away; null for none.
+   * The button taking everything away, last in the bar at its right end, on
+   * every editor; null for none.
    * @default null
    */
   clear?: EditorClear | null;
@@ -160,7 +161,8 @@ export interface EditorFileBarProps<D> {
    */
   afterRemove?: ReactNode;
   /**
-   * What the right end of the bar holds: the settings gear, plate's New plate.
+   * What the right of the bar holds before Clear: the settings gear, plate's
+   * New plate.
    * @default undefined
    */
   end?: ReactNode;
@@ -180,9 +182,10 @@ export interface EditorFileBarProps<D> {
  * The bar above an editor's figure, as on every editor of the family: open a
  * figure saved from the site, save it — Ctrl+S where the visitor chose the
  * first time, Save as with a name and a place — take it as a picture, undo and
- * redo, take the selection or everything away. A site passes what it holds
- * and the buttons of its own, each in its slot; the groups are divided by a
- * rule, and an empty group leaves none.
+ * redo, take the selection away, and, last at the right end of the bar, take
+ * everything away. A site passes what it holds and the buttons of its own,
+ * each in its slot; the groups are divided by a rule, and an empty group
+ * leaves none.
  * @param props - See {@link EditorFileBarProps}.
  * @returns The bar, and the dialog Save as opens.
  */
@@ -247,8 +250,11 @@ export function EditorFileBar<D>(props: EditorFileBarProps<D>): ReactElement {
     beforeRemove,
     remove ? <RemoveButton key="remove" remove={remove} /> : null,
     afterRemove,
-    clear ? <ClearButton key="clear" clear={clear} empty={empty} /> : null,
   ]);
+  const ends = filled([end]);
+  const clears = clear
+    ? [<ClearButton key="clear" clear={clear} empty={empty} />]
+    : [];
   return (
     <div
       className={joinClassNames('editor-file-bar no-print', className)}
@@ -256,10 +262,10 @@ export function EditorFileBar<D>(props: EditorFileBarProps<D>): ReactElement {
       aria-label={t('editor.fileBar.label')}
     >
       {separated([files, steps, edits], <Divider />)}
-      {end === undefined || end === null ? null : (
+      {ends.length === 0 && clears.length === 0 ? null : (
         <>
           <span className="editor-file-bar__spacer" />
-          {end}
+          {separated([ends, clears], <Divider />)}
         </>
       )}
       {saving.dialog}

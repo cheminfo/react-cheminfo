@@ -121,6 +121,7 @@ test('the bar of a bench: files, history and edits, each group under a rule', ()
     '|',
     'Delete the selection',
     'Group',
+    '→',
     'Clear the bench',
   ]);
 
@@ -162,6 +163,27 @@ test('every slot lands in its place, and the end is pushed right', () => {
   ]);
 });
 
+test('Clear is the last item, after the end, under a rule of its own', () => {
+  show({
+    history: HISTORY,
+    clear: CLEAR,
+    end: <Button aria-label="Settings" />,
+  });
+
+  expect(items()).toStrictEqual([
+    'Open',
+    'Save as…',
+    'Save this figure — SVG',
+    '|',
+    'Undo',
+    'Redo',
+    '→',
+    'Settings',
+    '|',
+    'Clear the bench',
+  ]);
+});
+
 test('a bar with no history and no edits draws no rule', () => {
   show({ end: <Button aria-label="New plate" /> });
 
@@ -183,7 +205,7 @@ test('a lesson’s figure offers neither Open nor Save as, and no leading rule',
 test('an empty figure greys Save as and Clear, and shows no picture', () => {
   show({ empty: true, clear: CLEAR });
 
-  expect(items()).toStrictEqual(['Open', 'Save as…', '|', 'Clear the bench']);
+  expect(items()).toStrictEqual(['Open', 'Save as…', '→', 'Clear the bench']);
 
   const saveAs = [...host.querySelectorAll('button')].find(
     (button) => button.textContent === 'Save as…',

@@ -2711,7 +2711,8 @@ panel, so a site passes what it holds and writes none of them:
 
 The bar's groups — files, history, edits — are divided by a rule, and a slot
 (`afterOpen`, `afterHistory`, `beforeRemove`, `afterRemove`, `end`) takes a
-site's own buttons in its place. `<EditorFolderPanel>` lays out the place line,
+site's own buttons in its place. Clear is the bar's last item, at its right
+end after `end`, grey on every site. `<EditorFolderPanel>` lays out the place line,
 drafts, folder, saved documents and examples with the save, backup and search
 row above them; `<EditorPanelStack>` and `<EditorPanelRail>` wire the panels to
 the site's panel state, and `<PageSetupPanel>` is the first of them. A palette
