@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.162.2](https://github.com/cheminfo/react-cheminfo/compare/v0.162.1...v0.162.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* end the editor bar's left run with Clear, not the right end ([1858831](https://github.com/cheminfo/react-cheminfo/commit/1858831f1e30a412ca3773bfa94ded7c9a58ee37))
+
 ## [0.162.1](https://github.com/cheminfo/react-cheminfo/compare/v0.162.0...v0.162.1) (2026-12-11)
 
 
