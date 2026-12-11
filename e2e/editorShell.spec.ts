@@ -71,6 +71,28 @@ test('a click takes a palette entry in hand, a double click adds it at once', as
   ).toBeVisible();
 });
 
+test('the Figure button stands level with the rest of the file bar', async ({
+  page,
+}) => {
+  await openStory(page, 'editor-editorshell--bench');
+  await page
+    .getByRole('button', { name: 'Add a spring', exact: true })
+    .dblclick();
+  const bar = page.getByRole('toolbar', { name: 'File', exact: true });
+  await expect(
+    bar.getByRole('button', { name: 'Figure', exact: true }),
+  ).toBeVisible();
+  // A fraction of a pixel more under one button makes the bar, and every
+  // pane under it, end on a fraction of a pixel.
+  const tops = await bar.locator('button').evaluateAll((buttons) => {
+    const read = new Set<number>();
+    for (const button of buttons) read.add(button.getBoundingClientRect().top);
+    return [...read];
+  });
+
+  expect(tops).toHaveLength(1);
+});
+
 test('Enter on a focused palette entry adds it at once', async ({ page }) => {
   await openStory(page, 'editor-editorshell--bench');
   const mass = page.getByRole('button', { name: 'Add a mass', exact: true });

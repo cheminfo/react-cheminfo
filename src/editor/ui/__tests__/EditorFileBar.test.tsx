@@ -129,7 +129,10 @@ test('the bar of a bench: files, history and edits, each group under a rule', ()
 
   expect(bar?.getAttribute('aria-label')).toBe('File');
   expect(bar?.className).toBe('editor-file-bar no-print');
-  expect(host.querySelector('[data-testid="figure-download"]')).not.toBeNull();
+  // A wrapper around it would stand on a line of text, taller than the bar.
+  expect(
+    host.querySelector('[data-testid="figure-download"]')?.parentElement,
+  ).toBe(bar);
 });
 
 test('every slot lands in its place, and the end is pushed right', () => {

@@ -72,17 +72,6 @@ export function FigureMenuButton(props: FigureMenuButtonProps): ReactElement {
     fileName: typeof fileName === 'string' ? fileName : opened,
   });
 
-  const button = (
-    <Button
-      size={size}
-      variant="minimal"
-      icon="media"
-      text={t('download.figure')}
-      title={wrapButton ? undefined : (label ?? t('download.saveThisFigure'))}
-      disabled={disabled}
-      data-testid={testId}
-    />
-  );
   return (
     <>
       <PopoverNext
@@ -94,9 +83,26 @@ export function FigureMenuButton(props: FigureMenuButtonProps): ReactElement {
           figure.setOpen(next);
         }}
         content={figure.panel}
-      >
-        {wrapButton ? wrapButton(button) : button}
-      </PopoverNext>
+        // The button is the target itself: a wrapping span would stand on a
+        // line of text, a fraction of a pixel taller than the bar's buttons.
+        renderTarget={({ isOpen: shown, ...target }) => {
+          const button = (
+            <Button
+              {...target}
+              size={size}
+              variant="minimal"
+              icon="media"
+              text={t('download.figure')}
+              title={
+                wrapButton ? undefined : (label ?? t('download.saveThisFigure'))
+              }
+              disabled={disabled}
+              data-testid={testId}
+            />
+          );
+          return wrapButton ? wrapButton(button) : button;
+        }}
+      />
       {figure.portal}
     </>
   );
