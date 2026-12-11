@@ -3,8 +3,8 @@ import type { ReactElement, ReactNode } from 'react';
 
 import { ConfirmButton } from '../../confirm/ui/ConfirmButton.tsx';
 import { sanitizeFileName } from '../../download/core/sanitizeFileName.ts';
-import type { FigureDownloadProps } from '../../download/ui/FigureDownload.tsx';
-import { FigureDownload } from '../../download/ui/FigureDownload.tsx';
+import type { FigureMenuButtonProps } from '../../download/ui/FigureMenuButton.tsx';
+import { FigureMenuButton } from '../../download/ui/FigureMenuButton.tsx';
 import { OpenFigureButton } from '../../host/ui/OpenFigureButton.tsx';
 import type { OpenFigureOptions } from '../../host/ui/useOpenFigure.tsx';
 import { useChromeT } from '../../i18n/ui/useT.ts';
@@ -88,11 +88,11 @@ export interface EditorFileBarProps<D> {
    */
   onWorkspace?: OpenFigureOptions['onWorkspace'];
   /**
-   * The picture button: what it writes and how; null for none.
+   * The Figure button, as on draw: what it writes and how; null for none.
    * `fileName` defaults to the document's name, else `stem`, and
    * `defaultFormat` to `svg`.
    */
-  download: Partial<FigureDownloadProps> | null;
+  download: FigureMenuButtonProps | null;
   /**
    * Whether the picture button is shown now.
    * @default !empty
@@ -235,8 +235,9 @@ export function EditorFileBar<D>(props: EditorFileBarProps<D>): ReactElement {
       />
     ) : null,
     download !== null && downloadShown ? (
-      <FigureDownload
+      <FigureMenuButton
         key="picture"
+        size="small"
         fileName={fileName}
         defaultFormat="svg"
         {...download}

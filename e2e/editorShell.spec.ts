@@ -67,7 +67,7 @@ test('a click takes a palette entry in hand, a double click adds it at once', as
   await expect(page.getByText('1 pieces', { exact: true })).toBeVisible();
   await expect(spring).not.toHaveClass(/\bbp6-active\b/);
   await expect(
-    page.getByRole('button', { name: 'Save this figure — SVG', exact: true }),
+    page.getByRole('button', { name: 'Figure', exact: true }),
   ).toBeVisible();
 });
 

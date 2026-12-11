@@ -1,10 +1,8 @@
-import { Button, PopoverNext } from '@blueprintjs/core';
 import type { ReactElement } from 'react';
-import { useState } from 'react';
 
 import { dpiScale, figureDpi } from '../../download/core/figureDpi.ts';
 import type { FigureSvg } from '../../download/core/figureSvg.ts';
-import { useFigureDownload } from '../../download/ui/useFigureDownload.tsx';
+import { FigureMenuButton } from '../../download/ui/FigureMenuButton.tsx';
 
 /** What {@link FigureButton} is given. */
 export interface FigureButtonProps {
@@ -37,44 +35,18 @@ export interface FigureButtonProps {
  * @returns The button and its panel.
  */
 export function FigureButton(props: FigureButtonProps): ReactElement {
-  const { disabled, writeFigure, dpi, onDpi, wrapButton = unwrapped } = props;
-  const [fileName, setFileName] = useState('drawing');
-  const figure = useFigureDownload({
-    writeFigure,
-    fileName,
-    unit: 'dpi',
-    defaultScale: dpiScale(dpi),
-    onScaleChange: (scale) => {
-      onDpi(figureDpi(scale));
-    },
-  });
-
+  const { disabled, writeFigure, fileName, dpi, onDpi, wrapButton } = props;
   return (
-    <>
-      <PopoverNext
-        isOpen={figure.isOpen}
-        placement="bottom-start"
-        disabled={disabled}
-        onInteraction={(next) => {
-          if (next) setFileName(props.fileName());
-          figure.setOpen(next);
-        }}
-        content={figure.panel}
-      >
-        {wrapButton(
-          <Button
-            variant="minimal"
-            icon="media"
-            text="Figure"
-            disabled={disabled}
-          />,
-        )}
-      </PopoverNext>
-      {figure.portal}
-    </>
+    <FigureMenuButton
+      disabled={disabled}
+      writeFigure={writeFigure}
+      fileName={fileName}
+      unit="dpi"
+      defaultScale={dpiScale(dpi)}
+      onScaleChange={(scale) => {
+        onDpi(figureDpi(scale));
+      }}
+      wrapButton={wrapButton}
+    />
   );
-}
-
-function unwrapped(button: ReactElement): ReactElement {
-  return button;
 }

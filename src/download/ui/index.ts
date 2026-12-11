@@ -11,6 +11,8 @@ export type { FigureDownloadProps } from './FigureDownload.tsx';
 export { FigureDownload } from './FigureDownload.tsx';
 export type { FigureDownloadPanelProps } from './FigureDownloadPanel.tsx';
 export { FigureDownloadPanel } from './FigureDownloadPanel.tsx';
+export type { FigureMenuButtonProps } from './FigureMenuButton.tsx';
+export { FigureMenuButton } from './FigureMenuButton.tsx';
 export type { FigureSizing } from './FigureSizeRows.tsx';
 export type { FigureRenderer } from './useFigureRedraw.tsx';
 export { useDocumentFigure } from './useDocumentFigure.tsx';

@@ -114,7 +114,7 @@ test('the bar of a bench: files, history and edits, each group under a rule', ()
   expect(items()).toStrictEqual([
     'Open',
     'Save as…',
-    'Save this figure — SVG',
+    'Figure',
     '|',
     'Undo',
     'Redo',
@@ -150,7 +150,7 @@ test('every slot lands in its place, and the end is pushed right', () => {
     'Open',
     'Import data',
     'Save as…',
-    'Save this figure — SVG',
+    'Figure',
     '|',
     'Undo',
     'Redo',
@@ -173,7 +173,7 @@ test('Clear is the last item, after the end, under a rule of its own', () => {
   expect(items()).toStrictEqual([
     'Open',
     'Save as…',
-    'Save this figure — SVG',
+    'Figure',
     '|',
     'Undo',
     'Redo',
@@ -190,7 +190,7 @@ test('a bar with no history and no edits draws no rule', () => {
   expect(items()).toStrictEqual([
     'Open',
     'Save as…',
-    'Save this figure — SVG',
+    'Figure',
     '→',
     'New plate',
   ]);
@@ -221,7 +221,7 @@ test('an empty figure greys Save as and Clear, and shows no picture', () => {
 test('the picture can be shown while the figure is empty, or not at all', () => {
   show({ empty: true, downloadShown: true });
 
-  expect(items()).toStrictEqual(['Open', 'Save as…', 'Save this figure — SVG']);
+  expect(items()).toStrictEqual(['Open', 'Save as…', 'Figure']);
 
   show({ download: null });
 
