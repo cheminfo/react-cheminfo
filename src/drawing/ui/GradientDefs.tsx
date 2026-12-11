@@ -21,35 +21,45 @@ export function GradientDefs(props: { scene: Scene }): ReactElement | null {
   if (paints.length === 0) return null;
   return (
     <defs>
-      {paints.map((paint) => {
-        const id = gradientId(paint);
-        return paint.kind === 'linear' ? (
-          <linearGradient
-            key={id}
-            id={id}
-            gradientUnits="userSpaceOnUse"
-            x1={paint.from.x}
-            y1={paint.from.y}
-            x2={paint.to.x}
-            y2={paint.to.y}
-          >
-            <Stops paint={paint} />
-          </linearGradient>
-        ) : (
-          <radialGradient
-            key={id}
-            id={id}
-            gradientUnits="userSpaceOnUse"
-            cx={0}
-            cy={0}
-            r={1}
-            gradientTransform={radialTransform(paint)}
-          >
-            <Stops paint={paint} />
-          </radialGradient>
-        );
-      })}
+      {paints.map((paint) => (
+        <GradientDef key={gradientId(paint)} paint={paint} />
+      ))}
     </defs>
+  );
+}
+
+/**
+ * One gradient, as the saved file writes it, for a shape drawn on its own
+ * that `<PathView>` fills with it. Put it in a `<defs>`.
+ * @param props - The gradient.
+ * @param props.paint - The gradient, as a path primitive carries it.
+ * @returns The `<linearGradient>` or `<radialGradient>`.
+ */
+export function GradientDef(props: { paint: GradientPaint }): ReactElement {
+  const { paint } = props;
+  const id = gradientId(paint);
+  return paint.kind === 'linear' ? (
+    <linearGradient
+      id={id}
+      gradientUnits="userSpaceOnUse"
+      x1={paint.from.x}
+      y1={paint.from.y}
+      x2={paint.to.x}
+      y2={paint.to.y}
+    >
+      <Stops paint={paint} />
+    </linearGradient>
+  ) : (
+    <radialGradient
+      id={id}
+      gradientUnits="userSpaceOnUse"
+      cx={0}
+      cy={0}
+      r={1}
+      gradientTransform={radialTransform(paint)}
+    >
+      <Stops paint={paint} />
+    </radialGradient>
   );
 }
 

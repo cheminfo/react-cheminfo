@@ -48,7 +48,7 @@ export type { FrameMarksProps } from './FrameMarks.tsx';
 export { FrameMarks } from './FrameMarks.tsx';
 export type { FullscreenStageProps } from '../../shared/ui/FullscreenStage.tsx';
 export { FullscreenStage } from '../../shared/ui/FullscreenStage.tsx';
-export { GradientDefs } from './GradientDefs.tsx';
+export { GradientDef, GradientDefs } from './GradientDefs.tsx';
 export type { GraphicFieldsProps } from './GraphicFields.tsx';
 export { GraphicFields } from './GraphicFields.tsx';
 export type {
