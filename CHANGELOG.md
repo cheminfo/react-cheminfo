@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.162.0](https://github.com/cheminfo/react-cheminfo/compare/v0.161.0...v0.162.0) (2026-12-11)
+
+
+### Features
+
+* open the figure panel of every editor bar from draw's Figure button ([a4694c2](https://github.com/cheminfo/react-cheminfo/commit/a4694c2aad87637f84b839f8a03d9a5c97c3f4bf))
+
+
+### Bug Fixes
+
+* keep NumberInput's steppers out of the tab order ([30b4a23](https://github.com/cheminfo/react-cheminfo/commit/30b4a23f7d26bd254e185b0e10d30d86f3238c86))
+
 ## [0.161.0](https://github.com/cheminfo/react-cheminfo/compare/v0.160.0...v0.161.0) (2026-12-11)
 
 
