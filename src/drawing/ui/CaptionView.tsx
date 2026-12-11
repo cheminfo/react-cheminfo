@@ -10,9 +10,10 @@ import { memo } from 'react';
 
 import { pointsAttribute } from '../core/boxes.ts';
 import type { DrawText } from '../core/captions.ts';
-import { captionMarkup } from '../render/captionMarkup.ts';
 import { captionCorners, captionPrimitive } from '../render/captions.ts';
 import type { DrawingStyle } from '../render/style.ts';
+
+import { CaptionText } from './CaptionText.tsx';
 
 /** Props of {@link CaptionView}. */
 export interface CaptionViewProps {
@@ -78,11 +79,7 @@ function CaptionDrawing(props: CaptionViewProps): ReactElement | null {
         fill="transparent"
         stroke="none"
       />
-      <g
-        dangerouslySetInnerHTML={{
-          __html: captionMarkup(primitive, caption.color ?? style.color),
-        }}
-      />
+      <CaptionText caption={primitive} ink={caption.color ?? style.color} />
     </g>
   );
 }
