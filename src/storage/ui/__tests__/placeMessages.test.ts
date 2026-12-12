@@ -56,3 +56,22 @@ test('a move that wrote every document says where', () => {
     intent: 'success',
   });
 });
+
+test('a move that failed names the documents it left behind before it', () => {
+  expect(
+    moveMessage(
+      {
+        kind: 'failed',
+        count: 0,
+        name: 'Spring',
+        message: 'disk full',
+        refused: ['Pulley'],
+      },
+      t,
+      lists,
+    ),
+  ).toStrictEqual({
+    text: 'Spring could not be written (disk full), so it stays in this browser. Pulley stays in this browser: its picture would not open it here again, so no file was written. Open it, then save it on this computer.',
+    intent: 'danger',
+  });
+});

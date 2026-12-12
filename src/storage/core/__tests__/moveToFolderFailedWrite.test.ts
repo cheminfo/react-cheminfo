@@ -54,20 +54,20 @@ test.each<[string, FailingWrite]>([
   },
 );
 
-test('a file that takes the name while the figure is drawn is not the move’s to take away when its write fails', async () => {
+test('a file that takes the name while the figure is drawn stays as it is, when the write under the next name fails', async () => {
   const files = new Map<string, Blob | string>();
   const { store, kept } = memoryStore([PLAN]);
-  // Another tab saves "Plan" in the same folder while this one draws.
+  // Another tab saves "Plan" in the same folder while this one draws it.
   const drawnSlowly: SaveFormat<string> = {
     ...TEXT,
     write: (text, parts, name) => {
-      files.set(name, 'Plan, saved from another tab');
+      if (files.size === 0) files.set(name, 'Plan, saved from another tab');
       return TEXT.write(text, parts, name);
     },
   };
 
   const outcome = await moveToFolder({
-    folder: folderOn(files, { 'Plan.notes.txt': 'write' }),
+    folder: folderOn(files, { 'Plan (2).notes.txt': 'write' }),
     store,
     format: drawnSlowly,
     file: cell<DocumentFile<string> | null>(null),

@@ -76,24 +76,39 @@ export function moveMessage(
     return { text: t('documents.saveInFolderUnavailable'), intent: 'danger' };
   }
   if (outcome.kind === 'failed') {
-    const { name, message, missingFolder } = outcome;
+    const { name, message, missingFolder, refused = [] } = outcome;
     const text =
       missingFolder === undefined
         ? t('place.moveFailed', { name, message })
         : t('folder.gone', { folder: missingFolder });
-    return { text, intent: 'danger' };
+    return {
+      text:
+        refused.length === 0 ? text : `${text} ${stayed(refused, t, lists)}`,
+      intent: 'danger',
+    };
   }
   const moved = t('place.moved', {
     count: String(outcome.count),
     folder: pathLabel(outcome.folder),
   });
   if (outcome.kind === 'moved') return { text: moved, intent: 'success' };
-  const { count, names } = outcome;
-  const stayed =
-    names.length === 1
-      ? t('place.moveRefused', { name: names[0] ?? '' })
-      : t('place.moveRefusedMany', { names: lists.names(names) });
-  return { text: count > 0 ? `${moved} ${stayed}` : stayed, intent: 'danger' };
+  const left = stayed(outcome.names, t, lists);
+  return {
+    text: outcome.count > 0 ? `${moved} ${left}` : left,
+    intent: 'danger',
+  };
+}
+
+// The documents a move left in the browser, their files not opening them here
+// again.
+function stayed(
+  names: readonly string[],
+  t: Translate,
+  lists: ListFormatters,
+): string {
+  return names.length === 1
+    ? t('place.moveRefused', { name: names[0] ?? '' })
+    : t('place.moveRefusedMany', { names: lists.names(names) });
 }
 
 function pathLabel(folders: readonly string[]): string {

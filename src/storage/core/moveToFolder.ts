@@ -14,6 +14,11 @@ import {
 } from './folderChecks.ts';
 import type { SiteFolder } from './siteFolderTypes.ts';
 
+// How many names a document is drawn under before the move gives up, when
+// another tab keeps taking the one picked.
+const NAME_ATTEMPTS = 3;
+const NAME_TAKEN = 'taken';
+
 /** What moving documents out of this browser did. */
 export type MoveOutcome =
   | {
@@ -56,6 +61,12 @@ export type MoveOutcome =
        * @default undefined — the folder is there
        */
       missingFolder?: string;
+      /**
+       * The ones before it left in the browser, by the name each is saved
+       * under, because their files would not have opened them here again.
+       * @default [] — none was
+       */
+      refused?: readonly string[];
     };
 
 /** What {@link moveToFolder} moves, and where. */
@@ -127,6 +138,7 @@ export async function moveToFolder<D>(
       count,
       ...failure,
       ...(missing === undefined ? {} : { missingFolder: missing }),
+      ...(refused.length === 0 ? {} : { refused }),
     };
   }
   const root = await folder.current();
@@ -138,15 +150,37 @@ export async function moveToFolder<D>(
 
 // Write one document as a file of the folder, under a name no file takes yet,
 // then forget it in the browser. What would not read back as the document is
-// never written, and the document stays: `undefined` says so. A file made and
-// then not written, on a full disk, is taken away again; one that took the
-// name while the document was drawn, from another tab, is not this move's.
+// never written, and the document stays: `undefined` says so.
 async function moveOne<D>(
   directory: FileSystemDirectoryHandle,
   document: SavedDocument<D>,
   format: SaveFormat<D>,
   store: SavedDocuments<D>,
 ): Promise<FileSystemFileHandle | undefined> {
+  let written: Awaited<ReturnType<typeof writeUnderFreeName>> = NAME_TAKEN;
+  for (let attempt = 0; attempt < NAME_ATTEMPTS; attempt++) {
+    // eslint-disable-next-line no-await-in-loop -- a name another tab took while the document was drawn is tried again, in turn
+    written = await writeUnderFreeName(directory, document, format);
+    if (written !== NAME_TAKEN) break;
+  }
+  if (written === NAME_TAKEN) {
+    throw new Error(
+      `each free name was taken while ${document.name} was drawn`,
+    );
+  }
+  if (written !== undefined) await store.remove(document.id);
+  return written;
+}
+
+// The name is written into the file, so it is picked before the document is
+// drawn. A name another tab took meanwhile is never written over: the move
+// draws the document again under the next free one. A file made and then not
+// written, on a full disk, is taken away again.
+async function writeUnderFreeName<D>(
+  directory: FileSystemDirectoryHandle,
+  document: SavedDocument<D>,
+  format: SaveFormat<D>,
+): Promise<FileSystemFileHandle | undefined | typeof NAME_TAKEN> {
   const name = await freeFileName(
     directory,
     fileStem(document.name),
@@ -154,15 +188,14 @@ async function moveOne<D>(
   );
   const content = await format.write(document.data, undefined, name);
   if (!(await holdsDocument(format, content, document.data))) return undefined;
-  const made = !(await holdsEntry(directory, name));
+  if (await holdsEntry(directory, name)) return NAME_TAKEN;
   const handle = await directory.getFileHandle(name, { create: true });
   try {
     await writeFile(handle, () => Promise.resolve(content));
   } catch (error) {
-    if (made) await removeUnwrittenFile(directory, name);
+    await removeUnwrittenFile(directory, name);
     throw error;
   }
-  await store.remove(document.id);
   return handle;
 }
 
