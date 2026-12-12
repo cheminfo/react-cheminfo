@@ -60,6 +60,7 @@ async function show(
   file: DocumentFile<string> | null,
   live: string,
   saver = fakeSaver(),
+  untitled = 'Orbitals',
 ): Promise<HTMLElement> {
   await act(async () => {
     root.render(
@@ -67,7 +68,7 @@ async function show(
         saver={saver}
         file={file}
         live={live}
-        untitled="Orbitals"
+        untitled={untitled}
         notify={vi.fn()}
       />,
     );
@@ -86,6 +87,12 @@ test('a document saved nowhere says so, and that it is a draft', async () => {
   expect(line.title).toBe(
     'Saved nowhere yet. This browser keeps it as a draft, so it comes back after a reload, but only here: save it to keep it.',
   );
+});
+
+test('a draft whose name reads empty is called Untitled', async () => {
+  const line = await show(null, '', fakeSaver(), '');
+
+  expect(line.textContent).toBe('UntitledNot saved · a draft in this browser');
 });
 
 test('a file of the folder names the folders it is in', async () => {

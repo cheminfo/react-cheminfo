@@ -31,7 +31,8 @@ export interface DocumentPlaceLineProps<D> {
    */
   live: D | undefined;
   /**
-   * What a document never saved is called, e.g. its title.
+   * What a document never saved is called, e.g. its title; an empty one reads
+   * as no name at all.
    * @default "Untitled"
    */
   untitled?: ReactNode;
@@ -69,7 +70,7 @@ export function DocumentPlaceLine<D>(
   const kind = placeKind(place);
   const changed = file !== null && live !== undefined && file.saved !== live;
   const name =
-    place.kind === 'draft' ? (untitled ?? t('drafts.untitled')) : place.name;
+    place.kind === 'draft' ? named(untitled, t('drafts.untitled')) : place.name;
   const detail = changed
     ? `${placeDetail(place, t)} ${t('place.changedDetail')}`
     : placeDetail(place, t);
@@ -144,4 +145,9 @@ function PlaceAction(props: {
       onClick={props.onClick}
     />
   );
+}
+
+// A name given, or the default where it is missing or empty.
+function named(given: ReactNode, fallback: string): ReactNode {
+  return given === '' ? fallback : (given ?? fallback);
 }
