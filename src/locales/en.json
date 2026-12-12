@@ -1213,6 +1213,8 @@
   "place.saveOnComputer": "Save on this computer…",
   "place.moved": "Moved to {folder} on this computer: {count}.",
   "place.moveFailed": "{name} could not be written ({message}), so it stays in this browser.",
+  "place.moveRefused": "{name} stays in this browser: its picture would not open it here again, so no file was written. Open it, then save it on this computer.",
+  "place.moveRefusedMany": "{names} stay in this browser: their pictures would not open them here again, so no file was written. Open each, then save it on this computer.",
   "drafts.failed": "Your work could not be kept in this browser ({message}). Save it to a file.",
   "drafts.unreadable": "That draft could not be read.",
   "drafts.heldElsewhere": "That document is open in another tab.",

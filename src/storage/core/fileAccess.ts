@@ -8,6 +8,8 @@
 
 import { isAbortError } from '../../error/core/abort.ts';
 
+import { holdsEntry } from './folderChecks.ts';
+
 /** A kind of file a picker offers. */
 export interface PickerType {
   /** What the picker calls it. */
@@ -212,22 +214,6 @@ export async function freeFileName(
     if (!(await holdsEntry(folder, name))) return name;
   }
   return `${stem} ${Date.now()}${extension}`;
-}
-
-async function holdsEntry(
-  folder: FileSystemDirectoryHandle,
-  name: string,
-): Promise<boolean> {
-  try {
-    await folder.getFileHandle(name);
-    return true;
-  } catch (error) {
-    if (!(error instanceof DOMException)) throw error;
-    if (error.name === 'NotFoundError') return false;
-    // A folder under that name is not free either.
-    if (error.name === 'TypeMismatchError') return true;
-    throw error;
-  }
 }
 
 function pickers(): FilePickers {

@@ -1213,6 +1213,8 @@
   "place.saveOnComputer": "Guardar en este ordenador…",
   "place.moved": "Movidos a {folder} en este ordenador: {count}.",
   "place.moveFailed": "No se pudo escribir {name} ({message}), así que se queda en este navegador.",
+  "place.moveRefused": "{name} se queda en este navegador: su imagen no lo volvería a abrir aquí, así que no se escribió ningún archivo. Ábralo y luego guárdelo en este ordenador.",
+  "place.moveRefusedMany": "{names} se quedan en este navegador: sus imágenes no los volverían a abrir aquí, así que no se escribió ningún archivo. Ábralos uno a uno y luego guárdelos en este ordenador.",
   "drafts.failed": "Su trabajo no se pudo guardar en este navegador ({message}). Guárdelo en un archivo.",
   "drafts.unreadable": "Ese borrador no se pudo leer.",
   "drafts.heldElsewhere": "Ese documento está abierto en otra pestaña.",

@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { useCallback } from 'react';
 
 import { useAsync } from '../../hooks/ui/useAsync.ts';
+import { useLists } from '../../i18n/ui/useLists.ts';
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import type { DocumentFile } from '../core/documentFile.ts';
 import type { DocumentPlace } from '../core/documentPlace.ts';
@@ -57,6 +58,7 @@ export function DocumentPlaceLine<D>(
 ): ReactElement {
   const { saver, file, live, untitled, notify, compact = false } = props;
   const t = useChromeT();
+  const lists = useLists();
   const version = useFolderVersion(saver.folder);
   const load = useCallback(
     () => documentPlace(file, saver.folder),
@@ -76,7 +78,7 @@ export function DocumentPlaceLine<D>(
   function move(): void {
     if (savedId === undefined) return;
     void saver.moveToFolder([savedId]).then((outcome) => {
-      const message = moveMessage(outcome, t);
+      const message = moveMessage(outcome, t, lists);
       if (message) notify(message.text, message.intent);
     });
   }

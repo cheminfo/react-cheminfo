@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { ConfirmButton } from '../../confirm/ui/ConfirmButton.tsx';
 import { formatRelativeTime } from '../../format/core/relativeTime.ts';
 import { useAsync } from '../../hooks/ui/useAsync.ts';
+import { listFormatters } from '../../i18n/core/listFormatters.ts';
 import { useLanguage } from '../../i18n/ui/useLanguage.ts';
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import { matchesNeedle } from '../../panel/core/textFilter.ts';
@@ -105,7 +106,11 @@ export function SavedDocumentsSection<TData>(
             title={t('documents.moveAllTooltip')}
             onClick={() => {
               void saver.moveToFolder().then((outcome) => {
-                const message = moveMessage(outcome, t);
+                const message = moveMessage(
+                  outcome,
+                  t,
+                  listFormatters(language),
+                );
                 if (message) notify?.(message.text, message.intent);
               });
             }}

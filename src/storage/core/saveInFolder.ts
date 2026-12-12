@@ -3,7 +3,11 @@ import { errorMessage } from '../../error/core/toError.ts';
 import { isKeptAs } from './documentSaverNames.ts';
 import type { SaveOutcome } from './documentSaverTypes.ts';
 import { freeFileName } from './fileAccess.ts';
-import { missingFolder } from './folderChecks.ts';
+import {
+  holdsEntry,
+  missingFolder,
+  removeUnwrittenFile,
+} from './folderChecks.ts';
 import type { SiteFolder } from './siteFolderTypes.ts';
 
 /** What {@link saveInFolder} writes, and where. */
@@ -25,8 +29,10 @@ export interface SaveInFolderOptions {
 /**
  * Save a document as a file of the site's folder: under the name asked for
  * when it is free, is the document's own file, or was said to be replaced,
- * else numbered beside it. A folder that is no longer on this computer is
- * named in the failure, since no name could ever be written there.
+ * else numbered beside it. A file made for it and then not written, on a full
+ * disk, is taken away again; a file written over never is. A folder that is
+ * no longer on this computer is named in the failure, since no name could
+ * ever be written there.
  * @param options - See {@link SaveInFolderOptions}.
  * @returns What was done; `undefined` when this browser keeps no folder.
  */
@@ -44,8 +50,15 @@ export async function saveInFolder(
       replace || (await isKeptAs(kept, directory, wanted))
         ? wanted
         : await freeFileName(directory, stem, extension);
+    // Only a file this save makes is taken away when its write fails, and a
+    // name the dialog said is taken may still be free: its file is in another
+    // format, or has gone since.
+    const made = !(await holdsEntry(directory, name));
     const handle = await directory.getFileHandle(name, { create: true });
     outcome = await write(handle);
+    if (outcome.kind !== 'saved' && made) {
+      await removeUnwrittenFile(directory, name);
+    }
     folder.changed();
     if (outcome.kind === 'saved') {
       return name === wanted

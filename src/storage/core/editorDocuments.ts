@@ -59,8 +59,16 @@ export interface EditorDocumentsOptions<D> {
   shown?: () => void;
   /** Say something to the visitor, in the status line. */
   notify: (text: string, intent?: 'success' | 'danger') => void;
-  /** The figure on the page, as the SVG that opens here again. */
-  figure: () => Promise<string>;
+  /**
+   * The figure of the document it is given, as the SVG that opens here again,
+   * carrying that document as its `data`. It must draw that document, not the
+   * page: a move to this computer writes every document saved in this browser
+   * through it, and keeps in the browser any whose figure does not carry it.
+   * @param document - The document to draw: the one on screen for Save, a
+   * saved one for a move.
+   * @returns The SVG.
+   */
+  figure: (document: D) => Promise<string>;
   /**
    * The name a new file is offered under, before its extension.
    * @default 'figure'
@@ -153,7 +161,12 @@ export function createEditorDocuments<D>(
   });
   const saver = createDocumentSaver<D>({
     site,
-    formats: figureSaveFormats<D>({ site, figure }),
+    formats: figureSaveFormats<D>({
+      site,
+      figure,
+      // An editor's figure carries its document as its data, as it is.
+      documentOf: (states) => states.data?.value as D | undefined,
+    }),
     document: () => {
       const document = onScreen.peek();
       return isEmpty(document) ? undefined : document;

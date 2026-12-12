@@ -1,10 +1,17 @@
+import equal from 'fast-deep-equal';
+
 import { errorMessage } from '../../error/core/toError.ts';
 
 import type { SavedDocument, SavedDocuments } from './createSavedDocuments.ts';
 import type { Cell, DocumentFile } from './documentFile.ts';
 import type { SaveFormat } from './documentSaverTypes.ts';
 import { freeFileName, writeFile } from './fileAccess.ts';
-import { fileStem, missingFolder } from './folderChecks.ts';
+import {
+  fileStem,
+  holdsEntry,
+  missingFolder,
+  removeUnwrittenFile,
+} from './folderChecks.ts';
 import type { SiteFolder } from './siteFolderTypes.ts';
 
 /** What moving documents out of this browser did. */
@@ -15,6 +22,20 @@ export type MoveOutcome =
       count: number;
       /** The folder they went to, the chosen one first. */
       folder: readonly string[];
+    }
+  /**
+   * Some would not have read back from the file made for them — a figure of
+   * the page on screen rather than of the document — so no file was written
+   * for them and they stay in the browser; the others moved.
+   */
+  | {
+      kind: 'refused';
+      /** How many documents are now files of the folder. */
+      count: number;
+      /** The folder the others went to, the chosen one first. */
+      folder: readonly string[];
+      /** The ones still in the browser, by the name each is saved under. */
+      names: readonly string[];
     }
   /** The visitor picked no folder, or refused to let the page write it. */
   | { kind: 'cancelled' }
@@ -57,7 +78,9 @@ export interface MoveToFolderOptions<D> {
 /**
  * Move documents saved in this browser to the site's folder on this
  * computer: each becomes a file under its own name, numbered when another
- * file takes it, and leaves the browser once the file is written. The one on
+ * file takes it, and leaves the browser once the file is written. A document
+ * its file would not read back as — a figure of the page on screen, drawn
+ * whatever the document — gets no file and stays in the browser. The one on
  * screen stays on screen, and Save then writes over its file. Call it from a
  * click: the browser asks for the folder, or for leave to write it, only then.
  * @param options - See {@link MoveToFolderOptions}.
@@ -76,11 +99,16 @@ export async function moveToFolder<D>(
     (document) => !wanted || wanted.has(document.id),
   );
   let count = 0;
+  const refused: string[] = [];
   let failure: { name: string; message: string } | undefined;
   for (const document of documents) {
     try {
       // eslint-disable-next-line no-await-in-loop -- one at a time: each name must be free of the files written before, and a failure leaves the rest in the browser
       const handle = await moveOne(directory, document, format, store);
+      if (handle === undefined) {
+        refused.push(document.name);
+        continue;
+      }
       const kept = file.peek();
       if (kept?.savedId === document.id) {
         file.value = { name: handle.name, handle, saved: kept.saved };
@@ -102,30 +130,66 @@ export async function moveToFolder<D>(
     };
   }
   const root = await folder.current();
-  return {
-    kind: 'moved',
-    count,
-    folder: [root?.name ?? directory.name, ...folder.path()],
-  };
+  const where = [root?.name ?? directory.name, ...folder.path()];
+  return refused.length === 0
+    ? { kind: 'moved', count, folder: where }
+    : { kind: 'refused', count, folder: where, names: refused };
 }
 
-// Write one document as a file of the folder, under a name no file takes
-// yet, then forget it in the browser.
+// Write one document as a file of the folder, under a name no file takes yet,
+// then forget it in the browser. What would not read back as the document is
+// never written, and the document stays: `undefined` says so. A file made and
+// then not written, on a full disk, is taken away again; one that took the
+// name while the document was drawn, from another tab, is not this move's.
 async function moveOne<D>(
   directory: FileSystemDirectoryHandle,
   document: SavedDocument<D>,
   format: SaveFormat<D>,
   store: SavedDocuments<D>,
-): Promise<FileSystemFileHandle> {
+): Promise<FileSystemFileHandle | undefined> {
   const name = await freeFileName(
     directory,
     fileStem(document.name),
     format.extension,
   );
+  const content = await format.write(document.data, undefined, name);
+  if (!(await holdsDocument(format, content, document.data))) return undefined;
+  const made = !(await holdsEntry(directory, name));
   const handle = await directory.getFileHandle(name, { create: true });
-  await writeFile(handle, async () =>
-    format.write(document.data, undefined, name),
-  );
+  try {
+    await writeFile(handle, () => Promise.resolve(content));
+  } catch (error) {
+    if (made) await removeUnwrittenFile(directory, name);
+    throw error;
+  }
   await store.remove(document.id);
   return handle;
+}
+
+/**
+ * Whether what a format wrote for a document holds that document, as the
+ * format reads it back. Both sides go through JSON, as a figure's state does,
+ * so a typed array, or keys in another order, still read as the same document.
+ * @param format - The format the file is written in.
+ * @param content - What it wrote for the document.
+ * @param document - The document, as the browser keeps it.
+ * @returns `true` when the format reads nothing back, or reads the document.
+ */
+async function holdsDocument<D>(
+  format: SaveFormat<D>,
+  content: Blob | string,
+  document: D,
+): Promise<boolean> {
+  if (format.readBack === undefined) return true;
+  try {
+    const read = await format.readBack(content);
+    return equal(throughJson(read), throughJson(document));
+  } catch {
+    return false;
+  }
+}
+
+function throughJson(value: unknown): unknown {
+  const text = JSON.stringify(value);
+  return text === undefined ? undefined : (JSON.parse(text) as unknown);
 }

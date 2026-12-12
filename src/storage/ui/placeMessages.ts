@@ -1,3 +1,4 @@
+import type { ListFormatters } from '../../i18n/core/listFormatters.ts';
 import type { DocumentPlace } from '../core/documentPlace.ts';
 import type { MoveOutcome } from '../core/moveToFolder.ts';
 
@@ -61,11 +62,14 @@ export function placeDetail(place: DocumentPlace, t: Translate): string {
  * The sentence a move out of this browser is reported with.
  * @param outcome - What the move did.
  * @param t - The chrome's translator.
+ * @param lists - The page's list formatters, which name the documents left
+ * in the browser.
  * @returns The sentence, or `undefined` when the visitor cancelled.
  */
 export function moveMessage(
   outcome: MoveOutcome,
   t: Translate,
+  lists: ListFormatters,
 ): SaveMessage | undefined {
   if (outcome.kind === 'cancelled') return undefined;
   if (outcome.kind === 'unavailable') {
@@ -79,13 +83,17 @@ export function moveMessage(
         : t('folder.gone', { folder: missingFolder });
     return { text, intent: 'danger' };
   }
-  return {
-    text: t('place.moved', {
-      count: String(outcome.count),
-      folder: pathLabel(outcome.folder),
-    }),
-    intent: 'success',
-  };
+  const moved = t('place.moved', {
+    count: String(outcome.count),
+    folder: pathLabel(outcome.folder),
+  });
+  if (outcome.kind === 'moved') return { text: moved, intent: 'success' };
+  const { count, names } = outcome;
+  const stayed =
+    names.length === 1
+      ? t('place.moveRefused', { name: names[0] ?? '' })
+      : t('place.moveRefusedMany', { names: lists.names(names) });
+  return { text: count > 0 ? `${moved} ${stayed}` : stayed, intent: 'danger' };
 }
 
 function pathLabel(folders: readonly string[]): string {

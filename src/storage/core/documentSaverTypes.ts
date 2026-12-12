@@ -28,12 +28,25 @@ export interface SaveFormat<D> {
    * @default false
    */
   holdsParts?: boolean;
-  /** The file's content, given the name it is saved under. */
+  /**
+   * The file's content, given the name it is saved under: drawn from the
+   * document it is given, never from the page on screen, since a move out of
+   * the browser writes every saved document through it.
+   */
   write: (
     document: D,
     parts: DocumentPartsKept | undefined,
     name: string,
   ) => Promise<Blob | string> | Blob | string;
+  /**
+   * The document a file of this format holds, read back from what `write`
+   * wrote, or `undefined` when it holds none; one that throws holds none. A
+   * move out of the browser writes a file, and forgets the browser's copy,
+   * only when this is that copy as the browser keeps it, compared through
+   * JSON, so key order, typed arrays and undefined fields make no difference.
+   * @default undefined — the file is not read back, and is trusted
+   */
+  readBack?: (content: Blob | string) => Promise<unknown>;
 }
 
 /** Where and how to save, as the visitor chose it. */

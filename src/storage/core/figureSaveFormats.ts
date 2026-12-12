@@ -2,6 +2,8 @@ import {
   siteFigureExtension,
   siteFigureName,
 } from '../../download/core/figureFileName.ts';
+import type { CarriedFigureStates } from '../../download/core/figureState.ts';
+import { readFigureStates } from '../../download/core/figureState.ts';
 import { FIGURE_SVG_TYPE } from '../../download/core/figureSvg.ts';
 
 import type { SaveFormat } from './documentSaverTypes.ts';
@@ -12,10 +14,23 @@ export interface FigureSaveFormatsOptions<D> {
   /** The site, as its figures name it, e.g. `plate`. */
   site: string;
   /**
-   * The site's figure of a document, carrying the state it opens again from.
+   * The site's figure of the document it is given, carrying the state it opens
+   * again from. It draws that document, never the page on screen: a move out
+   * of the browser writes every saved document through it.
    * @returns The SVG.
    */
   figure: (document: D) => Promise<string> | string;
+  /**
+   * The document a figure of the site holds, read from the states it carries
+   * and put back together exactly as the browser keeps it: a move out of the
+   * browser compares it with each saved document, through JSON, before the
+   * browser's copy goes, and keeps in the browser any it does not match. A
+   * state that wraps the document, as `{ tex }` or `{ plate, view }` do, or
+   * splits it, as a bench and the run kept beside it, is undone here.
+   * @param states - What the figure carries.
+   * @returns The document, or `undefined` when the figure holds none.
+   */
+  documentOf: (states: CarriedFigureStates) => D | undefined;
   /**
    * The preferences a document keeps as its workspace, keyed as the site's
    * bucket keeps them.
@@ -39,7 +54,7 @@ export interface FigureSaveFormatsOptions<D> {
 export function figureSaveFormats<D>(
   options: FigureSaveFormatsOptions<D>,
 ): [SaveFormat<D>, SaveFormat<D>] {
-  const { site, figure, workspace, generator } = options;
+  const { site, figure, documentOf, workspace, generator } = options;
   return [
     {
       id: 'svg',
@@ -51,6 +66,12 @@ export function figureSaveFormats<D>(
       },
       write: async (document) =>
         new Blob([await figure(document)], { type: FIGURE_SVG_TYPE }),
+      readBack: async (content) => {
+        const svg =
+          typeof content === 'string' ? content : await content.text();
+        const states = await readFigureStates(svg, site);
+        return states === undefined ? undefined : documentOf(states);
+      },
     },
     {
       id: 'document',

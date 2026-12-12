@@ -1213,6 +1213,8 @@
   "place.saveOnComputer": "Salva su questo computer…",
   "place.moved": "Spostati in {folder} su questo computer: {count}.",
   "place.moveFailed": "Impossibile scrivere {name} ({message}): resta in questo browser.",
+  "place.moveRefused": "{name} resta in questo browser: la sua immagine non lo riaprirebbe qui, quindi non è stato scritto alcun file. Aprilo, poi salvalo su questo computer.",
+  "place.moveRefusedMany": "{names} restano in questo browser: le loro immagini non li riaprirebbero qui, quindi non è stato scritto alcun file. Aprili uno alla volta, poi salvali su questo computer.",
   "drafts.failed": "Il tuo lavoro non è stato conservato in questo browser ({message}). Salvalo in un file.",
   "drafts.unreadable": "Quella bozza non è leggibile.",
   "drafts.heldElsewhere": "Quel documento è aperto in un’altra scheda.",

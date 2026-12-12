@@ -1213,6 +1213,8 @@
   "place.saveOnComputer": "Enregistrer sur cet ordinateur…",
   "place.moved": "Déplacés dans {folder} sur cet ordinateur : {count}.",
   "place.moveFailed": "{name} n’a pas pu être écrit ({message}) : il reste dans ce navigateur.",
+  "place.moveRefused": "{name} reste dans ce navigateur : son image ne le rouvrirait pas ici, donc aucun fichier n’a été écrit. Ouvrez-le, puis enregistrez-le sur cet ordinateur.",
+  "place.moveRefusedMany": "{names} restent dans ce navigateur : leurs images ne les rouvriraient pas ici, donc aucun fichier n’a été écrit. Ouvrez-les un à un, puis enregistrez-les sur cet ordinateur.",
   "drafts.failed": "Votre travail n’a pas pu être gardé dans ce navigateur ({message}). Enregistrez-le dans un fichier.",
   "drafts.unreadable": "Ce brouillon n’a pas pu être lu.",
   "drafts.heldElsewhere": "Ce document est ouvert dans un autre onglet.",
