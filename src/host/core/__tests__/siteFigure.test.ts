@@ -160,6 +160,46 @@ test('the figure is written with its markup, and handed to a host unless empty',
   ).resolves.toBeUndefined();
 });
 
+test('a figure a site draws once its document is worked out is awaited, by a host and by a save', async () => {
+  let shown: Bench = { pieces: ['spring'] };
+  const work: { finish?: () => void } = {};
+  const worked = new Promise<void>((resolve) => {
+    work.finish = resolve;
+  });
+  const figure = createSiteFigure<Bench>({
+    site: 'mechanics',
+    document: { peek: () => shown, subscribe: () => stopNothing },
+    read: readBench,
+    isEmpty: (value) => value.pieces.length === 0,
+    open: (value) => {
+      shown = value;
+    },
+    emptyMessage: 'This figure holds no bench.',
+    // Drawn from what the document holds once the work on it is done.
+    draw: async () => {
+      await worked;
+      const width = 20 * shown.pieces.length;
+      return { markup: FIGURE, width, height: 20 };
+    },
+  });
+
+  const handed = figure.hostOutputs.render?.figure?.();
+  const written = figure.writeFigure();
+  shown = { pieces: ['spring', 'block'] };
+  work.finish?.();
+
+  await expect(handed).resolves.toStrictEqual({
+    key: 'figure',
+    kind: 'image.svg',
+    value: { svg: FIGURE },
+  });
+  await expect(written).resolves.toStrictEqual({
+    markup: FIGURE,
+    width: 40,
+    height: 20,
+  });
+});
+
 test('a figure not on the page cannot be written', async () => {
   const figure = createSiteFigure<Bench>({
     site: 'mechanics',

@@ -60,10 +60,12 @@ export interface SiteFigureOptions<D> {
    */
   figureId?: string;
   /**
-   * The figure, for a site that draws it rather than reading it off the page.
+   * The figure, for a site that draws it rather than reading it off the page:
+   * awaited, so a site whose document is still being worked out — a program
+   * running over a table a host just handed over — draws it once it is.
    * @default undefined — written off `figureId`
    */
-  draw?: () => FigureSvg;
+  draw?: () => FigureSvg | Promise<FigureSvg>;
   /**
    * The outputs a host reads beside the figure, such as a table.
    * @default none
@@ -134,7 +136,7 @@ export function createSiteFigure<D>(
     return value;
   }
 
-  function drawn(): FigureSvg | undefined {
+  async function drawn(): Promise<FigureSvg | undefined> {
     if (draw) return draw();
     const box = figureId
       ? globalThis.document?.querySelector(`#${figureId}`)
@@ -156,7 +158,7 @@ export function createSiteFigure<D>(
       if (states !== undefined) open(documentOf(states), { forget: true });
     },
     writeFigure: async () => {
-      const figure = drawn();
+      const figure = await drawn();
       if (!figure) throw new Error('The figure is not on the page.');
       return { ...figure, markup: await withPageFigureSource(figure.markup) };
     },
@@ -173,15 +175,15 @@ export function createSiteFigure<D>(
       read: outputs ?? (() => []),
       subscribe: (listener) => document.subscribe(() => listener()),
       render: {
-        figure: () => {
-          if (isEmpty(document.peek())) return Promise.resolve(undefined);
-          const figure = drawn();
-          if (!figure) return Promise.resolve(undefined);
-          return Promise.resolve({
+        figure: async () => {
+          if (isEmpty(document.peek())) return undefined;
+          const figure = await drawn();
+          if (!figure) return undefined;
+          return {
             key: 'figure',
             kind: 'image.svg',
             value: { svg: figure.markup },
-          });
+          };
         },
       },
     },
