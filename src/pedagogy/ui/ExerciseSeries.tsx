@@ -12,7 +12,6 @@ import type { PickSeededOptions, SeedRange } from '../core/seed.ts';
 import { freshSeed, pickSeeded } from '../core/seed.ts';
 import type { SeriesTool } from '../core/series.ts';
 
-import { ExerciseProgressHeader } from './ExerciseProgressHeader.tsx';
 import type { QuestionRendering } from './QuestionCard.tsx';
 import { QuestionCard } from './QuestionCard.tsx';
 import { SeriesHead, SeriesQuestionList } from './seriesParts.tsx';
@@ -195,9 +194,6 @@ export function ExerciseSeries<Question>(
           store.forgetOtherSeries(tool.id, next);
           onSeed(next, 'push');
         }}
-      />
-
-      <ExerciseProgressHeader
         summary={summary}
         onClearAll={() => {
           store.clearAttempts(keys);

@@ -1,7 +1,7 @@
 /**
- * The two pieces of `ExerciseSeries` that are only layout: the heading row
- * with the length picker and the new-series button, and the numbered list of
- * questions.
+ * The two pieces of `ExerciseSeries` that are only layout: the heading row —
+ * title, progress, length picker, new-series button and the way to wipe it all,
+ * on one line — and the numbered list of questions.
  */
 
 import { Button, HTMLSelect } from '@blueprintjs/core';
@@ -9,8 +9,9 @@ import type { ReactElement, ReactNode, RefObject } from 'react';
 
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import type { Attempt } from '../core/attempts.ts';
-import type { ProgressRecords } from '../core/progress.ts';
+import type { ProgressRecords, ProgressSummary } from '../core/progress.ts';
 
+import { ExerciseProgressHeader } from './ExerciseProgressHeader.tsx';
 import { ExerciseStatusIcon } from './ExerciseTags.tsx';
 import { seriesCountOptions } from './seriesCounts.ts';
 
@@ -30,6 +31,12 @@ export interface SeriesHeadProps {
   onCount: (count: number) => void;
   /** Draw another series. */
   onNewSeries: () => void;
+  /** Where the student stands in the series. */
+  summary: ProgressSummary;
+  /** Throw away every answer of the series, once confirmed. */
+  onClearAll: () => void;
+  /** Whether there is nothing stored to throw away. */
+  clearDisabled: boolean;
 }
 
 /**
@@ -38,30 +45,49 @@ export interface SeriesHeadProps {
  * @returns The row.
  */
 export function SeriesHead(props: SeriesHeadProps): ReactElement {
-  const { title, headingId, count, poolSize, counts, onCount, onNewSeries } =
-    props;
+  const {
+    title,
+    headingId,
+    count,
+    poolSize,
+    counts,
+    onCount,
+    onNewSeries,
+    summary,
+    onClearAll,
+    clearDisabled,
+  } = props;
   const t = useChromeT();
   return (
     <div className="exercise-series__head">
       <h2 className="exercise-series__title" id={headingId}>
         {title ?? t('pedagogy.questions')}
       </h2>
-      <div className="exercise-series__controls">
-        <HTMLSelect
-          aria-label={t('pedagogy.questionsInSeries')}
-          value={count}
-          onChange={(event) => {
-            onCount(Number(event.currentTarget.value));
-          }}
-          options={seriesCountOptions(poolSize, counts, t)}
-        />
-        <Button
-          icon="refresh"
-          text={t('pedagogy.newSeries')}
-          title={t('pedagogy.newSeriesTitle')}
-          onClick={onNewSeries}
-        />
-      </div>
+      <ExerciseProgressHeader
+        summary={summary}
+        onClearAll={onClearAll}
+        clearDisabled={clearDisabled}
+        actions={
+          <>
+            <HTMLSelect
+              className="exercise-series__count"
+              aria-label={t('pedagogy.questionsInSeries')}
+              value={count}
+              onChange={(event) => {
+                onCount(Number(event.currentTarget.value));
+              }}
+              options={seriesCountOptions(poolSize, counts, t)}
+            />
+            <Button
+              size="small"
+              icon="refresh"
+              text={t('pedagogy.newSeries')}
+              title={t('pedagogy.newSeriesTitle')}
+              onClick={onNewSeries}
+            />
+          </>
+        }
+      />
     </div>
   );
 }
@@ -118,7 +144,7 @@ export function SeriesQuestionList<Question>(
             }}
           >
             <span className="exercise-series__number">{position + 1}.</span>{' '}
-            {label(entry)}
+            <span className="exercise-series__label">{label(entry)}</span>
           </Button>
         );
       })}

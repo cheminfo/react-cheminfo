@@ -44,6 +44,37 @@
   font-weight: 700;
 }
 
+/* A practice page spends its height on the questions: the title shares its
+   line with the glyph opening the lead, and the panels sit close. */
+.practice-page {
+  gap: 0.5rem;
+}
+
+.practice-page__head {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: 6px;
+}
+
+.practice-page__head .page__title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.practice-page .panel {
+  padding: 8px;
+}
+
+.practice-page .series-question {
+  gap: 0.5rem;
+}
+
+/* A tablet has no room to spare around the work. */
+.site-shell__main:has(.practice-page) {
+  padding: 8px 8px 16px;
+}
+
 /* --------------------------------------------------------------- calculator */
 
 .calculator {

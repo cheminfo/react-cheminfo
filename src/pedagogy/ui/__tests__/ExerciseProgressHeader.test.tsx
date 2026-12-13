@@ -58,7 +58,27 @@ test('omitting onClearAll omits the button and its dialog', () => {
 
   expect(without).not.toContain('Clear all answers');
   expect(withClear).toContain('Clear all answers');
-  expect(withClear).toContain('bp6-intent-danger');
+  expect(withClear).not.toContain('bp6-intent-danger');
+});
+
+test('the actions sit on the line, after the bar and before the wipe', () => {
+  const html = renderToStaticMarkup(
+    <ExerciseProgressHeader
+      summary={progressSummary(RECORDS, ['one', 'two'])}
+      actions={<button type="button">New series</button>}
+      onClearAll={() => {
+        // nothing to clear in a static render
+      }}
+    />,
+  );
+
+  const bar = html.indexOf('bp6-progress-bar');
+  const action = html.indexOf('New series');
+  const wipe = html.indexOf('Clear all answers');
+
+  expect(bar).toBeGreaterThan(html.indexOf('1 / 2 solved'));
+  expect(action).toBeGreaterThan(bar);
+  expect(wipe).toBeGreaterThan(action);
 });
 
 test('the wipe button is dead when there is nothing stored to wipe', () => {

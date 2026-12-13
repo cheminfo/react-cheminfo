@@ -40,6 +40,18 @@ test('a practice page draws its calculator, then its series', () => {
   expect(html).toContain('<p>box</p>');
 });
 
+test('the lead opens from a help glyph beside the title', () => {
+  const html = renderToStaticMarkup(
+    <PracticePage title="Electrons" lead="Count them." exercises="x" />,
+  );
+
+  expect(html).toContain(
+    '<header class="page-head practice-page__head"><h1 class="page__title">Electrons</h1>',
+  );
+  expect(html).toContain('help-icon');
+  expect(html).not.toContain('page__lead');
+});
+
 test('a page with no calculator is its series alone', () => {
   const html = renderToStaticMarkup(
     <PracticePage title="Name it" lead="Name the compound." exercises="x" />,

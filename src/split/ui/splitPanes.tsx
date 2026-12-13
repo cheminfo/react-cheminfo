@@ -161,7 +161,11 @@ export function SplitPanes(props: InternalProps): ReactElement | null {
 
   if (stacked) {
     return (
-      <div ref={box} style={{ ...STACK, gap: stackedGap }}>
+      <div
+        ref={box}
+        className="split-stack"
+        style={{ ...STACK, gap: stackedGap }}
+      >
         {startPane}
         {endPane}
       </div>
