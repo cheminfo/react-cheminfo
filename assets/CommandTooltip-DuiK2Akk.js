@@ -1,0 +1,8 @@
+import{n as e}from"./rolldown-runtime-C0FnF6B9.js";import{n as t}from"./iframe-DJ1fDs_8.js";import{f as n,t as r}from"./components-B9GglzUa.js";function i(e){let t=e.shortcut?.label?.[0]??e.shortcut?.keys[0];return t===void 0?e.title:`${e.title} (${t})`}function a(e){let{shortcut:t}=e;return t===void 0?[]:[...t.label??t.keys]}function o(e,t){return t.ctrlKey||t.metaKey||t.altKey?null:s(e).get(t.key.toLowerCase())??null}function s(e){let t=c.get(e);if(t!==void 0)return t;let n=new Map;for(let t of Object.keys(e))for(let r of e[t].shortcut?.keys??[]){let e=r.toLowerCase();n.has(e)||n.set(e,t)}return c.set(e,n),n}var c;function l(){return(l=e((()=>{c=new WeakMap})))()}function u(e){let{entry:t}=e,r=a(t),i=[];for(let e of t.gestures??[])i.push({title:e.title,shortcuts:[...e.shortcuts]});return(0,d.jsx)(n,{title:t.title,description:t.description,shortcuts:r.length===0?void 0:r,subTitles:t.gestures===void 0?void 0:i,style:f})}var d,f;function p(){return(p=e((()=>{r(),l(),d=t(),f={width:`auto`,maxWidth:260},u.__docgenInfo={description:`One command's tooltip: its title, every key, the gestures that do the same
+thing, and what it does.
+
+\`TooltipHelpContent\` from react-science, which is what NMRium's tooltips
+are, so a page holding the viewers beside NMRium or the glycan editor
+explains itself the same way in all of them.
+@param props - See {@link CommandTooltipProps}.
+@returns The tooltip's content.`,methods:[],displayName:`CommandTooltip`,props:{entry:{required:!0,tsType:{name:`EditorCommand`},description:`The command, as the viewer's table words it.`}}}})))()}export{l as a,a as i,p as n,o,i as r,u as t};
