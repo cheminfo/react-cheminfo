@@ -98,6 +98,20 @@ test('a click is reported once the double-click delay has run out, with the keys
   expect(zoom?.domain).toBe(fitted);
 });
 
+test('a held click goes to the handler the host holds when it is reported', () => {
+  const heard: string[] = [];
+  const { drag, rerender } = mount({
+    fitted,
+    onClick: () => heard.push('before'),
+  });
+
+  drag({ x: 324, y: 186 }, { x: 324, y: 186 });
+  rerender({ fitted, onClick: () => heard.push('after') });
+  waitOutDoubleClick();
+
+  expect(heard).toStrictEqual(['after']);
+});
+
 test('a double click fits the window and is never reported as a click', () => {
   const clicks: ChartPoint[] = [];
   const { drag } = mount({ fitted, onClick: (point) => clicks.push(point) });

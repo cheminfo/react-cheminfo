@@ -9,7 +9,14 @@
  */
 
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import type { ChartDomain, ZoomRules } from '../core/chartDomain.ts';
 import type { PlotRect } from '../core/chartGeometry.ts';
@@ -85,12 +92,18 @@ export function useChartDrag(options: ChartDragOptions): ChartDrag {
   // A click still held when the chart goes is told to nobody.
   useEffect(() => clicks.cancel, [clicks]);
 
+  // A held click is told to the host as it is when the wait runs out: by then
+  // the host has re-rendered for the click before, and its handler with it.
+  const latestClick = useRef(onClick);
+  useLayoutEffect(() => {
+    latestClick.current = onClick;
+  });
   const heldClick = useMemo<ChartGestureReports['onClick']>(
     () =>
       onClick === undefined
         ? undefined
         : (point, modifiers) => {
-            clicks.hold(() => onClick(point, modifiers));
+            clicks.hold(() => latestClick.current?.(point, modifiers));
           },
     [clicks, onClick],
   );
