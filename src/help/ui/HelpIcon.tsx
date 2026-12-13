@@ -2,6 +2,7 @@ import type { IconName } from '@blueprintjs/core';
 import { Icon } from '@blueprintjs/core';
 import type { ReactElement } from 'react';
 
+import { onActivateKey } from '../../hooks/ui/activationKey.ts';
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import { joinClassNames } from '../../shared/ui/joinClassNames.ts';
 
@@ -43,6 +44,12 @@ export interface HelpIconProps {
    * @default undefined
    */
   className?: string;
+  /**
+   * What a click on the glyph does besides showing the help, also run by
+   * Enter or Space.
+   * @default undefined — the glyph only shows the help
+   */
+  onClick?: () => void;
 }
 
 /**
@@ -61,6 +68,7 @@ export function HelpIcon(props: HelpIconProps): ReactElement {
     size = 13,
     placement = 'right',
     className,
+    onClick,
   } = props;
   const t = useChromeT();
 
@@ -72,6 +80,8 @@ export function HelpIcon(props: HelpIconProps): ReactElement {
         tabIndex={0}
         aria-label={label ?? helpName(content, t)}
         className={joinClassNames('help-icon', className)}
+        onClick={onClick}
+        onKeyDown={onClick === undefined ? undefined : onActivateKey(onClick)}
       />
     </HelpTooltip>
   );
