@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.165.0](https://github.com/cheminfo/react-cheminfo/compare/v0.164.0...v0.165.0) (2026-12-13)
+
+
+### Features
+
+* compact practice pages: the lead behind a help glyph, the series head on one line ([d9f5cf4](https://github.com/cheminfo/react-cheminfo/commit/d9f5cf40e768222c84719c7c6aaf466404e330ca))
+* say how a practice page works once, in a note a first visit can close ([2cbcb48](https://github.com/cheminfo/react-cheminfo/commit/2cbcb486c61420e60b793500ac77e202bb51ca0d))
+
+
+### Bug Fixes
+
+* zoom out on a chart's double click or double tap, and add nothing ([7f7bb1b](https://github.com/cheminfo/react-cheminfo/commit/7f7bb1bede24ee82355fa39f99873e00c75de919))
+
 ## [0.164.0](https://github.com/cheminfo/react-cheminfo/compare/v0.163.0...v0.164.0) (2026-12-13)
 
 
