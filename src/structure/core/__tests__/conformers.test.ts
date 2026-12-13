@@ -1,12 +1,13 @@
 import { ConformerGenerator, Molecule } from 'openchemlib';
 import { beforeAll, expect, test, vi } from 'vitest';
 
-import type { ConformerOptions } from '../conformerOptions.ts';
 import { DEFAULT_CONFORMER_OPTIONS } from '../conformerOptions.ts';
 import { strategyConstant } from '../conformerSession.ts';
 import { generateConformers } from '../conformers.ts';
 import { molfileAtomCount } from '../molfile.ts';
 import { registerResources } from '../oclResources.ts';
+
+import { butane, options, relativeEnergies } from './conformerTesting.ts';
 
 beforeAll(async () => {
   await registerResources();
@@ -93,49 +94,6 @@ test('hexane is listed most stable first and numbered in that order', () => {
   expect(relativeEnergies(set.conformers)).toStrictEqual([
     0, 0.827, 0.827, 0.882, 0.882, 1.78,
   ]);
-});
-
-test('cyclohexane lists one chair: the flipped copy minimises into the same one', () => {
-  const set = generateConformers(
-    Molecule.fromSmiles('C1CCCCC1'),
-    options({ maxConformers: 10 }),
-  );
-
-  expect(set.conformers).toHaveLength(1);
-  expect(set.produced).toBe(2);
-  expect(set.stoppedBy).toBe('exhausted');
-  expect(set.potentialConformerCount).toBe(1);
-  expect(set.conformers[0]?.energy).toBeCloseTo(-3.561, 3);
-});
-
-test('gauche butane and its mirror image are both listed, beside anti', () => {
-  const set = generateConformers(butane(), options({ maxConformers: 10 }));
-
-  expect(set.produced).toBe(3);
-  expect(set.stoppedBy).toBe('exhausted');
-  expect(relativeEnergies(set.conformers)).toStrictEqual([0, 0.782, 0.782]);
-});
-
-test('cyclohexanol keeps its equatorial and its axial chair apart', () => {
-  const set = generateConformers(
-    Molecule.fromSmiles('OC1CCCCC1'),
-    options({ maxConformers: 10 }),
-  );
-
-  expect(set.produced).toBe(4);
-  expect(set.conformers).toHaveLength(2);
-  expect(
-    relativeEnergies(set.conformers).toSorted((a, b) => a - b),
-  ).toStrictEqual([0, 0.322]);
-});
-
-test('unminimised conformers are never merged, having no energy to compare', () => {
-  const set = generateConformers(
-    Molecule.fromSmiles('C1CCCCC1'),
-    options({ maxConformers: 10, minimisation: 'none' }),
-  );
-
-  expect(set.conformers).toHaveLength(2);
 });
 
 test('a rigid molecule yields one conformer at relative energy zero', () => {
@@ -246,34 +204,6 @@ const BORIC_ESTER = 'B(O)(O)OCCCC';
 
 /** What MMFF94 answers about a boron atom it has no type for. */
 const BORON = "Couldn't assign an atom type to atom 0 (B)";
-
-function butane(): Molecule {
-  return Molecule.fromSmiles('CCCC');
-}
-
-function options(overrides: Partial<ConformerOptions>): ConformerOptions {
-  // A budget nothing can spend. These runs are about what the generator and the
-  // force field produce, never about the clock, and the ten seconds the
-  // defaults carry is a race the machine wins or loses: a loaded runner returns
-  // an empty set with `stoppedBy: 'timeout'` and no error, which reads as a
-  // chemistry failure. The tests that are about the budget set their own.
-  return {
-    ...DEFAULT_CONFORMER_OPTIONS,
-    timeoutSeconds: Number.POSITIVE_INFINITY,
-    ...overrides,
-  };
-}
-
-// Relative energies in kcal/mol, to three decimals, in list order.
-function relativeEnergies(
-  conformers: ReadonlyArray<{ relativeEnergy: number | null }>,
-): number[] {
-  const result: number[] = [];
-  for (const { relativeEnergy } of conformers) {
-    result.push(Math.round((relativeEnergy ?? Number.NaN) * 1000) / 1000);
-  }
-  return result;
-}
 
 function ids(conformers: ReadonlyArray<{ id: number }>): number[] {
   const result: number[] = [];
