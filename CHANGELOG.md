@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.166.0](https://github.com/cheminfo/react-cheminfo/compare/v0.165.0...v0.166.0) (2026-12-13)
+
+
+### Features
+
+* show the pointer over an atom or a bond that takes a click ([cd32253](https://github.com/cheminfo/react-cheminfo/commit/cd32253ddc562e0180abee26933618f49a20555d))
+* the help glyph of a practice page brings its closed note back ([c0f660d](https://github.com/cheminfo/react-cheminfo/commit/c0f660dc2b8f9584eca227a85d7cd117eb561652))
+
+
+### Bug Fixes
+
+* report a held chart click to the handler the host holds then ([b328dd8](https://github.com/cheminfo/react-cheminfo/commit/b328dd8da2f57961e0696d8b589f70cb49d1ec93))
+
 ## [0.165.0](https://github.com/cheminfo/react-cheminfo/compare/v0.164.0...v0.165.0) (2026-12-13)
 
 
