@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.164.0](https://github.com/cheminfo/react-cheminfo/compare/v0.163.0...v0.164.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* figureSaveFormats takes a documentOf, reading the states a figure carries back into its document.
+
+### Features
+
+* await a site's asynchronous draw in createSiteFigure ([5674260](https://github.com/cheminfo/react-cheminfo/commit/5674260b67117f542ed87f84d9faa92d2c80526b))
+
+
+### Bug Fixes
+
+* call a draft whose name reads empty Untitled on its place line ([844b559](https://github.com/cheminfo/react-cheminfo/commit/844b5592445e4b27fe2d9e783a7024de7ef5424f))
+* keep in the browser a document its moved file would not reopen ([a3daecf](https://github.com/cheminfo/react-cheminfo/commit/a3daecf5f2cabfc2b29b53358a152e3d6c08601b))
+* redraw a moved document under a free name when another tab takes its own ([69be086](https://github.com/cheminfo/react-cheminfo/commit/69be0868e1a0db97d60afc7ebeade23bf4053ce3))
+
 ## [0.163.0](https://github.com/cheminfo/react-cheminfo/compare/v0.162.1...v0.163.0) (2026-12-13)
 
 
