@@ -1214,6 +1214,17 @@ a.source-badge:hover {
   color: var(--text-muted);
 }
 
+/* A drawn structure: the box around react-ocl's svg lays nothing out, and an
+   atom or a bond that answers a click says so under the pointer. */
+.structure-drawing {
+  display: contents;
+}
+
+.structure-drawing--atoms .event[id*=':Atom:'],
+.structure-drawing--bonds .event[id*=':Bond:'] {
+  cursor: pointer;
+}
+
 /* The box a structure editor is drawn in. A class rather than an inline style,
    so a framed page whose editor is the figure can let it meet the frame. */
 .structure-editor {

@@ -83,3 +83,17 @@ test('a structure nobody listens to takes the click quietly', async () => {
 
   expect(clicks).toStrictEqual([]);
 });
+
+test('a structure that takes clicks marks its atoms and bonds for the pointer', async () => {
+  await render(true);
+
+  expect(host.querySelector('svg')?.parentElement?.className).toBe(
+    'structure-drawing structure-drawing--atoms structure-drawing--bonds',
+  );
+});
+
+test('a structure nobody listens to keeps the plain arrow', async () => {
+  await render(false);
+
+  expect(host.querySelector('.structure-drawing')).toBeNull();
+});

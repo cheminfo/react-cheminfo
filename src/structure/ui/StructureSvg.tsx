@@ -147,7 +147,7 @@ export function StructureSvg(props: StructureSvgProps): ReactElement {
     );
   }
 
-  return (
+  const drawn = (
     <SvgRenderer
       {...rest}
       atomHighlight={match === null ? atomHighlight : match.atoms}
@@ -193,6 +193,23 @@ export function StructureSvg(props: StructureSvgProps): ReactElement {
       }
     />
   );
+  if (onAtomClick === undefined && onBondClick === undefined) return drawn;
+  return (
+    <span className={clickableClass(onAtomClick, onBondClick)}>{drawn}</span>
+  );
+}
+
+/**
+ * The classes saying which parts of a drawing answer a click, for the pointer
+ * of chrome.css; react-ocl's svg takes none, so the box around it carries them.
+ * @param onAtomClick - The atom handler, or `undefined`.
+ * @param onBondClick - The bond handler, or `undefined`.
+ * @returns The class names of the box around the svg.
+ */
+function clickableClass(onAtomClick: unknown, onBondClick: unknown): string {
+  const atoms = onAtomClick === undefined ? '' : ' structure-drawing--atoms';
+  const bonds = onBondClick === undefined ? '' : ' structure-drawing--bonds';
+  return `structure-drawing${atoms}${bonds}`;
 }
 
 /** A molecule ready to draw, and whether any label was written on it. */
