@@ -128,3 +128,25 @@ test('a fill is written as a colour and an opacity, which every editor reads', (
     '<path d="M0 0L20 0L20 10L0 10Z"/>',
   );
 });
+
+test('a shape of the catalogue is one path, its holes after its outline', () => {
+  const diamond: DrawGraphic = {
+    type: 'graphic',
+    id: 'd3',
+    kind: 'shape',
+    shape: 'diamond',
+    x: 0,
+    y: 0,
+    width: 10,
+    height: 10,
+  };
+
+  expect(graphicPath(diamond)).toBe('M5 0L10 5L5 10L0 5Z');
+  // Turned half a turn about the middle of its box, a triangle stands on its apex.
+  expect(graphicPath({ ...diamond, shape: 'triangle', rotation: 180 })).toBe(
+    'M5 10L0 0L10 0Z',
+  );
+  expect(graphicPath({ ...diamond, shape: 'donut' })).toBe(
+    'M10 5C10 7.76 7.76 10 5 10C2.24 10 0 7.76 0 5C0 2.24 2.24 0 5 0C7.76 0 10 2.24 10 5Z M7.5 5C7.5 3.62 6.38 2.5 5 2.5C3.62 2.5 2.5 3.62 2.5 5C2.5 6.38 3.62 7.5 5 7.5C6.38 7.5 7.5 6.38 7.5 5Z',
+  );
+});

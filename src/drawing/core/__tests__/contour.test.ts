@@ -5,8 +5,6 @@
 
 import { expect, test } from 'vitest';
 
-import { bezierOf } from '../../core/curves.ts';
-import type { Point } from '../../core/types.ts';
 import type { Contour } from '../contour.ts';
 import {
   contourBounds,
@@ -14,7 +12,9 @@ import {
   isCubic,
   sampleContour,
 } from '../contour.ts';
+import { bezierOf } from '../curves.ts';
 import { Pen } from '../pen.ts';
+import type { Point } from '../types.ts';
 
 test('a pen keeps where it is, and closes or leaves open what it drew', () => {
   const pen = new Pen(1, 2);
@@ -93,6 +93,45 @@ test('an arc from where the pen stands draws no line, and turns either way', () 
   expect(back.segments).toHaveLength(1);
   expect(contourEnd(back).x).toBeCloseTo(0, 10);
   expect(contourEnd(back).y).toBeCloseTo(-10, 10);
+});
+
+test('an elliptical arc stays on its ellipse, its tangents scaled along each axis', () => {
+  const contour = new Pen(20, 5)
+    .ellipseArc(5, 5, 15, 4, 0, 2 * Math.PI)
+    .close();
+  const pieces = contour.segments.filter(isCubic);
+
+  expect(contour.segments).toHaveLength(4);
+  expect(pieces).toHaveLength(4);
+
+  let from: Point = contour.start;
+  for (const piece of pieces) {
+    for (const t of [0.25, 0.5, 0.75]) {
+      const point = bezierOf({
+        from,
+        control1: piece.c1,
+        control2: piece.c2,
+        to: piece.to,
+      }).compute(t);
+
+      expect(Math.hypot((point.x - 5) / 15, (point.y - 5) / 4)).toBeCloseTo(
+        1,
+        3,
+      );
+    }
+    from = piece.to;
+  }
+
+  const quarter = new Pen(15, 0)
+    .ellipseArc(0, 0, 15, 4, 0, Math.PI / 2)
+    .open()
+    .segments.find(isCubic);
+  const k = (4 / 3) * Math.tan(Math.PI / 8);
+
+  expect(quarter?.c1.x).toBeCloseTo(15, 10);
+  expect(quarter?.c1.y).toBeCloseTo(4 * k, 10);
+  expect(quarter?.c2.x).toBeCloseTo(15 * k, 10);
+  expect(quarter?.c2.y).toBeCloseTo(4, 10);
 });
 
 test('a pen following an outline joins it with a line only when apart', () => {

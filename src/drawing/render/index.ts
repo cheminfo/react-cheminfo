@@ -20,13 +20,6 @@ export {
   captionTransform,
   labelPrimitive,
 } from './captions.ts';
-export type { Contour, Segment } from './contour.ts';
-export {
-  contourBounds,
-  contourEnd,
-  isCubic,
-  sampleContour,
-} from './contour.ts';
 export type { StrokeDash } from './dashes.ts';
 export { dashCap, dashPattern, strokeDash, withDash } from './dashes.ts';
 export type {
@@ -81,7 +74,6 @@ export {
   pagesLine,
   sheetLines,
 } from './pageGrid.ts';
-export { Pen } from './pen.ts';
 export type { ImagePrimitive } from './pictures.ts';
 export { imageCorners, imageTransform, picturePrimitive } from './pictures.ts';
 export {
@@ -98,7 +90,6 @@ export {
   mirrorContour,
   reverseContour,
 } from './contourTransforms.ts';
-export { mapContour, polygonContour, roundedRect } from './outlines.ts';
 export { primitiveMarkup } from './primitiveMarkup.ts';
 export type {
   CaptionBoxPrimitive,

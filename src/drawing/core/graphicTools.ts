@@ -1,12 +1,15 @@
 /**
  * What a click and a drag make with the shape tools. A line, a rectangle, a
- * circle and an ellipse are dragged out, or placed at a size of their own by
- * a click; a polyline, a curve and a polygon are drawn corner by corner.
+ * circle, an ellipse and a shape of the catalogue are dragged out, or placed
+ * at a size of their own by a click; a polyline, a curve and a polygon are
+ * drawn corner by corner.
  */
 
 import { angleTo, polar, snapAngle } from './angles.ts';
 import { boxFromCorners, distance } from './geometry.ts';
 import type { NewGraphic } from './graphics.ts';
+import type { ShapeTool } from './shapeCatalog.ts';
+import { clickedShape, shapeAspect, shapeGraphic } from './shapePlacing.ts';
 import type { Box, Point } from './types.ts';
 
 /** The shape tools, in the order a palette offers them. */
@@ -64,17 +67,19 @@ export function isSketchTool(tool: GraphicTool): tool is SketchTool {
 
 /**
  * The shape a click places: a line two units long, a rectangle three units
- * by two, a circle two units across, centred on the click.
- * @param tool - The shape tool.
+ * by two, a circle two units across, a shape of the catalogue at its own
+ * size and in its own proportions, centred on the click.
+ * @param tool - The shape tool, or the shape in hand.
  * @param point - Where, in points.
  * @param unit - The drawing's scale, its bond length, in points.
  * @returns The shape, or undefined for a tool that draws corner by corner.
  */
 export function clickedGraphic(
-  tool: GraphicTool,
+  tool: GraphicTool | ShapeTool,
   point: Point,
   unit: number,
 ): NewGraphic | undefined {
+  if (typeof tool !== 'string') return clickedShape(tool, point, unit);
   if (isSketchTool(tool)) return undefined;
   const { x, y } = point;
   if (tool === 'line') {
@@ -98,23 +103,29 @@ export function clickedGraphic(
 /**
  * The shape a drag spans: a line from where it started, a box from corner to
  * corner, a circle from its centre.
- * @param tool - The shape tool.
+ * @param tool - The shape tool, or the shape in hand.
  * @param start - Where the drag started, in points.
  * @param end - Where it ended, in points.
  * @param options - The drawing's scale, and whether shift is held.
  * @param options.unit - The drawing's scale, its bond length, in points.
- * @param options.even - Whether a line snaps to 15° and a box has equal sides.
+ * @param options.even - Whether a line snaps to 15°, a box has equal sides
+ * and a shape keeps its own proportions.
  * @returns The shape, or undefined for a tool that draws corner by corner and
  * for a drag shorter than a quarter of a unit.
  */
 export function draggedGraphic(
-  tool: GraphicTool,
+  tool: GraphicTool | ShapeTool,
   start: Point,
   end: Point,
   options: { unit: number; even: boolean },
 ): NewGraphic | undefined {
   const { unit, even } = options;
-  if (isSketchTool(tool) || distance(start, end) < unit / 4) return undefined;
+  if (distance(start, end) < unit / 4) return undefined;
+  if (typeof tool !== 'string') {
+    const corner = even ? evenCorner(start, end, shapeAspect(tool)) : end;
+    return shapeGraphic(tool, boxFromCorners(start, corner));
+  }
+  if (isSketchTool(tool)) return undefined;
   if (tool === 'line') {
     return { kind: 'line', points: [start, even ? snapped(start, end) : end] };
   }
@@ -194,11 +205,15 @@ function snapped(from: Point, to: Point): Point {
   return polar(from, snapAngle(angleTo(from, to), SNAP), distance(from, to));
 }
 
-// The corner a square or a circle is dragged to: the longer side, both ways.
-function evenCorner(start: Point, end: Point): Point {
-  const side = Math.max(Math.abs(end.x - start.x), Math.abs(end.y - start.y));
+// The corner a box of these proportions is dragged to, width over height: the
+// longer side, both ways; a square by default.
+function evenCorner(start: Point, end: Point, aspect = 1): Point {
+  const height = Math.max(
+    Math.abs(end.y - start.y),
+    Math.abs(end.x - start.x) / aspect,
+  );
   return {
-    x: start.x + Math.sign(end.x - start.x || 1) * side,
-    y: start.y + Math.sign(end.y - start.y || 1) * side,
+    x: start.x + Math.sign(end.x - start.x || 1) * height * aspect,
+    y: start.y + Math.sign(end.y - start.y || 1) * height,
   };
 }

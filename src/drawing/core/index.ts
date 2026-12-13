@@ -58,6 +58,13 @@ export type { DashPattern, LineDash } from './dashes.ts';
 export { isLineDash } from './dashes.ts';
 export { HALO, haloStrokeWidth, haloText } from './halo.ts';
 export { chemicalRanges } from './chemicalText.ts';
+export type { Contour, Segment } from './contour.ts';
+export {
+  contourBounds,
+  contourEnd,
+  isCubic,
+  sampleContour,
+} from './contour.ts';
 export type { CubicPiece, CurveControl } from './curves.ts';
 export {
   bezierOf,
@@ -141,6 +148,8 @@ export type {
   DrawBoxGraphic,
   DrawGraphic,
   DrawPathGraphic,
+  DrawPlainBoxGraphic,
+  DrawShapeGraphic,
   GraphicPatch,
   GraphicStyle,
   NewGraphic,
@@ -148,6 +157,7 @@ export type {
 export {
   graphicCorners,
   isBoxGraphic,
+  isBoxKind,
   isClosedGraphic,
   mapPath,
 } from './graphics.ts';
@@ -174,6 +184,7 @@ export {
   updateObject,
   withObjectsOf,
 } from './objects.ts';
+export { mapContour, polygonContour, roundedRect } from './outlines.ts';
 export { parseGraphic } from './parseGraphic.ts';
 export type { Orientation } from './pages.ts';
 export {
@@ -212,6 +223,7 @@ export {
   splitColor,
   tintOf,
 } from './palette.ts';
+export { Pen } from './pen.ts';
 export type { DrawPicture, PicturePatch, TurnedBox } from './pictures.ts';
 export {
   MAX_PICTURE_SOURCE,
@@ -240,6 +252,28 @@ export type { Script, Span } from './richText.ts';
 export { applyChemistry, mergeGlyphs, parseRichText } from './richText.ts';
 export type { Glyph } from './richTextMarks.ts';
 export { writeRichText } from './richTextWriter.ts';
+export type {
+  AdjustHandleDefinition,
+  ShapeDefinition,
+  ShapeGeometry,
+  ShapeId,
+  ShapeParam,
+  ShapeParams,
+  ShapePickerId,
+  ShapeSection,
+  ShapeSectionId,
+  ShapeSize,
+  ShapeTool,
+  ShapeValues,
+} from './shapeCatalog.ts';
+export {
+  SHAPES,
+  SHAPE_IDS,
+  SHAPE_SECTIONS,
+  isShapeId,
+} from './shapeCatalog.ts';
+export type { PlacedShape } from './shapeGeometry.ts';
+export { placedShape, shapeOutline } from './shapeGeometry.ts';
 export type { CurveDragOptions, CurveHandle } from './shapeHandles.ts';
 export {
   dragShapeHandle,
@@ -248,6 +282,20 @@ export {
   shapeHandles,
   shapeLineAt,
 } from './shapeHandles.ts';
+export {
+  parseShapeParams,
+  resolveShapeValues,
+  shapeParamsWith,
+} from './shapeParams.ts';
+export { shapeAspect } from './shapePlacing.ts';
+export type { AdjustHandle } from './adjustHandles.ts';
+export {
+  ADJUST_INSET,
+  adjustHandleAt,
+  adjustHandles,
+  dragAdjustHandle,
+  resetAdjustHandle,
+} from './adjustHandles.ts';
 export type { Patching } from './shared.ts';
 export { idsOf, patchOf, sharedValue } from './shared.ts';
 export type { DrawGroup } from './groups.ts';
@@ -303,6 +351,7 @@ export {
 } from './xmlTree.ts';
 export type { PictureHandle } from './pictureHandles.ts';
 export {
+  dragBoxHandle,
   dragPictureHandle,
   pictureHandleAt,
   pictureHandleCursor,

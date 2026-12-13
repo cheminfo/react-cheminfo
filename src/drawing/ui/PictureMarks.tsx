@@ -6,11 +6,11 @@
 
 import type { ReactElement } from 'react';
 
-import { pictureHandles } from '../core/pictureHandles.ts';
 import type { DrawPicture } from '../core/pictures.ts';
-import { pictureCorners, pictureToDrawing } from '../core/pictures.ts';
+import { pictureCorners } from '../core/pictures.ts';
 
-import { DashedOutline, HandleMark } from './DashedOutline.tsx';
+import { BoxHandleMarks } from './BoxHandleMarks.tsx';
+import { DashedOutline } from './DashedOutline.tsx';
 
 /** Props of {@link PictureMarks}. */
 export interface PictureMarksProps {
@@ -44,8 +44,6 @@ export interface PictureMarksProps {
 export function PictureMarks(props: PictureMarksProps): ReactElement {
   const { pictures, hovered, handled, pixel, parents } = props;
   const selected = new Set(props.selected);
-  const stem =
-    handled && pictureToDrawing(handled, { x: 0, y: -handled.height / 2 });
   return (
     <>
       {pictures.map((picture) => {
@@ -60,18 +58,7 @@ export function PictureMarks(props: PictureMarksProps): ReactElement {
           />
         );
       })}
-      {handled && stem
-        ? pictureHandles(handled, pixel).map(({ handle, point }) => (
-            <HandleMark
-              key={handle}
-              handle={handle}
-              point={point}
-              pixel={pixel}
-              rotation={handled.rotation ?? 0}
-              stem={stem}
-            />
-          ))
-        : null}
+      {handled ? <BoxHandleMarks box={handled} pixel={pixel} /> : null}
     </>
   );
 }

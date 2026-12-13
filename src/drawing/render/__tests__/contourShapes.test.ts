@@ -6,7 +6,8 @@
 
 import { expect, test } from 'vitest';
 
-import { contourEnd, sampleContour } from '../contour.ts';
+import { contourEnd, sampleContour } from '../../core/contour.ts';
+import { Pen } from '../../core/pen.ts';
 import {
   circleContour,
   crescent,
@@ -22,7 +23,6 @@ import {
   reverseContour,
 } from '../contourTransforms.ts';
 import { pathData } from '../markup.ts';
-import { Pen } from '../pen.ts';
 
 test('an arc is written as cubics that stay on the circle', () => {
   const points = sampleContour(circleContour(0, 0, 10), 16);

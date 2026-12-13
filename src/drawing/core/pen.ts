@@ -1,10 +1,9 @@
 /**
- * The pen glassware outlines are drawn with, one line or curve after the other.
+ * The pen outlines are drawn with, one line or curve after the other.
  */
 
-import type { Point } from '../core/types.ts';
-
 import type { Contour, Segment } from './contour.ts';
+import type { Point } from './types.ts';
 
 /** Draws an outline one piece after the other. */
 export class Pen {
@@ -100,23 +99,48 @@ export class Pen {
    * @returns The pen.
    */
   public arc(cx: number, cy: number, r: number, from: number, to: number) {
-    const start = { x: cx + r * Math.cos(from), y: cy + r * Math.sin(from) };
+    return this.ellipseArc(cx, cy, r, r, from, to);
+  }
+
+  /**
+   * An arc of an ellipse whose axes run along x and y, from one angle of its
+   * parameter to another; the pen first goes to where the arc starts. Angles
+   * grow clockwise, as y points down.
+   * @param cx - The centre.
+   * @param cy - The centre.
+   * @param rx - The radius along x.
+   * @param ry - The radius along y.
+   * @param from - The starting angle, in radians.
+   * @param to - The ending angle; its sign against `from` says which way.
+   * @returns The pen.
+   */
+  public ellipseArc(
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    from: number,
+    to: number,
+  ): this {
+    const start = { x: cx + rx * Math.cos(from), y: cy + ry * Math.sin(from) };
     if (Math.hypot(start.x - this.#at.x, start.y - this.#at.y) > 1e-9) {
       this.line(start.x, start.y);
     }
     const pieces = Math.max(1, Math.ceil(Math.abs(to - from) / (Math.PI / 2)));
     const step = (to - from) / pieces;
-    const k = (4 / 3) * Math.tan(step / 4) * r;
+    const tangent = (4 / 3) * Math.tan(step / 4);
+    const kx = tangent * rx;
+    const ky = tangent * ry;
     for (let index = 0; index < pieces; index++) {
       const a = from + index * step;
       const b = a + step;
       this.curve(
-        cx + r * Math.cos(a) - k * Math.sin(a),
-        cy + r * Math.sin(a) + k * Math.cos(a),
-        cx + r * Math.cos(b) + k * Math.sin(b),
-        cy + r * Math.sin(b) - k * Math.cos(b),
-        cx + r * Math.cos(b),
-        cy + r * Math.sin(b),
+        cx + rx * Math.cos(a) - kx * Math.sin(a),
+        cy + ry * Math.sin(a) + ky * Math.cos(a),
+        cx + rx * Math.cos(b) + kx * Math.sin(b),
+        cy + ry * Math.sin(b) - ky * Math.cos(b),
+        cx + rx * Math.cos(b),
+        cy + ry * Math.sin(b),
       );
     }
     return this;

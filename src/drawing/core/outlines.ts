@@ -3,11 +3,10 @@
  * rounded corners — and an outline with every point moved.
  */
 
-import type { Point } from '../core/types.ts';
-
 import type { Contour } from './contour.ts';
 import { isCubic } from './contour.ts';
 import { Pen } from './pen.ts';
+import type { Point } from './types.ts';
 
 /**
  * A closed polygon.

@@ -12,6 +12,8 @@ export type { AboutDialogFrameProps } from './AboutDialogFrame.tsx';
 export { AboutDialogFrame } from './AboutDialogFrame.tsx';
 export type { ClearButtonProps } from './ClearButton.tsx';
 export { ClearButton } from './ClearButton.tsx';
+export type { CommandTooltipProps } from './CommandTooltip.tsx';
+export { CommandTooltip } from './CommandTooltip.tsx';
 export type {
   DocumentationDialogFrameProps,
   DocumentationSection,

@@ -1,6 +1,7 @@
 /**
  * The figures a scheme draws around its structures — a line, a polyline, a
- * polygon, a curve, a rectangle, an ellipse — which ChemDraw calls graphics.
+ * polygon, a curve, a rectangle, an ellipse, a shape of the catalogue — which
+ * ChemDraw calls graphics.
  * Like the rest of the drawing they are plain JSON, in points with y pointing
  * down, and they are drawn under the structures, so a filled box highlights a
  * molecule rather than hiding it.
@@ -11,6 +12,8 @@ import { curveOutline } from './curves.ts';
 import type { LineDash } from './dashes.ts';
 import { boxCorners } from './geometry.ts';
 import type { GraphicGradient } from './graphicGradients.ts';
+import type { ShapeId, ShapeParams } from './shapeCatalog.ts';
+import { placedShape } from './shapeGeometry.ts';
 import { mapCurve } from './transform.ts';
 import type { Box, Point } from './types.ts';
 import { turnAbout } from './vectors.ts';
@@ -76,16 +79,14 @@ export interface DrawPathGraphic extends GraphicStyle {
   controls?: Array<CurveControl | null>;
 }
 
-/** A graphic drawn in a box: a rectangle, an ellipse. */
-export interface DrawBoxGraphic extends GraphicStyle, Box {
+/** What every graphic drawn in a box holds: its box, turned about its middle. */
+interface BoxGraphicBase extends GraphicStyle, Box {
   /** What the object is. */
   type: 'graphic';
   /** Identifier, unique in the document. */
   id: string;
-  /** What it is. */
-  kind: 'rectangle' | 'ellipse';
   /**
-   * The radius of a rectangle's corners, in points.
+   * The radius of a rectangle's corners, in points; a shape never has one.
    * @default 0
    */
   radius?: number;
@@ -96,17 +97,42 @@ export interface DrawBoxGraphic extends GraphicStyle, Box {
   rotation?: number;
 }
 
-/** A line, a polyline, a polygon, a rectangle or an ellipse. */
+/** A rectangle or an ellipse. */
+export interface DrawPlainBoxGraphic extends BoxGraphicBase {
+  /** What it is. */
+  kind: 'rectangle' | 'ellipse';
+}
+
+/** A shape of the catalogue, drawn in its box from its values. */
+export interface DrawShapeGraphic extends BoxGraphicBase {
+  /** What it is. */
+  kind: 'shape';
+  /** Which shape. */
+  shape: ShapeId;
+  /**
+   * Its values that differ from the shape's defaults.
+   * @default undefined — every value at its default
+   */
+  params?: ShapeParams;
+}
+
+/** A graphic drawn in a box: a rectangle, an ellipse, a shape. */
+export type DrawBoxGraphic = DrawPlainBoxGraphic | DrawShapeGraphic;
+
+/** A line, a polyline, a polygon, a rectangle, an ellipse or a shape. */
 export type DrawGraphic = DrawPathGraphic | DrawBoxGraphic;
 
 /** A graphic before it is given an identifier. */
 export type NewGraphic =
-  Omit<DrawPathGraphic, 'type' | 'id'> | Omit<DrawBoxGraphic, 'type' | 'id'>;
+  | Omit<DrawPathGraphic, 'type' | 'id'>
+  | Omit<DrawPlainBoxGraphic, 'type' | 'id'>
+  | Omit<DrawShapeGraphic, 'type' | 'id'>;
 
 /**
  * What a patch may change on a graphic; undefined gives a setting back. A
  * path may become another path — a polyline closed into a polygon — but never
- * a box, and only a box takes a box, corners and a turn.
+ * a box, and only a box takes a box, corners and a turn; only a shape takes a
+ * shape and its values.
  */
 export type GraphicPatch = Partial<
   GraphicStyle &
@@ -114,22 +140,39 @@ export type GraphicPatch = Partial<
       DrawBoxGraphic,
       'radius' | 'x' | 'y' | 'width' | 'height' | 'rotation'
     > &
-    Pick<DrawPathGraphic, 'kind' | 'points' | 'smooth' | 'controls'>
+    Pick<DrawPathGraphic, 'kind' | 'points' | 'smooth' | 'controls'> &
+    Pick<DrawShapeGraphic, 'shape' | 'params'>
 >;
 
+const BOX_KINDS: ReadonlySet<unknown> = new Set<DrawBoxGraphic['kind']>([
+  'rectangle',
+  'ellipse',
+  'shape',
+]);
+
 /**
- * Whether a graphic is drawn in a box: a rectangle or an ellipse.
+ * Whether a kind of graphic is drawn in a box: a rectangle, an ellipse or a
+ * shape.
+ * @param kind - The kind, as read.
+ * @returns True for the kinds of a box.
+ */
+export function isBoxKind(kind: unknown): kind is DrawBoxGraphic['kind'] {
+  return BOX_KINDS.has(kind);
+}
+
+/**
+ * Whether a graphic is drawn in a box: a rectangle, an ellipse or a shape.
  * @param graphic - The graphic.
- * @returns True for a rectangle and an ellipse.
+ * @returns True for a rectangle, an ellipse and a shape.
  */
 export function isBoxGraphic(graphic: DrawGraphic): graphic is DrawBoxGraphic {
-  return graphic.kind === 'rectangle' || graphic.kind === 'ellipse';
+  return isBoxKind(graphic.kind);
 }
 
 /**
  * Whether a graphic is closed: it can be filled.
  * @param graphic - The graphic.
- * @returns True for a polygon, a rectangle and an ellipse.
+ * @returns True for a polygon, a rectangle, an ellipse and a shape.
  */
 export function isClosedGraphic(graphic: Pick<DrawGraphic, 'kind'>): boolean {
   return graphic.kind !== 'line' && graphic.kind !== 'polyline';
@@ -138,8 +181,8 @@ export function isClosedGraphic(graphic: Pick<DrawGraphic, 'kind'>): boolean {
 /**
  * The points a box or a loop must hold for a graphic to be inside it: the
  * vertices of a path, points along a curve, the corners of a rectangle,
- * turned with it, and the middles of the sides of the upright box an ellipse
- * fits in.
+ * turned with it, the middles of the sides of the upright box an ellipse
+ * fits in, and points along a shape's outline, its tail and points included.
  * @param graphic - The graphic.
  * @returns The points, in points.
  */
@@ -153,6 +196,7 @@ export function graphicCorners(graphic: DrawGraphic): Point[] {
         )
       : graphic.points;
   }
+  if (graphic.kind === 'shape') return placedShape(graphic).corners;
   const { kind, x, y, width, height, rotation } = graphic;
   if (kind === 'rectangle') return boxCorners(graphic).map(boxTurn(graphic));
   if (!rotation) {

@@ -6,8 +6,13 @@
 
 import { curveOutline } from './curves.ts';
 import { distanceToSegment, polygonContains } from './geometry.ts';
-import type { DrawBoxGraphic, DrawGraphic } from './graphics.ts';
+import type {
+  DrawBoxGraphic,
+  DrawGraphic,
+  DrawShapeGraphic,
+} from './graphics.ts';
 import { boxTurn, isBoxGraphic, isClosedGraphic } from './graphics.ts';
+import { placedShape } from './shapeGeometry.ts';
 import type { Point } from './types.ts';
 
 /** How many segments stand for a whole ellipse, and for a rounded corner. */
@@ -22,6 +27,7 @@ const CORNER_SEGMENTS = 8;
  * @returns The distance, in points.
  */
 export function distanceToGraphic(graphic: DrawGraphic, point: Point): number {
+  if (graphic.kind === 'shape') return distanceToShape(graphic, point);
   const outline = graphicOutline(graphic);
   if (
     graphic.fill &&
@@ -30,12 +36,47 @@ export function distanceToGraphic(graphic: DrawGraphic, point: Point): number {
   ) {
     return 0;
   }
+  return distanceToChain(outline, point);
+}
+
+// A filled shape is hit inside any of its contours and outside its holes;
+// otherwise near any of its outlines, each face of a cube on its own.
+function distanceToShape(graphic: DrawShapeGraphic, point: Point): number {
+  const { chains, holeChains } = placedShape(graphic);
+  if (
+    graphic.fill &&
+    insideAny(chains, point) &&
+    !insideAny(holeChains, point)
+  ) {
+    return 0;
+  }
   let best = Infinity;
-  for (let index = 1; index < outline.length; index++) {
+  for (const chain of chains) {
+    best = Math.min(best, distanceToChain(chain, point));
+  }
+  for (const chain of holeChains) {
+    best = Math.min(best, distanceToChain(chain, point));
+  }
+  return best;
+}
+
+function insideAny(
+  chains: ReadonlyArray<readonly Point[]>,
+  point: Point,
+): boolean {
+  for (const chain of chains) {
+    if (polygonContains(chain, point)) return true;
+  }
+  return false;
+}
+
+function distanceToChain(chain: readonly Point[], point: Point): number {
+  let best = Infinity;
+  for (let index = 1; index < chain.length; index++) {
     const value = distanceToSegment(
       point,
-      outline[index - 1] as Point,
-      outline[index] as Point,
+      chain[index - 1] as Point,
+      chain[index] as Point,
     );
     if (value < best) best = value;
   }
@@ -44,7 +85,9 @@ export function distanceToGraphic(graphic: DrawGraphic, point: Point): number {
 
 // The outline of a graphic as a chain of points; a closed graphic's chain
 // ends where it starts.
-function graphicOutline(graphic: DrawGraphic): Point[] {
+function graphicOutline(
+  graphic: Exclude<DrawGraphic, DrawShapeGraphic>,
+): Point[] {
   if (isBoxGraphic(graphic)) {
     const outline =
       graphic.kind === 'ellipse'

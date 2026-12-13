@@ -3,12 +3,11 @@
  * and its mirror image, as a lathe turns a piece of glass.
  */
 
+import type { Contour, Segment } from '../core/contour.ts';
+import { isCubic } from '../core/contour.ts';
+import { mapContour } from '../core/outlines.ts';
+import { Pen } from '../core/pen.ts';
 import type { Point } from '../core/types.ts';
-
-import type { Contour, Segment } from './contour.ts';
-import { isCubic } from './contour.ts';
-import { mapContour } from './outlines.ts';
-import { Pen } from './pen.ts';
 
 /**
  * An outline mirrored across the vertical axis.

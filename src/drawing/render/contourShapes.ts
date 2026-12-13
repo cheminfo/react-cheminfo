@@ -5,10 +5,9 @@
  */
 
 import { clamp } from '../../format/core/clamp.ts';
+import type { Contour } from '../core/contour.ts';
+import { Pen } from '../core/pen.ts';
 import type { Point } from '../core/types.ts';
-
-import type { Contour } from './contour.ts';
-import { Pen } from './pen.ts';
 
 /**
  * A straight line as an open outline.

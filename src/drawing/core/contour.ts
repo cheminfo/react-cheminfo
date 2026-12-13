@@ -1,12 +1,13 @@
 /**
- * The outlines glassware is drawn from: lines and cubic Béziers, open or
- * closed, in millimetres with y pointing down. Arcs are written as cubics, so
- * a turned or mirrored piece is moved by moving points and nothing else.
+ * The outlines a drawing is built from — a piece of glassware, a shape of the
+ * catalogue: lines and cubic Béziers, open or closed, with y pointing down.
+ * Arcs are written as cubics, so a turned or mirrored piece is moved by moving
+ * points and nothing else.
  */
 
-import { bezierOf } from '../core/curves.ts';
-import { boundsOf } from '../core/geometry.ts';
-import type { Box, Point } from '../core/types.ts';
+import { bezierOf } from './curves.ts';
+import { boundsOf } from './geometry.ts';
+import type { Box, Point } from './types.ts';
 /** A straight piece of an outline. */
 interface LineSegment {
   /** Where it ends. */

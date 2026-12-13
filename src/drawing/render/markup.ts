@@ -2,12 +2,12 @@
  * Writing SVG: numbers, paths, and text and attributes escaped for XML.
  */
 
+import type { Contour } from '../core/contour.ts';
+import { isCubic } from '../core/contour.ts';
 import { roundCoordinate } from '../core/geometry.ts';
 import { splitColor } from '../core/palette.ts';
 import type { Point } from '../core/types.ts';
 
-import type { Contour } from './contour.ts';
-import { isCubic } from './contour.ts';
 import { dashCap } from './dashes.ts';
 
 export { unescapeXml } from '../../share/core/escape.ts';

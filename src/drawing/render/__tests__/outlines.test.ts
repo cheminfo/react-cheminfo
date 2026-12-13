@@ -1,7 +1,11 @@
 import { expect, test } from 'vitest';
 
+import {
+  mapContour,
+  polygonContour,
+  roundedRect,
+} from '../../core/outlines.ts';
 import { pathData } from '../markup.ts';
-import { mapContour, polygonContour, roundedRect } from '../outlines.ts';
 
 test('a rounded rectangle is written with two decimals at most', () => {
   expect(pathData(roundedRect(0, 0, 10, 4, 1))).toBe(

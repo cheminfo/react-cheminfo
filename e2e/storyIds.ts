@@ -151,6 +151,8 @@ export const STORY_IDS: readonly string[] = [
   'download-printed-figure--on-the-page',
   'download-printed-figure--written',
   'drawing-markstyleinputs--default',
+  'drawing-shapepicker--default',
+  'drawing-shapepicker--in-hand',
   'ecosystem-ecosystembutton--compact',
   'ecosystem-ecosystembutton--current-site',
   'ecosystem-ecosystembutton--default',

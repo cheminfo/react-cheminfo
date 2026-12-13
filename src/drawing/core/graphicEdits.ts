@@ -1,7 +1,9 @@
 /**
- * What can be done to a line, a polygon, a curve, a rectangle or an ellipse:
- * give it an identifier, change it, move it, scale it, turn it. Every result
- * keeps its coordinates to a hundredth of a point.
+ * What can be done to a line, a polygon, a curve, a rectangle, an ellipse or
+ * a shape: give it an identifier, change it, move it, scale it, turn it.
+ * Every result keeps its coordinates to a hundredth of a point. A shape's
+ * values are ratios of its box, so moving, scaling and turning it leave them
+ * as they are.
  */
 
 import type { CurveControl } from './curves.ts';
@@ -16,6 +18,7 @@ import type {
 } from './graphics.ts';
 import { isBoxGraphic, isClosedGraphic, mapPath } from './graphics.ts';
 import { normalizeDegrees } from './pictures.ts';
+import { parseShapeParams } from './shapeParams.ts';
 import type { Similarity } from './transform.ts';
 import { pointMap } from './transform.ts';
 import type { Point } from './types.ts';
@@ -55,6 +58,11 @@ export function patchedGraphic(
     delete next.outline;
   }
   if (!isBoxGraphic(next)) fitControls(next);
+  if (next.kind === 'shape') {
+    const params = parseShapeParams(next.shape, next.params);
+    if (params) next.params = params;
+    else delete next.params;
+  }
   return roundGraphic(next);
 }
 
@@ -142,7 +150,8 @@ export function transformGraphic(
   };
 }
 
-// The part of a patch a graphic can take: a box keeps its kind.
+// The part of a patch a graphic can take: a box keeps its kind, only a shape
+// takes a shape and its values, and a shape has no corner radius.
 function fitting(graphic: DrawGraphic, patch: GraphicPatch): GraphicPatch {
   if (isBoxGraphic(graphic)) {
     const {
@@ -152,7 +161,12 @@ function fitting(graphic: DrawGraphic, patch: GraphicPatch): GraphicPatch {
       controls: _controls,
       ...rest
     } = patch;
-    return rest;
+    if (graphic.kind === 'shape') {
+      const { radius: _radius, ...shape } = rest;
+      return shape;
+    }
+    const { shape: _shape, params: _params, ...plain } = rest;
+    return plain;
   }
   const {
     radius: _radius,
@@ -161,6 +175,8 @@ function fitting(graphic: DrawGraphic, patch: GraphicPatch): GraphicPatch {
     width: _width,
     height: _height,
     rotation: _rotation,
+    shape: _shape,
+    params: _params,
     ...rest
   } = patch;
   return rest;

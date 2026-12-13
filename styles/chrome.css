@@ -2590,10 +2590,11 @@ span.taxon-lineage__name {
 /*
   The small capitals over a group, one look wherever a group is titled: a
   section of an editor's panel (\`PanelSection\`), a group of properties
-  (\`PropertySection\`).
+  (\`PropertySection\`), a section of the shape menu (\`ShapePicker\`).
 */
 .panel-section__title,
-.properties__title {
+.properties__title,
+.shape-picker__heading {
   margin: 0;
   color: var(--text-muted);
   font-size: 11px;
@@ -4688,4 +4689,55 @@ button.empty-guide__figure:focus-visible .empty-guide__label {
   color: var(--text-muted);
   font-size: 12px;
   line-height: 1.4;
+}
+
+/* ── Shapes: the menu a line, a box or a star is taken from ─────────────── */
+
+/* Every section at once, five tiles to a row: the whole catalogue fits with
+   no scroll, and every name is on the page for a search or a test to find. */
+.shape-picker {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 6px;
+}
+
+.shape-picker__sections {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shape-picker__heading {
+  margin-bottom: 2px;
+}
+
+.shape-picker__grid {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(5, 36px);
+}
+
+/* The tooltip's wrapper is the grid's item, and gives the tile its box. */
+.shape-picker__grid > * {
+  display: flex;
+}
+
+.shape-picker .bp6-button.shape-picker__tile {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--text);
+}
+
+/* The entry in hand takes the brand tint, as the page you are on does. */
+.shape-picker .bp6-button.shape-picker__tile.bp6-active {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.shape-picker__empty {
+  margin: 4px 0;
+  color: var(--text-muted);
+  font-size: 12px;
 }

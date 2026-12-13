@@ -14,6 +14,7 @@ import { BoxSizeFields } from './BoxSizeFields.tsx';
 import { DashSelect } from './DashSelect.tsx';
 import { GraphicFillFields } from './GraphicFillFields.tsx';
 import { SharedNumberInput, SharedSwitch } from './MixedFields.tsx';
+import { ShapeParamFields } from './ShapeParamFields.tsx';
 
 /** What {@link GraphicFields} needs. */
 export interface GraphicFieldsProps {
@@ -45,7 +46,8 @@ export interface GraphicFieldsProps {
 
 /**
  * The fields of the shapes selected, changed together: the size of
- * rectangles and ellipses, the width of their outline and their dashes,
+ * rectangles, ellipses and shapes of the catalogue, the values such a shape
+ * is made of, the width of their outline and their dashes,
  * whether polylines and polygons are drawn as smooth curves, the corners of
  * rectangles, and the fill of closed shapes and whether their outline is
  * drawn. A field is offered when every shape has it, and one they differ on
@@ -83,6 +85,7 @@ export function GraphicFields(props: GraphicFieldsProps): ReactElement {
           }}
         />
       ) : null}
+      <ShapeParamFields graphics={graphics} onChange={onChange} />
       <FormGroup label="Line width" labelInfo="pt">
         <SharedNumberInput
           size="small"

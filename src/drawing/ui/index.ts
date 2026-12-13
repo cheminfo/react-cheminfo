@@ -1,8 +1,12 @@
+export type { AdjustHandleMarksProps } from './AdjustHandleMarks.tsx';
+export { AdjustHandleMarks } from './AdjustHandleMarks.tsx';
 export type { AlignButtonProps } from './AlignButton.tsx';
 export { AlignButton } from './AlignButton.tsx';
 export { ArrangeIcon } from './ArrangeIcon.tsx';
 export type { BackgroundRowProps } from './BackgroundRow.tsx';
 export { BackgroundRow } from './BackgroundRow.tsx';
+export type { BoxHandleMarksProps } from './BoxHandleMarks.tsx';
+export { BoxHandleMarks } from './BoxHandleMarks.tsx';
 export type { BoxSizeFieldsProps } from './BoxSizeFields.tsx';
 export { BoxSizeFields } from './BoxSizeFields.tsx';
 export type { CaptionBoxFieldsProps } from './CaptionBoxFields.tsx';
@@ -51,6 +55,8 @@ export { FullscreenStage } from '../../shared/ui/FullscreenStage.tsx';
 export { GradientDef, GradientDefs } from './GradientDefs.tsx';
 export type { GraphicFieldsProps } from './GraphicFields.tsx';
 export { GraphicFields } from './GraphicFields.tsx';
+export type { HintGroupProps, HintProps } from './HintGroup.tsx';
+export { Hint, HintGroup } from './HintGroup.tsx';
 export type {
   MarkOpacityInputProps,
   MarkSizeInputProps,
@@ -98,6 +104,27 @@ export { PathView } from './PathView.tsx';
 export type { PrintSheetsProps } from './PrintSheets.tsx';
 export { PrintSheets } from './PrintSheets.tsx';
 export { releaseFocusOnPress } from './releaseFocusOnPress.ts';
+export type { ShapeGlyphProps, ShapeStrokesProps } from './ShapeGlyph.tsx';
+export { ShapeGlyph, ShapeStrokes } from './ShapeGlyph.tsx';
+export {
+  PARAM_LABEL_KEYS,
+  SHAPE_KEYWORD_KEYS,
+  SHAPE_NAME_KEYS,
+  SHAPE_SECTION_KEYS,
+  shapeParamLabel,
+  shapePickerName,
+} from './shapeNames.ts';
+export type { ShapeParamFieldsProps } from './ShapeParamFields.tsx';
+export { ShapeParamFields } from './ShapeParamFields.tsx';
+export type { ShapePickerProps } from './ShapePicker.tsx';
+export { ShapePicker } from './ShapePicker.tsx';
+export {
+  SHAPE_PICKER_COLUMNS,
+  pickerFocusMove,
+  pickerRows,
+} from './shapePickerKeys.ts';
+export type { ShapeWords } from './shapePickerSearch.ts';
+export { shapeSectionsMatching, shapeWords } from './shapePickerSearch.ts';
 export { svgMarkup } from './svgMarkup.ts';
 export type { OpacitySliderProps } from './OpacitySlider.tsx';
 export { OpacitySlider } from './OpacitySlider.tsx';

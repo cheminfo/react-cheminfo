@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest';
 
+import { patchedGraphic } from '../graphicEdits.ts';
+import type { DrawShapeGraphic } from '../graphics.ts';
 import {
+  dragBoxHandle,
   dragPictureHandle,
   pictureHandleAt,
   pictureHandleCursor,
@@ -107,4 +110,39 @@ test('a picture is placed whole, centred on the origin, to the hundredth of a po
     width: 40,
     height: 21,
   });
+});
+
+test('a box shape is stretched by the same handles, and keeps its kind and its values', () => {
+  const star: DrawShapeGraphic = {
+    type: 'graphic',
+    id: 'd1',
+    kind: 'shape',
+    shape: 'star',
+    params: { points: 6 },
+    x: -20,
+    y: -10,
+    width: 40,
+    height: 20,
+  };
+  const box = dragBoxHandle(star, 'w', { x: -50, y: 7 }, false);
+
+  expect(pictureHandleAt(star, { x: 19, y: 9 }, 0.5)).toBe('se');
+  expect(box).toStrictEqual({
+    x: -50,
+    y: -10,
+    width: 70,
+    height: 20,
+    rotation: undefined,
+  });
+  expect(patchedGraphic(star, box)).toStrictEqual({
+    ...star,
+    x: -50,
+    width: 70,
+  });
+  expect(
+    patchedGraphic(
+      star,
+      dragBoxHandle(star, 'rotate', { x: 20, y: -32 }, false),
+    ),
+  ).toStrictEqual({ ...star, rotation: 30 });
 });

@@ -10,6 +10,13 @@
   fill: var(--accent);
 }
 
+/* The diamonds `AdjustHandleMarks` draws on what a shape is made of: tinted,
+   so they read apart from the white squares that stretch the box. Their
+   stroke width is the zoom-scaled attribute, so none is set here. */
+.draw-handle--adjust {
+  fill: color-mix(in oklab, var(--accent) 18%, var(--surface));
+}
+
 .draw-tangent {
   stroke: var(--accent);
   stroke-opacity: 0.7;
