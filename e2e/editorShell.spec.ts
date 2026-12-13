@@ -42,6 +42,7 @@ test('a bench shows the family’s file bar, one group under a rule each', async
       'Redo',
       '|',
       'Delete the selection',
+      '|',
       'Clear the bench',
     ]);
 });
