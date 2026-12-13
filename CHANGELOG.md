@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.163.0](https://github.com/cheminfo/react-cheminfo/compare/v0.162.1...v0.163.0) (2026-12-13)
+
+
+### Features
+
+* add a shape menu of parametric shapes for the drawing editors ([ac3e8bc](https://github.com/cheminfo/react-cheminfo/commit/ac3e8bc70b62146c45099f08dc66988ed8a0ef26))
+
+
+### Bug Fixes
+
+* end the editor bar's left run with Clear, not the right end ([1858831](https://github.com/cheminfo/react-cheminfo/commit/1858831f1e30a412ca3773bfa94ded7c9a58ee37))
+
 ## [0.162.1](https://github.com/cheminfo/react-cheminfo/compare/v0.162.0...v0.162.1) (2026-12-11)
 
 
