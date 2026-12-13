@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import type { ChartDomain } from '../../core/chartDomain.ts';
 import { FIT_KEY, asksToFit } from '../chartGestures.ts';
@@ -9,12 +9,20 @@ import {
   mount,
   plot,
   resetProbes,
+  waitOutDoubleClick,
   zoom,
 } from './zoomProbe.tsx';
 
-beforeEach(installProbeStubs);
+beforeEach(() => {
+  installProbeStubs();
+  // A click is reported once it cannot be half of a double click.
+  vi.useFakeTimers();
+});
 
-afterEach(resetProbes);
+afterEach(() => {
+  resetProbes();
+  vi.useRealTimers();
+});
 
 test('a press that went nowhere is a click, reported in data units', () => {
   // The plot is 520 user units wide from x 64 and 352 tall from y 10, so the
@@ -28,6 +36,7 @@ test('a press that went nowhere is a click, reported in data units', () => {
   });
 
   drag({ x: 324, y: 186 }, { x: 324, y: 186 });
+  waitOutDoubleClick();
 
   expect(clicks).toStrictEqual([{ x: 300, y: 50 }]);
   // The very window it started with, not an equal one worked out again: a click
@@ -46,6 +55,7 @@ test('a click let go over the axis labels is not reported', () => {
   });
 
   drag({ x: 322, y: plot.bottom + 20 }, { x: 322, y: plot.bottom + 20 });
+  waitOutDoubleClick();
 
   expect(clicks).toStrictEqual([]);
 });
@@ -114,6 +124,7 @@ test('a drag that travelled only downwards is not a press that went nowhere', ()
   });
 
   drag({ x: 322, y: 40 }, { x: 323, y: 340 });
+  waitOutDoubleClick();
 
   expect(clicks).toStrictEqual([]);
   expect(zoom?.domain).toBe(fitted);
@@ -131,6 +142,7 @@ test('a near-vertical select drag reports neither a range nor a click', () => {
   });
 
   drag({ x: 322, y: 40 }, { x: 323, y: 340 });
+  waitOutDoubleClick();
 
   // A select drag's answer is a range or it is nothing; moving the cursor to a
   // scan instead would be answering a question nobody asked.
@@ -150,6 +162,7 @@ test('a press that wobbled a couple of pixels is still a click', () => {
   });
 
   drag({ x: 322, y: 184 }, { x: 324, y: 186 });
+  waitOutDoubleClick();
 
   expect(clicks).toStrictEqual([{ x: 300, y: 50 }]);
   expect(zoom?.domain).toBe(fitted);

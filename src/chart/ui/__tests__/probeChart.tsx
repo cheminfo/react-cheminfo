@@ -14,6 +14,7 @@ import type {
   YAxisRules,
 } from '../../core/chartDomain.ts';
 import type { PlotRect } from '../../core/chartGeometry.ts';
+import type { ChartClickModifiers } from '../chartGestureReports.ts';
 import type { ChartZoom } from '../useChartZoom.ts';
 import { useChartZoom } from '../useChartZoom.ts';
 
@@ -56,10 +57,14 @@ export interface ProbeProps {
    */
   onSelectRange?: (range: [number, number]) => void;
   /**
-   * Told where a press that went nowhere landed, in data units.
+   * Told where a press that went nowhere landed, in data units, and the keys
+   * held as it was let go.
    * @default undefined
    */
-  onClick?: (point: { x: number; y: number }) => void;
+  onClick?: (
+    point: { x: number; y: number },
+    modifiers: ChartClickModifiers,
+  ) => void;
   /**
    * Asked whether a press begins a drag at all.
    * @default undefined

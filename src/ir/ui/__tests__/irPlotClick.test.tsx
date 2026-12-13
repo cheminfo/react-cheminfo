@@ -16,6 +16,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import type { ChartPoint } from '../../../chart/core/svgPoint.ts';
 import { stubViewerLayout } from '../../../chart/ui/__tests__/viewerLayout.ts';
+import { DOUBLE_CLICK_DELAY } from '../../../chart/ui/clickHold.ts';
 import { filmSpectrum } from '../../core/__tests__/irFixtures.ts';
 import { calciteSpectrum as calcite } from '../../core/__tests__/ramanFixture.ts';
 import type { IrEditorHandle, IrPlotClick } from '../../core/irEditorApi.ts';
@@ -39,6 +40,7 @@ afterEach(() => {
   host.remove();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 /**
@@ -68,16 +70,21 @@ function gesture(from: ChartPoint, to: ChartPoint): void {
 }
 
 /**
- * Press on the chart and let go where it was pressed.
+ * Press on the chart, let go where it was pressed, and wait out the
+ * double-click delay the click is held for.
  * @param at - Where, in user units.
  */
 function click(at: ChartPoint): void {
   gesture(at, at);
+  act(() => {
+    vi.advanceTimersByTime(DOUBLE_CLICK_DELAY);
+  });
 }
 
 test('a click reports the wavenumber under it and the spectrum selected', async () => {
   const handle = createRef<IrEditorHandle>();
   const spectrum = await filmSpectrum();
+  vi.useFakeTimers();
   act(() =>
     root.render(
       <IrEditor
@@ -103,6 +110,7 @@ test('a click reports the wavenumber under it and the spectrum selected', async 
 test('a drag zooms and is not reported as a click', async () => {
   const handle = createRef<IrEditorHandle>();
   const spectrum = await filmSpectrum();
+  vi.useFakeTimers();
   act(() =>
     root.render(
       <IrEditor
@@ -128,6 +136,7 @@ test('a drag zooms and is not reported as a click', async () => {
 });
 
 test('a Raman click reports the shift, read low to high', () => {
+  vi.useFakeTimers();
   const handle = createRef<IrEditorHandle>();
   act(() =>
     root.render(

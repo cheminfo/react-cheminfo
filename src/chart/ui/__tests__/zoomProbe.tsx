@@ -11,9 +11,11 @@
 
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { vi } from 'vitest';
 
 import { plotRect } from '../../core/chartGeometry.ts';
 import type { ChartPoint, ScreenMatrix } from '../../core/svgPoint.ts';
+import { DOUBLE_CLICK_DELAY } from '../clickHold.ts';
 import type { ChartZoom } from '../useChartZoom.ts';
 
 import type { ProbeProps } from './probeChart.tsx';
@@ -79,6 +81,16 @@ const IDENTITY: ScreenMatrix = {
 };
 
 /**
+ * Let the double-click delay run out, so a click being held is reported. The
+ * test has to have installed fake timers.
+ */
+export function waitOutDoubleClick(): void {
+  act(() => {
+    vi.advanceTimersByTime(DOUBLE_CLICK_DELAY);
+  });
+}
+
+/**
  * Unmount every probe the test mounted and forget what it was showing.
  */
 export function resetProbes(): void {
@@ -115,19 +127,18 @@ export function mount(props: MountProps) {
      * Drag from one point of the plot to another and let go.
      * @param from - Where the press lands, in user units.
      * @param to - Where it is released.
+     * @param how - What made the press, and the keys held as it was let go.
      */
-    drag: (from: ChartPoint, to: ChartPoint) => {
+    drag: (from: ChartPoint, to: ChartPoint, how: ProbePress = {}) => {
       const svg = container.querySelector('svg') as SVGSVGElement;
       act(() => {
-        svg.dispatchEvent(
-          pointerEvent('pointerdown', from.x, from.y, { button: 0 }),
-        );
+        svg.dispatchEvent(pointerEvent('pointerdown', from.x, from.y, how));
       });
       act(() => {
-        svg.dispatchEvent(pointerEvent('pointermove', to.x, to.y));
+        svg.dispatchEvent(pointerEvent('pointermove', to.x, to.y, how));
       });
       act(() => {
-        svg.dispatchEvent(pointerEvent('pointerup', to.x, to.y));
+        svg.dispatchEvent(pointerEvent('pointerup', to.x, to.y, how));
       });
     },
     /**
@@ -139,9 +150,7 @@ export function mount(props: MountProps) {
     press: (from: ChartPoint) => {
       const svg = container.querySelector('svg') as SVGSVGElement;
       act(() => {
-        svg.dispatchEvent(
-          pointerEvent('pointerdown', from.x, from.y, { button: 0 }),
-        );
+        svg.dispatchEvent(pointerEvent('pointerdown', from.x, from.y, {}));
       });
     },
     /**
@@ -151,7 +160,7 @@ export function mount(props: MountProps) {
     move: (to: ChartPoint) => {
       const svg = container.querySelector('svg') as SVGSVGElement;
       act(() => {
-        svg.dispatchEvent(pointerEvent('pointermove', to.x, to.y));
+        svg.dispatchEvent(pointerEvent('pointermove', to.x, to.y, {}));
       });
     },
     /**
@@ -201,27 +210,40 @@ export function mount(props: MountProps) {
   };
 }
 
+/** What made a press, and the keys held: a mouse with none, when left unsaid. */
+export interface ProbePress {
+  /** As `PointerEvent.pointerType` names it, absent as jsdom leaves it. */
+  pointerType?: string;
+  /** Whether shift was held. */
+  shiftKey?: boolean;
+  /** Whether alt was held. */
+  altKey?: boolean;
+}
+
 /**
- * One pointer event at a place on the page.
+ * One pointer event of the left button at a place on the page.
  * @param type - Which event.
  * @param x - Where it is, in client coordinates.
  * @param y - Where it is vertically.
- * @param extra - Anything else the handler reads: which button was pressed.
- * @param extra.button - Which button it was, the left one when left unsaid.
+ * @param how - What made it, and the keys held.
  * @returns The event, ready to dispatch.
  */
 function pointerEvent(
   type: string,
   x: number,
   y: number,
-  extra: { button?: number } = {},
+  how: ProbePress,
 ): Event {
+  const { pointerType, shiftKey = false, altKey = false } = how;
   const event = new MouseEvent(type, {
     bubbles: true,
     clientX: x,
     clientY: y,
-    button: extra.button ?? 0,
-  }) as MouseEvent & { pointerId: number };
+    button: 0,
+    shiftKey,
+    altKey,
+  }) as MouseEvent & { pointerId: number; pointerType?: string };
   event.pointerId = 1;
+  if (pointerType !== undefined) event.pointerType = pointerType;
   return event;
 }

@@ -148,11 +148,12 @@ export {
   zoomAbout,
   zoomToAboutCentre,
 } from './viewTransform.ts';
-export type { DragBox, ZoomSelection } from './zoomDomain.ts';
+export type { DragBox } from './dragGeometry.ts';
 export {
   MINIMUM_DRAG,
+  MINIMUM_TOUCH_DRAG,
   draggedBeyondLevel,
-  scaledYAxis,
-  zoomSelection,
-  zoomedDomain,
-} from './zoomDomain.ts';
+  minimumDrag,
+} from './dragGeometry.ts';
+export type { ZoomSelection } from './zoomDomain.ts';
+export { scaledYAxis, zoomSelection, zoomedDomain } from './zoomDomain.ts';

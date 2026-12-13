@@ -7,7 +7,8 @@
  * released past the baseline, a gesture that cannot be made by accident and one
  * the preview rectangle announces before the button is let go. The wheel scales
  * the y axis on its own, bringing up the small features being asked about far
- * more often than any box around them, and a double click puts the window back.
+ * more often than any box around them, and a double click — or a double tap —
+ * puts the window back.
  *
  * Which of them a chart answers is `ZoomGestures`, and a viewer is free to offer
  * fewer: a drag can be the rectangle it sweeps out, and the wheel can be left to
@@ -19,7 +20,9 @@
  * outright so that a handle drawn on the chart keeps the gesture aimed at it;
  * `chartGestures.ts` holds all three, and `zoomDomain.ts` holds what a gesture
  * does to a window. Neither knows anything of React, which is what lets the
- * answer to a gesture be read without a chart on screen.
+ * answer to a gesture be read without a chart on screen. A click is reported
+ * only once it cannot be the first half of a double click, which is
+ * `clickHold.ts`; `useChartDrag` follows the press and holds the click.
  *
  * What the window is fitted *to* is handed in rather than worked out here, and
  * that is what makes one hook serve every kind of spectrum: fitting reads the
@@ -28,12 +31,8 @@
  * answer each viewer hands over.
  */
 
-import type {
-  KeyboardEvent as ReactKeyboardEvent,
-  PointerEvent as ReactPointerEvent,
-  RefObject,
-} from 'react';
-import { useCallback, useMemo, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import type {
   ChartDomain,
@@ -45,20 +44,12 @@ import { DEFAULT_ZOOM_GESTURES } from '../core/chartDomain.ts';
 import type { ChartScale } from '../core/chartScale.ts';
 import { chartWheelFactor } from '../core/chartViewport.ts';
 import type { ZoomSelection } from '../core/zoomDomain.ts';
-import { scaledYAxis, zoomSelection } from '../core/zoomDomain.ts';
+import { scaledYAxis } from '../core/zoomDomain.ts';
 
-import type {
-  ChartGestureReports,
-  ChartZoomHandlers,
-  Drag,
-} from './chartGestures.ts';
-import {
-  answeredRelease,
-  asksToFit,
-  draggedTo,
-  releaseDrag,
-  startedDrag,
-} from './chartGestures.ts';
+import type { ChartGestureReports } from './chartGestureReports.ts';
+import type { ChartZoomHandlers } from './chartGestures.ts';
+import { asksToFit } from './chartGestures.ts';
+import { useChartDrag } from './useChartDrag.ts';
 import type { ChartWindowOptions } from './useChartWindow.ts';
 import { useChartWindow } from './useChartWindow.ts';
 import { useWheelListener } from './useWheelListener.ts';
@@ -111,8 +102,9 @@ export interface ChartZoom {
  * Zoom a chart by dragging it, by the wheel and by double clicking it.
  *
  * Which window is on screen — the fit, the one a gesture arrived at, or the one
- * a host imposes — is `useChartWindow`. What is here is what a gesture *is*: the
- * drag as it is made, the rules it is read under, and the answer it comes to.
+ * a host imposes — is `useChartWindow`, and the press made across it is
+ * `useChartDrag`. What is here is the rules every gesture is read under, and
+ * the two that are not a press: the wheel and the fit key.
  * @param options - The chart, the fit and how its y axis behaves.
  * @returns The window and the gestures that move it.
  */
@@ -158,8 +150,6 @@ export function useChartZoom(options: ChartZoomOptions): ChartZoom {
     [baseline, keepBaseline, pointsDown, dragMode],
   );
 
-  const [drag, setDrag] = useState<Drag | null>(null);
-
   const onWheel = useCallback(
     (event: WheelEvent) => {
       // Refused before the event is touched, so a chart that does not answer the
@@ -178,69 +168,19 @@ export function useChartZoom(options: ChartZoomOptions): ChartZoom {
   );
   useWheelListener(svgRef, onWheel);
 
-  const onPointerDown = useCallback(
-    (event: ReactPointerEvent<SVGSVGElement>) => {
-      const started = startedDrag(event, svgRef.current, shouldStartDrag);
-      if (started !== null) setDrag(started);
-    },
-    [svgRef, shouldStartDrag],
-  );
-
-  const onPointerMove = useCallback(
-    (event: ReactPointerEvent<SVGSVGElement>) => {
-      const moved = draggedTo(drag, event, svgRef.current);
-      if (moved !== null) setDrag(moved);
-    },
-    [drag, svgRef],
-  );
-
-  const onPointerUp = useCallback(
-    (event: ReactPointerEvent<SVGSVGElement>) => {
-      if (drag?.pointerId !== event.pointerId) return;
-      releaseDrag(event);
-      setDrag(null);
-      const released = draggedTo(drag, event, svgRef.current) ?? drag;
-      const next = answeredRelease(
-        domain,
-        released,
-        plot,
-        xScale,
-        yScale,
-        rules,
-        { onSelectRange, onClick },
-        // Read off the release rather than off the press, because that is where
-        // the reader was looking and what `reportClick` already inverts.
-        { shift: event.shiftKey, alt: event.altKey },
-      );
-      if (next !== null) show(next);
-    },
-    [
-      drag,
-      domain,
-      plot,
-      xScale,
-      yScale,
-      svgRef,
-      rules,
-      onSelectRange,
-      onClick,
-      show,
-    ],
-  );
-
-  const onPointerCancel = useCallback(
-    (event: ReactPointerEvent<SVGSVGElement>) => {
-      if (drag?.pointerId !== event.pointerId) return;
-      releaseDrag(event);
-      setDrag(null);
-    },
-    [drag],
-  );
-
-  const selection = useMemo(
-    () => zoomSelection(drag, yScale, rules),
-    [drag, yScale, rules],
-  );
+  const { selection, handlers, flushClick } = useChartDrag({
+    svgRef,
+    domain,
+    plot,
+    xScale,
+    yScale,
+    rules,
+    show,
+    reset,
+    onSelectRange,
+    onClick,
+    shouldStartDrag,
+  });
 
   const onKeyDown = useCallback(
     (event: ReactKeyboardEvent<SVGSVGElement>) => {
@@ -250,9 +190,10 @@ export function useChartZoom(options: ChartZoomOptions): ChartZoom {
       // this one is not fitted by a key aimed at this one.
       event.preventDefault();
       event.stopPropagation();
+      flushClick();
       reset();
     },
-    [keys, reset],
+    [keys, flushClick, reset],
   );
 
   return {
@@ -262,11 +203,7 @@ export function useChartZoom(options: ChartZoomOptions): ChartZoom {
     selection,
     reset,
     handlers: {
-      onPointerDown,
-      onPointerMove,
-      onPointerUp,
-      onPointerCancel,
-      onDoubleClick: reset,
+      ...handlers,
       onKeyDown,
       // Out of the tab order again on a chart that answers no key: a stop on the
       // way through a page that does nothing when it is reached is worse than no

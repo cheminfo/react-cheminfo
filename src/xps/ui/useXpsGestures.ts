@@ -21,10 +21,11 @@ import type { PlotRect } from '../../chart/core/chartGeometry.ts';
 import type { ChartScale } from '../../chart/core/chartScale.ts';
 import { chartValue } from '../../chart/core/chartScale.ts';
 import { chartWheelFactor } from '../../chart/core/chartViewport.ts';
+import type { DragBox } from '../../chart/core/dragGeometry.ts';
+import { minimumDrag } from '../../chart/core/dragGeometry.ts';
 import { svgPointAt } from '../../chart/core/svgPoint.ts';
-import type { DragBox, ZoomSelection } from '../../chart/core/zoomDomain.ts';
+import type { ZoomSelection } from '../../chart/core/zoomDomain.ts';
 import {
-  MINIMUM_DRAG,
   scaledYAxis,
   zoomSelection,
   zoomedDomain,
@@ -188,8 +189,8 @@ export function useXpsGestures(options: XpsGesturesOptions): XpsGestures {
       }
       // Short of a zoom the press was a click, and a click is a question about
       // the energy under it — but only when the hand stayed still enough that it
-      // was not an abandoned drag.
-      if (drag.moved >= MINIMUM_DRAG) return;
+      // was not an abandoned drag, which a finger is allowed further than a mouse.
+      if (drag.moved >= minimumDrag(drag.pointerType)) return;
       const energy = chartValue(xScale, released.toX);
       onPickEnergy?.(
         Number.isFinite(energy)

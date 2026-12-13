@@ -9,10 +9,8 @@ import {
   MINIMUM_DRAG,
   draggedBeyondLevel,
   releasedBeyondBaseline,
-  scaledYAxis,
-  zoomSelection,
-  zoomedDomain,
-} from '../zoomDomain.ts';
+} from '../dragGeometry.ts';
+import { scaledYAxis, zoomSelection, zoomedDomain } from '../zoomDomain.ts';
 
 /** A plot at the corner of the SVG, one pixel to one data unit. */
 const plot: PlotRect = {

@@ -51,10 +51,9 @@ export type { SelectionRectProps } from './SelectionRect.tsx';
 export { SelectionRect } from './SelectionRect.tsx';
 export type { LegendEntry, TraceLegendProps } from './TraceLegend.tsx';
 export { TraceLegend } from './TraceLegend.tsx';
-export type {
-  ChartClickModifiers,
-  ChartZoomHandlers,
-} from './chartGestures.ts';
+export type { ChartClickModifiers } from './chartGestureReports.ts';
+export type { ChartZoomHandlers } from './chartGestures.ts';
+export { DOUBLE_CLICK_DELAY } from './clickHold.ts';
 export { chartSurfaceStyle } from './chartSurface.ts';
 export type { ChartPointer, ChartPointerOptions } from './useChartPointer.ts';
 export { useChartPointer } from './useChartPointer.ts';

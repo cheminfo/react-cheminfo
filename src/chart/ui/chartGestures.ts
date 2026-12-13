@@ -8,10 +8,11 @@
  * renderer, which is how `zoomedDomain` beside it has always been read, and it
  * is why this sits next to that file rather than inside the hook.
  *
- * The three things a host can be told about are here for the same reason. Only
- * one of the four answers moves the window; the other three leave the chart
+ * Which of the four answers a release comes to is decided here for the same
+ * reason. Only one of them moves the window; the other three leave the chart
  * exactly where it was, and deciding between them in one place is what stops a
- * gesture reporting a range and a click for the same drag.
+ * gesture reporting a range and a click for the same drag. What a host can be
+ * told is `chartGestureReports.ts`.
  */
 
 import type {
@@ -24,32 +25,21 @@ import type { ChartDomain, ZoomRules } from '../core/chartDomain.ts';
 import type { PlotRect } from '../core/chartGeometry.ts';
 import type { ChartScale } from '../core/chartScale.ts';
 import { chartValue } from '../core/chartScale.ts';
+import type { DragBox } from '../core/dragGeometry.ts';
+import { wentNowhere } from '../core/dragGeometry.ts';
 import type { ChartPoint } from '../core/svgPoint.ts';
 import { svgPointAt } from '../core/svgPoint.ts';
-import type { DragBox } from '../core/zoomDomain.ts';
-import { MINIMUM_DRAG, zoomedDomain } from '../core/zoomDomain.ts';
+import { zoomedDomain } from '../core/zoomDomain.ts';
 
+import type {
+  ChartClickModifiers,
+  ChartGestureReports,
+} from './chartGestureReports.ts';
 import { isInsidePlot } from './useChartPointer.ts';
 
 /** One gesture on the SVG, as React hands it over. */
 type PointerHandler = (event: ReactPointerEvent<SVGSVGElement>) => void;
 type KeyboardHandler = (event: ReactKeyboardEvent<SVGSVGElement>) => void;
-
-/**
- * Which keys were held as a click was let go.
- *
- * Reported rather than interpreted, because what a modifier *means* is a
- * question about the measurement and not about the gesture layer: on a mass
- * spectrum a held shift asks for the peak to be watched for, and on an infrared
- * one it will mean something else entirely. The chart says which keys were
- * down; whoever knows what is being measured decides what that asks for.
- */
-export interface ChartClickModifiers {
-  /** Whether shift was held. */
-  shift: boolean;
-  /** Whether alt — option on a Mac — was held. */
-  alt: boolean;
-}
 
 /** No key held, which is what a plain click reports. */
 const NO_MODIFIERS: ChartClickModifiers = { shift: false, alt: false };
@@ -98,63 +88,6 @@ export function asksToFit(
   return event.key.toLowerCase() === FIT_KEY;
 }
 
-/** What a host asks to be told, beyond the window it is shown anyway. */
-export interface ChartGestureReports {
-  /**
-   * What to do with the two values a `select` drag swept out, in the units of
-   * the horizontal axis and stated low end first.
-   *
-   * The window is left exactly where it was: the gesture asked where a peak
-   * begins and ends, not to look closer at it, and a chart that zoomed to the
-   * boundaries as they were set would take the neighbouring peaks off the screen
-   * every time. The ends are sorted before anyone is told, because a drag made
-   * right to left is as ordinary as one made left to right and an axis drawn
-   * right to left inverts them again — a range of `[2.9, 2.4]` minutes
-   * integrates nothing.
-   * @default nothing is reported, and a select drag then does nothing at all
-   */
-  onSelectRange?: (range: [number, number]) => void;
-  /**
-   * What to do with a press that went nowhere, in the units the chart is
-   * measured in — an m/z, a wavenumber, a retention time and a value.
-   *
-   * Nowhere means nowhere on **either** axis: a press is a click when it
-   * travelled less than `MINIMUM_DRAG` across and less than `MINIMUM_DRAG` down.
-   * Only the horizontal travel decides whether there is a window to zoom to, so
-   * a drag of one pixel across and three hundred down asks for no window — but
-   * it is plainly a gesture that was made, and calling it a press that went
-   * nowhere would put a scan on the chart nobody pointed at.
-   *
-   * A `select` drag is never reported here at all. Its answer is a range or it
-   * is nothing, and a near-vertical integration drag that moved the cursor
-   * instead would be answering a question the chemist did not ask.
-   *
-   * There is no other way to be told about a click: hovering is a different
-   * question, answered continuously and by every tremor of a hand resting on the
-   * chart, and choosing the scan at 2.500 minutes is a decision made by pressing.
-   * Only a press let go over the plot is reported — the gestures are heard on the
-   * whole SVG, so the axis titles and the tick labels are under them too, and a
-   * click on the word `m/z` inverted through the scales lands at a value the
-   * chart is not even drawing.
-   * @default nothing is reported
-   */
-  onClick?: (point: ChartPoint, modifiers: ChartClickModifiers) => void;
-  /**
-   * Whether a press at this point of the SVG, in its own user units, begins a
-   * drag at all.
-   *
-   * In pixels rather than in data units because that is the question being
-   * asked: whatever else is drawn on the chart — an integration boundary to be
-   * taken hold of, a cursor to be slid — was placed in pixels, and `isInsidePlot`
-   * is here for exactly this. Refusing means the press is never captured, so it
-   * reaches whatever is under it and that thing keeps the rest of the gesture;
-   * captured first and refused afterwards, the handle would never see the move
-   * events that drag it.
-   * @default every press over the SVG begins a drag
-   */
-  shouldStartDrag?: (point: ChartPoint) => boolean;
-}
-
 /** A drag as it is held, tied to the pointer that started it. */
 export interface Drag extends DragBox {
   /** So a second finger cannot take a drag over from the first. */
@@ -166,8 +99,10 @@ export interface Drag extends DragBox {
  *
  * One reading of the gesture answers all four outcomes, so what a select drag
  * reports and what a zoom would have shown can never drift apart: the clamping
- * to the plot, the `MINIMUM_DRAG` test and the sorting after inverting are done
- * once, in `zoomedDomain`.
+ * to the plot, the `minimumDrag` test and the sorting after inverting are done
+ * once, in `zoomedDomain`. A click is told to `reports.onClick` as soon as it is
+ * read; holding it back until it cannot be half of a double click is the
+ * caller's business.
  * @param current - The window in force, kept on the axis that is not asked for.
  * @param released - The two corners as the button came up, in user units.
  * @param plot - Where the plot sits inside the SVG.
@@ -231,6 +166,8 @@ export function startedDrag(
   event.currentTarget.setPointerCapture(event.pointerId);
   return {
     pointerId: event.pointerId,
+    // A finger may roll further than a mouse before its press is a drag.
+    pointerType: event.pointerType,
     fromX: point.x,
     fromY: point.y,
     toX: point.x,
@@ -271,10 +208,10 @@ export function releaseDrag(event: ReactPointerEvent<SVGSVGElement>): void {
  * Tell a host where a press that went nowhere landed, in the units the chart is
  * measured in.
  *
- * The travel is measured as the hand made it, before any clamping to the plot: a
- * gesture that ran out over the tick labels travelled however far it travelled,
- * and one begun outside the plot is refused by `isInsidePlot` rather than by
- * arithmetic that pretends it stopped at the edge.
+ * The travel is measured by `wentNowhere`, as the hand made it and before any
+ * clamping to the plot: a gesture that ran out over the tick labels travelled
+ * however far it travelled, and one begun outside the plot is refused by
+ * `isInsidePlot` rather than by arithmetic that pretends it stopped at the edge.
  * @param released - The gesture as it was let go, in user units of the SVG.
  * @param plot - Where the plot sits inside that SVG, which a click has to be
  * over for the values it inverts to be ones the chart is drawing.
@@ -293,11 +230,9 @@ function reportClick(
     ((point: ChartPoint, modifiers: ChartClickModifiers) => void) | undefined,
   modifiers: ChartClickModifiers,
 ): void {
-  if (onClick === undefined) return;
-  if (Math.abs(released.toX - released.fromX) >= MINIMUM_DRAG) return;
-  if (Math.abs(released.toY - released.fromY) >= MINIMUM_DRAG) return;
+  if (onClick === undefined || !wentNowhere(released)) return;
   // Where the button came up rather than where it went down: the two are within
-  // `MINIMUM_DRAG` of each other, and the release is where the user was looking.
+  // `minimumDrag` of each other, and the release is where the user was looking.
   const point = { x: released.toX, y: released.toY };
   if (!isInsidePlot(plot, point)) return;
   onClick(

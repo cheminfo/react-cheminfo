@@ -10,7 +10,10 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { NoResizeObserver } from '../../../__tests__/dom.ts';
-import { installProbeStubs } from '../../../chart/ui/__tests__/zoomProbe.tsx';
+import {
+  installProbeStubs,
+  waitOutDoubleClick,
+} from '../../../chart/ui/__tests__/zoomProbe.tsx';
 import type { MassSpectrum } from '../../core/massSpectrum.ts';
 import { MassChart } from '../MassChart.tsx';
 
@@ -30,9 +33,12 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 test('a click on a label reports its peak, and is no click on the plot', () => {
+  // A click on the plot is reported once the double-click delay has run out.
+  vi.useFakeTimers();
   const onPeakLabelClick = vi.fn();
   const onPlotClick = vi.fn();
   act(() =>
@@ -67,6 +73,7 @@ test('a click on a label reports its peak, and is no click on the plot', () => {
       stack.dispatchEvent(event);
     });
   }
+  waitOutDoubleClick();
 
   expect(onPeakLabelClick).toHaveBeenCalledOnce();
   expect(onPeakLabelClick.mock.calls[0]?.[0]).toMatchObject({

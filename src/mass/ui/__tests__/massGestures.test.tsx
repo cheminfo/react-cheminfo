@@ -12,6 +12,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { stubViewerLayout } from '../../../chart/ui/__tests__/viewerLayout.ts';
+import { DOUBLE_CLICK_DELAY } from '../../../chart/ui/clickHold.ts';
 import {
   massFixture,
   massFixtureFile,
@@ -37,6 +38,7 @@ afterEach(() => {
   host.remove();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 /**
@@ -51,7 +53,8 @@ function chartBox(): HTMLElement {
 }
 
 /**
- * Press on the chart and let go where it was pressed.
+ * Press on the chart, let go where it was pressed, and wait out the
+ * double-click delay the click is held for.
  * @param x - Where, in user units across the SVG.
  */
 function click(x: number): void {
@@ -69,6 +72,9 @@ function click(x: number): void {
       chart.dispatchEvent(event);
     });
   }
+  act(() => {
+    vi.advanceTimersByTime(DOUBLE_CLICK_DELAY);
+  });
 }
 
 test('files read through the handle are added, and a refusal is said', async () => {
@@ -125,6 +131,7 @@ test('a click reports the peak within reach, and nothing off one', async () => {
   const handle = createRef<MassEditorHandle>();
   const clicks: MassPlotClick[] = [];
   const spectra = await massFixture('aflatoxin-peaks.jdx');
+  vi.useFakeTimers();
   act(() =>
     root.render(
       <MassEditor

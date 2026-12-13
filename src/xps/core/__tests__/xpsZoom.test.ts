@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 
 import type { PlotRect } from '../../../chart/core/chartGeometry.ts';
 import { chartScale } from '../../../chart/core/chartScale.ts';
+import { MINIMUM_DRAG } from '../../../chart/core/dragGeometry.ts';
 import {
-  MINIMUM_DRAG,
   scaledYAxis,
   zoomSelection,
   zoomedDomain,

@@ -16,6 +16,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import { stubViewerLayout } from '../../../chart/ui/__tests__/viewerLayout.ts';
+import { DOUBLE_CLICK_DELAY } from '../../../chart/ui/clickHold.ts';
 import { filmSpectrum } from '../../core/__tests__/irFixtures.ts';
 import type { IrEditorHandle, IrPlotClick } from '../../core/irEditorApi.ts';
 import type { IrSpectrum } from '../../core/irSpectrum.ts';
@@ -40,6 +41,7 @@ afterEach(() => {
   host.remove();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 /**
@@ -49,6 +51,9 @@ afterEach(() => {
 async function openFilm(): Promise<void> {
   const handle = createRef<IrEditorHandle>();
   const spectrum = await filmSpectrum();
+  // The chart holds a click for the double-click delay: the clock is the
+  // test's from here.
+  vi.useFakeTimers();
   act(() =>
     root.render(
       <IrEditor
@@ -75,7 +80,8 @@ function press(label: string): void {
 }
 
 /**
- * Press on the chart at a wavenumber and let go where it was pressed.
+ * Press on the chart at a wavenumber, let go where it was pressed, and wait out
+ * the double-click delay the click is held for.
  * @param wavenumber - Where, in cm⁻¹, on the 3000 to 1000 frame.
  */
 function clickAt(wavenumber: number): void {
@@ -94,6 +100,9 @@ function clickAt(wavenumber: number): void {
       chart.dispatchEvent(event);
     });
   }
+  act(() => {
+    vi.advanceTimersByTime(DOUBLE_CLICK_DELAY);
+  });
 }
 
 /**

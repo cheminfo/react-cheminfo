@@ -20,7 +20,7 @@ import type { ZoomDragMode } from '../../chart/core/chartDomain.ts';
 import type { PlotRect } from '../../chart/core/chartGeometry.ts';
 import type { ChartScale } from '../../chart/core/chartScale.ts';
 import type { ChartPoint } from '../../chart/core/svgPoint.ts';
-import type { ChartClickModifiers } from '../../chart/ui/chartGestures.ts';
+import type { ChartClickModifiers } from '../../chart/ui/chartGestureReports.ts';
 import type { ChartZoom } from '../../chart/ui/useChartZoom.ts';
 import { useChartZoom } from '../../chart/ui/useChartZoom.ts';
 import { fittedTo, fullDomain } from '../core/massDomain.ts';
@@ -121,8 +121,8 @@ export function useMassZoom(options: MassZoomOptions): ChartZoom {
 
   // The axis a click is measured against is the one the zoom arrived at, and
   // the click comes back out of that same hook: it therefore reaches the
-  // handler through a ref, read as the button comes up rather than closed over
-  // when the gesture layer was built.
+  // handler through a ref, read as the click is reported rather than closed
+  // over when the gesture layer was built.
   const axis = useRef<ChartScale | null>(null);
 
   const onPress = useCallback(
