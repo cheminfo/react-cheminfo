@@ -472,6 +472,7 @@
   "pedagogy.keepAnswers": "Keep my answers",
   "pedagogy.clearEverything": "Clear everything",
   "pedagogy.clearWarning": "This forgets every answer, every revealed hint and every solved exercise, on this browser. There is no undo.",
+  "pedagogy.closeIntro": "Close; the ? beside the title shows it again",
   "pedagogy.filterTerms": "Filter terms…",
   "pedagogy.noTermDefined": "No term is defined yet.",
   "pedagogy.noTermMatches": "No term matches “{query}”.",

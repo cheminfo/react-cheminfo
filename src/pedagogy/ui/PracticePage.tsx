@@ -5,14 +5,16 @@ import { useChromeT } from '../../i18n/ui/useT.ts';
 import { PagePart } from '../../share/ui/PagePart.tsx';
 
 import { GlossaryText } from './GlossaryText.tsx';
+import { PracticeIntro } from './PracticeIntro.tsx';
 
 /** What {@link PracticePage} needs. */
 export interface PracticePageProps {
   /** The page's heading. */
   title: string;
   /**
-   * One or two sentences saying how the page is worked, opened from the help
-   * glyph beside the title; may carry `[[term]]` markers.
+   * One or two sentences saying how the page is worked: shown on a first
+   * visit until it is closed, and always behind the help glyph beside the
+   * title. May carry `[[term]]` markers.
    */
   lead: string;
   /**
@@ -27,8 +29,8 @@ export interface PracticePageProps {
 
 /**
  * The layout every tool of a practice site shares: its title, with the lead
- * behind a help glyph so the page opens on the work, the calculator when it
- * has one, then the graded series. Its classes are styled by
+ * said once on a first visit and kept behind a help glyph, so the page opens
+ * on the work; the calculator when it has one; then the graded series. Its classes are styled by
  * `react-cheminfo/styles/practice.css`.
  * @param props - See {@link PracticePageProps}.
  * @returns The page.
@@ -46,6 +48,7 @@ export function PracticePage(props: PracticePageProps): ReactElement {
           size={14}
         />
       </header>
+      <PracticeIntro key={title} page={title} text={lead} />
       {playground === undefined ? null : (
         <PagePart part="playground">
           <section className="panel" aria-labelledby="calculator-heading">

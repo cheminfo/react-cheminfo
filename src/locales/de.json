@@ -472,6 +472,7 @@
   "pedagogy.keepAnswers": "Meine Antworten behalten",
   "pedagogy.clearEverything": "Alles löschen",
   "pedagogy.clearWarning": "Damit sind auf diesem Browser jede Antwort, jeder gezeigte Hinweis und jede gelöste Aufgabe vergessen. Das lässt sich nicht rückgängig machen.",
+  "pedagogy.closeIntro": "Schließen; das ? neben dem Titel zeigt es wieder",
   "pedagogy.filterTerms": "Begriffe filtern…",
   "pedagogy.noTermDefined": "Es ist noch kein Begriff erklärt.",
   "pedagogy.noTermMatches": "Kein Begriff passt zu „{query}“.",

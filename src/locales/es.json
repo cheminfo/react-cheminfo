@@ -472,6 +472,7 @@
   "pedagogy.keepAnswers": "Conservar mis respuestas",
   "pedagogy.clearEverything": "Borrarlo todo",
   "pedagogy.clearWarning": "Esto olvida cada respuesta, cada pista mostrada y cada ejercicio resuelto, en este navegador. No se puede deshacer.",
+  "pedagogy.closeIntro": "Cerrar; el ? junto al título lo vuelve a mostrar",
   "pedagogy.filterTerms": "Filtrar términos…",
   "pedagogy.noTermDefined": "Todavía no hay ningún término definido.",
   "pedagogy.noTermMatches": "Ningún término coincide con «{query}».",

@@ -472,6 +472,7 @@
   "pedagogy.keepAnswers": "Garder mes réponses",
   "pedagogy.clearEverything": "Tout effacer",
   "pedagogy.clearWarning": "Ceci oublie chaque réponse, chaque indice révélé et chaque exercice résolu, sur ce navigateur. Il n'y a pas de retour en arrière.",
+  "pedagogy.closeIntro": "Fermer ; le ? à côté du titre l'affiche à nouveau",
   "pedagogy.filterTerms": "Filtrer les termes…",
   "pedagogy.noTermDefined": "Aucun terme n'est encore défini.",
   "pedagogy.noTermMatches": "Aucun terme ne correspond à « {query} ».",
