@@ -4009,6 +4009,78 @@ button.empty-guide__figure:focus-visible .empty-guide__label {
   }
 }
 
+/*
+  What can be done where the pointer is: `<HintsPanel>`, a side panel of an
+  editor. One card follows the pointer, edged in the site's colour; the next
+  says how the tool in hand is used.
+*/
+.hints-panel {
+  display: flex;
+  min-height: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: 8px;
+  background: var(--surface-sunken);
+  font-size: 13px;
+  gap: 8px;
+}
+
+.hint-card {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  gap: 6px;
+}
+
+.hint-card--live {
+  border-left: 3px solid var(--accent);
+  animation: hint-card-in 160ms ease-out;
+}
+
+.hint-card__label {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hint-card__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  gap: 6px;
+}
+
+.hint-card__hint {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.hints-panel__more {
+  align-self: flex-start;
+}
+
+@keyframes hint-card-in {
+  from {
+    opacity: 0.3;
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-card--live {
+    animation: none;
+  }
+}
+
 /* Keys and what they do: `<ShortcutList>`. */
 .shortcut-list {
   display: grid;

@@ -190,6 +190,8 @@ export const STORY_IDS: readonly string[] = [
   'guide-emptyguide-sizes--large',
   'guide-emptyguide-sizes--phone',
   'guide-emptyguide-sizes--small',
+  'guide-hintspanel--default',
+  'guide-hintspanel--place-only',
   'help-helpicon--beside-field-labels',
   'help-helpicon--default',
   'help-helpicon--every-placement',
