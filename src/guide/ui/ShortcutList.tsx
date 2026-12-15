@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
+import { shortcutRowKeys } from './shortcutRowKeys.ts';
+
 /** One line of a list of keys. */
 export interface ShortcutRow {
   /** The keys, each drawn as one cap. */
@@ -18,10 +20,11 @@ export interface ShortcutRow {
 export function ShortcutList(props: {
   rows: readonly ShortcutRow[];
 }): ReactElement {
+  const rowKeys = shortcutRowKeys(props.rows);
   return (
     <dl className="shortcut-list">
-      {props.rows.map((row) => (
-        <div key={row.keys.join(' ')} className="shortcut-list__row">
+      {props.rows.map((row, index) => (
+        <div key={rowKeys[index]} className="shortcut-list__row">
           <dt>
             <ShortcutKeys keys={row.keys} />
           </dt>
