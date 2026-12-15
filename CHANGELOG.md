@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.167.0](https://github.com/cheminfo/react-cheminfo/compare/v0.166.0...v0.167.0) (2026-12-15)
+
+
+### Features
+
+* add HintsPanel, saying what acts on what the pointer is on ([f4409f6](https://github.com/cheminfo/react-cheminfo/commit/f4409f6a42afb3f5df015c8f487a2c027da7f691))
+
 ## [0.166.0](https://github.com/cheminfo/react-cheminfo/compare/v0.165.0...v0.166.0) (2026-12-13)
 
 
