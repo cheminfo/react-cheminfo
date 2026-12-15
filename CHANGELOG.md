@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.167.1](https://github.com/cheminfo/react-cheminfo/compare/v0.167.0...v0.167.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* give each line of a ShortcutList its own key when two share their keys ([fc2dfc7](https://github.com/cheminfo/react-cheminfo/commit/fc2dfc72db31ea755cecbd760d86fff9871fa74e))
+
 ## [0.167.0](https://github.com/cheminfo/react-cheminfo/compare/v0.166.0...v0.167.0) (2026-12-15)
 
 
