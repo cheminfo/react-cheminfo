@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.168.0](https://github.com/cheminfo/react-cheminfo/compare/v0.167.1...v0.168.0) (2026-12-16)
+
+
+### Features
+
+* fit a freehand stroke as Bézier curves, and pan and zoom with two fingers ([ca5a3aa](https://github.com/cheminfo/react-cheminfo/commit/ca5a3aa7202195e2de3c04caed4d95bbc39009be))
+
 ## [0.167.1](https://github.com/cheminfo/react-cheminfo/compare/v0.167.0...v0.167.1) (2026-12-15)
 
 
