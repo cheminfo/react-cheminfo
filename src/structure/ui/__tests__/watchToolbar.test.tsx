@@ -18,6 +18,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useToolbarFloor } from '../useToolbarFloor.ts';
 import { watchToolbar } from '../watchToolbar.ts';
 
+import { editor } from './toolbarEditor.ts';
+
 let container: HTMLDivElement;
 
 beforeEach(() => {
@@ -30,26 +32,6 @@ afterEach(() => {
   container.remove();
   vi.unstubAllGlobals();
 });
-
-/**
- * An editor as openchemlib builds one: an element whose shadow root holds the
- * toolbar canvas, and the drawing canvas nested deeper.
- * @param height - What the toolbar measures.
- * @returns The editor's element and its toolbar.
- */
-function editor(height = 0): {
-  element: HTMLElement;
-  toolbar: HTMLCanvasElement;
-} {
-  const element = document.createElement('div');
-  const shadow = element.attachShadow({ mode: 'open' });
-  const toolbar = document.createElement('canvas');
-  Object.defineProperty(toolbar, 'offsetHeight', { value: height });
-  const drawing = document.createElement('div');
-  drawing.append(document.createElement('canvas'));
-  shadow.append(toolbar, drawing);
-  return { element, toolbar };
-}
 
 // A MutationObserver reports on a microtask.
 async function settle(): Promise<void> {

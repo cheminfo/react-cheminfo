@@ -39,6 +39,12 @@ interface EditorCanvasProps {
    * @default 'molecule'
    */
   mode?: StructureEditorMode;
+  /**
+   * How many times the toolbar floor made the box taller. A raise after mount
+   * rebuilds the editor, so the structure is fitted to the box it is shown in.
+   * @default 0
+   */
+  raises?: number;
 }
 
 /**
@@ -46,6 +52,11 @@ interface EditorCanvasProps {
  *
  * Its value is frozen at mount, so the caller remounts it — by changing its
  * `key` — to load a different structure into it.
+ *
+ * OpenChemLib fits the structure to the canvas when it is loaded, and on a
+ * later resize only shrinks it when it no longer fits. So when the box is made
+ * taller right after mount, the editor is built again at the new size, unless
+ * it is empty or something was drawn on it.
  * @param props - What to draw, how it is written, and where to send it.
  * @returns The canvas.
  */
@@ -56,18 +67,30 @@ export function EditorCanvas(props: EditorCanvasProps): ReactElement {
     inputFormat = 'idcode',
     value = '',
     mode = 'molecule',
+    raises = 0,
   } = props;
   const [initialValue] = useState(value);
+  const [edited, setEdited] = useState(false);
+  const [fitted, setFitted] = useState(raises);
+  if (raises !== fitted && !edited && initialValue !== '') {
+    setFitted(raises);
+  }
 
   // The event describes the editor only while the callback runs, so it is read
   // out now and whatever waiting there is happens afterwards.
   const handleMolecule = useCallback(
-    (event: CanvasEditorOnChangeMolecule) => onChange(moleculeChange(event)),
+    (event: CanvasEditorOnChangeMolecule) => {
+      setEdited(true);
+      onChange(moleculeChange(event));
+    },
     [onChange],
   );
 
   const handleReaction = useCallback(
-    (event: CanvasEditorOnChangeReaction) => onChange(reactionChange(event)),
+    (event: CanvasEditorOnChangeReaction) => {
+      setEdited(true);
+      onChange(reactionChange(event));
+    },
     [onChange],
   );
 
@@ -75,6 +98,7 @@ export function EditorCanvas(props: EditorCanvasProps): ReactElement {
     <div style={CANVAS_STYLE}>
       {mode === 'reaction' ? (
         <CanvasReactionEditor
+          key={fitted}
           width="100%"
           height="100%"
           fragment={fragment}
@@ -84,6 +108,7 @@ export function EditorCanvas(props: EditorCanvasProps): ReactElement {
         />
       ) : (
         <CanvasMoleculeEditor
+          key={fitted}
           width="100%"
           height="100%"
           fragment={fragment}

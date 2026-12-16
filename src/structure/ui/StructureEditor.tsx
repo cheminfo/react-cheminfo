@@ -8,7 +8,7 @@
  */
 
 import type { CSSProperties, ReactElement } from 'react';
-import { Suspense, lazy, useCallback } from 'react';
+import { Suspense, lazy, useCallback, useState } from 'react';
 
 import { DropOverlay } from '../../dropzone/ui/DropOverlay.tsx';
 import { useChromeT } from '../../i18n/ui/useT.ts';
@@ -70,7 +70,9 @@ export function StructureEditor(props: StructureEditorProps): ReactElement {
   } = props;
 
   const t = useChromeT();
-  const containerRef = useToolbarFloor({ minHeight, revision });
+  const [raises, setRaises] = useState(0);
+  const raise = useCallback(() => setRaises((count) => count + 1), []);
+  const containerRef = useToolbarFloor({ minHeight, revision, onRaise: raise });
   const handleChange = useDebouncedChange(onChange, debounce, revision);
   const drawing = useEditorStructure({ value, inputFormat, revision });
   const handleEdit = useCallback(
@@ -118,6 +120,7 @@ export function StructureEditor(props: StructureEditorProps): ReactElement {
           inputFormat={imports.idCode === null ? inputFormat : 'idcode'}
           value={imports.idCode ?? value}
           mode={mode}
+          raises={raises}
         />
         {guided && !press.pressed ? (
           <StructureEditorGuide>{guide}</StructureEditorGuide>
