@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import { toolbarFloorHeight } from '../core/toolbarFloor.ts';
 
@@ -19,6 +19,13 @@ export interface ToolbarFloorOptions {
    * @default 0
    */
   revision?: number;
+  /**
+   * Called when the first floor written for a toolbar makes the container
+   * taller. The editor was built in the shorter box, so the structure it
+   * fitted then is fitted to that box.
+   * @default undefined
+   */
+  onRaise?: () => void;
 }
 
 /**
@@ -33,8 +40,13 @@ export interface ToolbarFloorOptions {
 export function useToolbarFloor(
   options: ToolbarFloorOptions = {},
 ): RefObject<HTMLDivElement | null> {
-  const { minHeight = 320, revision = 0 } = options;
+  const { minHeight = 320, revision = 0, onRaise } = options;
   const containerRef = useRef<HTMLDivElement>(null);
+  const raised = useRef(onRaise);
+
+  useEffect(() => {
+    raised.current = onRaise;
+  });
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -42,6 +54,7 @@ export function useToolbarFloor(
 
     return watchToolbar(container, (toolbar) => {
       let frame = 0;
+      let first = true;
       const size = new ResizeObserver(() => {
         // Written on the next frame: growing the box from inside this callback
         // resizes the editor element above the toolbar, whose own observer the
@@ -55,7 +68,11 @@ export function useToolbarFloor(
           // toolbar that needs no room: writing the fallback for it would undo
           // a correct floor and leave the palette cut off.
           if (height === 0) return;
+          const before = container.offsetHeight;
           container.style.minHeight = `${toolbarFloorHeight(height, minHeight)}px`;
+          if (!first) return;
+          first = false;
+          if (container.offsetHeight > before) raised.current?.();
         });
       });
       size.observe(toolbar);
