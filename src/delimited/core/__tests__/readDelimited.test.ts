@@ -1,6 +1,10 @@
 import { expect, test } from 'vitest';
 
-import { detectDelimiter, readDelimited } from '../readDelimited.ts';
+import {
+  detectDelimiter,
+  readDelimited,
+  readDelimitedRows,
+} from '../readDelimited.ts';
 import { toDelimited } from '../toDelimited.ts';
 
 test('a tab separated table comes back as its rows', () => {
@@ -87,4 +91,19 @@ test('what was written is what is read back, escaping and all', () => {
       ...rows,
     ]);
   }
+});
+
+test('each row says the line it starts on, blank lines counted', () => {
+  expect(readDelimitedRows('a\tb\n\nc\td\r\ne\tf')).toStrictEqual([
+    { cells: ['a', 'b'], line: 1 },
+    { cells: ['c', 'd'], line: 3 },
+    { cells: ['e', 'f'], line: 4 },
+  ]);
+});
+
+test('a quoted cell spanning two lines moves the next row down by one', () => {
+  expect(readDelimitedRows('"first\r\nsecond"\tx\ny\tz')).toStrictEqual([
+    { cells: ['first\r\nsecond', 'x'], line: 1 },
+    { cells: ['y', 'z'], line: 3 },
+  ]);
 });
