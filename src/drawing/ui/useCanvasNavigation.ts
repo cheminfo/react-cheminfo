@@ -6,6 +6,8 @@
  * button is left to the tools: a press on an item takes it, a drag across
  * empty space selects what it encloses. The browser's own menu is refused over
  * the canvas so the right button is free to pan; a text field keeps its menu.
+ * On a tablet two fingers pan and pinch, and once a pen has been used one
+ * finger pans while the pen draws (`followTouches`).
  *
  * The listeners are the element's own and attached once: React hears the
  * wheel passively, so the page would scroll under the zoom. They read the
@@ -19,11 +21,16 @@ import { followPointer } from '../../hooks/ui/followPointer.ts';
 import type { Camera } from '../core/camera.ts';
 import { pannedCamera, wheelZoomFactor, zoomAround } from '../core/camera.ts';
 
+import { followTouches, isTextField } from './touchNavigation.ts';
+
 /** What {@link useCanvasNavigation} moves, and where it says so. */
 export interface CanvasNavigationOptions {
   /** Where the view looks now; `null` while it is not laid out. */
   camera: Camera | null;
-  /** Called with where the view looks next, on every wheel turn and drag step. */
+  /**
+   * Called with where the view looks next, on every wheel turn, drag step
+   * and move of the fingers.
+   */
   onCamera: (camera: Camera) => void;
 }
 
@@ -34,7 +41,8 @@ export interface CanvasNavigation {
 }
 
 /**
- * Zoom a canvas with the wheel and pan it with the right or the middle button.
+ * Zoom a canvas with the wheel and pan it with the right or the middle button,
+ * or with the fingers on a tablet.
  * @param ref - The element the canvas fills, which hears the gestures.
  * @param options - See {@link CanvasNavigationOptions}.
  * @returns See {@link CanvasNavigation}.
@@ -94,6 +102,7 @@ export function useCanvasNavigation(
       if (!isTextField(event.target)) event.preventDefault();
     }
 
+    const stopTouches = followTouches(element, () => latest.current);
     element.addEventListener('wheel', onWheel, { passive: false });
     element.addEventListener('pointerdown', onPointerDown);
     element.addEventListener('contextmenu', onContextMenu);
@@ -101,17 +110,10 @@ export function useCanvasNavigation(
       element.removeEventListener('wheel', onWheel);
       element.removeEventListener('pointerdown', onPointerDown);
       element.removeEventListener('contextmenu', onContextMenu);
+      stopTouches();
       stopPan?.();
     };
   }, [ref]);
 
   return { panning };
-}
-
-function isTextField(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    (target instanceof HTMLElement && target.isContentEditable)
-  );
 }

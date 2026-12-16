@@ -177,6 +177,46 @@ export function pannedCamera(camera: Camera, dx: number, dy: number): Camera {
   };
 }
 
+/**
+ * The camera two fingers move: the drawing follows the point midway between
+ * them, and grows as they spread apart, about that point.
+ * @param camera - The camera.
+ * @param before - Where the two fingers were, in pixels from the centre.
+ * @param after - Where they are now, in pixels from the centre.
+ * @returns The camera, moved and zoomed.
+ */
+export function pinchedCamera(
+  camera: Camera,
+  before: readonly [Point, Point],
+  after: readonly [Point, Point],
+): Camera {
+  const [firstBefore, secondBefore] = before;
+  const [firstAfter, secondAfter] = after;
+  const middle = {
+    x: (firstAfter.x + secondAfter.x) / 2,
+    y: (firstAfter.y + secondAfter.y) / 2,
+  };
+  const moved = pannedCamera(
+    camera,
+    middle.x - (firstBefore.x + secondBefore.x) / 2,
+    middle.y - (firstBefore.y + secondBefore.y) / 2,
+  );
+  const spreadBefore = Math.hypot(
+    secondBefore.x - firstBefore.x,
+    secondBefore.y - firstBefore.y,
+  );
+  const spreadAfter = Math.hypot(
+    secondAfter.x - firstAfter.x,
+    secondAfter.y - firstAfter.y,
+  );
+  // Two fingers on one spot have no spread to compare.
+  if (spreadBefore < PINCH_SPREAD || spreadAfter < PINCH_SPREAD) return moved;
+  return zoomAround(moved, spreadAfter / spreadBefore, middle);
+}
+
+/** The least spread between two fingers a pinch zooms by, in pixels. */
+const PINCH_SPREAD = 8;
+
 /** Pixels per line of a wheel that counts in lines, as Firefox's does. */
 const WHEEL_LINE = 16;
 

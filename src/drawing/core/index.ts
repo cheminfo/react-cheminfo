@@ -10,6 +10,7 @@ export {
   fillCamera,
   frameCamera,
   pannedCamera,
+  pinchedCamera,
   visibleBox,
   wheelZoomFactor,
   zoomAround,
@@ -319,6 +320,8 @@ export {
   frameTransform,
   framedBox,
 } from './selectionFrame.ts';
+export type { FittedStroke, StrokeFitOptions } from './strokeFit.ts';
+export { fitStroke, freehandGraphic } from './strokeFit.ts';
 export { symbolFontToUnicode } from './symbolFont.ts';
 export type { Similarity } from './transform.ts';
 export {

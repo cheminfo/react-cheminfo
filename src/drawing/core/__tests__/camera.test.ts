@@ -5,6 +5,7 @@ import {
   fillCamera,
   frameCamera,
   pannedCamera,
+  pinchedCamera,
   visibleBox,
   wheelZoomFactor,
   zoomAround,
@@ -102,4 +103,59 @@ test('a pan moves the drawing with the pointer, at the zoom of the view', () => 
     y: 25,
     zoom: 2,
   });
+});
+
+test('two fingers spreading apart zoom about the point between them', () => {
+  const camera = { x: 10, y: 20, zoom: 2 };
+  const pinched = pinchedCamera(
+    camera,
+    [
+      { x: 40, y: 10 },
+      { x: 80, y: 10 },
+    ],
+    [
+      { x: 20, y: 10 },
+      { x: 100, y: 10 },
+    ],
+  );
+
+  expect(pinched.zoom).toBe(4);
+  // The drawing under the fingers' midpoint, 60 px right of the centre and
+  // 10 px down, stays under it: 30 and 5 points from the camera at zoom 2.
+  expect(pinched.x + 60 / pinched.zoom).toBeCloseTo(10 + 60 / 2, 10);
+  expect(pinched.y + 10 / pinched.zoom).toBeCloseTo(20 + 10 / 2, 10);
+});
+
+test('two fingers moving together pan without zooming', () => {
+  const camera = { x: 0, y: 0, zoom: 2 };
+  const pinched = pinchedCamera(
+    camera,
+    [
+      { x: 0, y: 0 },
+      { x: 50, y: 0 },
+    ],
+    [
+      { x: 20, y: 10 },
+      { x: 70, y: 10 },
+    ],
+  );
+
+  expect(pinched).toStrictEqual({ x: -10, y: -5, zoom: 2 });
+});
+
+test('two fingers on one spot only pan', () => {
+  const camera = { x: 0, y: 0, zoom: 2 };
+  const pinched = pinchedCamera(
+    camera,
+    [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+    ],
+    [
+      { x: 0, y: 0 },
+      { x: 40, y: 0 },
+    ],
+  );
+
+  expect(pinched).toStrictEqual({ x: -9.75, y: 0, zoom: 2 });
 });
