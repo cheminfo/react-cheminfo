@@ -9,6 +9,17 @@ export interface ReadDelimitedOptions {
   delimiter?: string;
 }
 
+/** One row of delimited text, and where it starts. */
+export interface DelimitedRow {
+  /** The cells, as written: nothing is trimmed. */
+  cells: string[];
+  /**
+   * 1-based line the row starts on. A quoted cell holding newlines makes its
+   * row span several lines, so this is not the row's index plus one.
+   */
+  line: number;
+}
+
 /**
  * Read delimited text back into rows.
  *
@@ -24,27 +35,59 @@ export function readDelimited(
   text: string,
   options: ReadDelimitedOptions = {},
 ): string[][] {
+  const rows = readDelimitedRows(text, options);
+  const cells = new Array<string[]>(rows.length);
+  for (let index = 0; index < rows.length; index++) {
+    cells[index] = rows[index]?.cells ?? [];
+  }
+  return cells;
+}
+
+/**
+ * Read delimited text back into rows, each with the line it starts on.
+ *
+ * - Reads exactly as {@link readDelimited} does.
+ * - Each row also says on which line of the text it starts, so a message
+ *   about a row can point back at it.
+ * @param text - The file, as text.
+ * @param options - See {@link ReadDelimitedOptions}.
+ * @returns The rows, blank lines left out.
+ */
+export function readDelimitedRows(
+  text: string,
+  options: ReadDelimitedOptions = {},
+): DelimitedRow[] {
   const content = text.codePointAt(0) === 0xfe_ff ? text.slice(1) : text;
   if (content === '') return [];
   const delimiter = options.delimiter ?? detectDelimiter(content);
 
-  const rows: string[][] = [];
+  const rows: DelimitedRow[] = [];
   let row: string[] = [];
   let cell = '';
   let quoted = false;
+  let line = 1;
+  let rowLine = 1;
 
   for (let index = 0; index < content.length; index++) {
     const character = content.charAt(index);
 
     if (quoted) {
-      if (character !== '"') {
-        cell += character;
-      } else if (content[index + 1] === '"') {
-        cell += '"';
-        index++;
-      } else {
-        quoted = false;
+      if (character === '"') {
+        if (content[index + 1] === '"') {
+          cell += '"';
+          index++;
+        } else {
+          quoted = false;
+        }
+        continue;
       }
+      if (
+        character === '\n' ||
+        (character === '\r' && content[index + 1] !== '\n')
+      ) {
+        line++;
+      }
+      cell += character;
       continue;
     }
 
@@ -56,7 +99,9 @@ export function readDelimited(
     } else if (character === '\n' || character === '\r') {
       if (character === '\r' && content[index + 1] === '\n') index++;
       row.push(cell);
-      if (!isBlank(row)) rows.push(row);
+      if (!isBlank(row)) rows.push({ cells: row, line: rowLine });
+      line++;
+      rowLine = line;
       row = [];
       cell = '';
     } else {
@@ -65,7 +110,7 @@ export function readDelimited(
   }
 
   row.push(cell);
-  if (!isBlank(row)) rows.push(row);
+  if (!isBlank(row)) rows.push({ cells: row, line: rowLine });
   return rows;
 }
 
