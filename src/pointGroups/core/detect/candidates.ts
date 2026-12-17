@@ -34,10 +34,13 @@ export function candidateMatrices(
   atoms: readonly DetectedAtom[],
   tolerance: number,
 ): Mat3[] {
+  // An atom within the tolerance of the centre is fixed by every operation, so
+  // the direction to it is noise and no frame may be built on it: the carbon of
+  // a computed methane sits 10⁻⁴ Å off its centroid.
   const offCentre = atoms.filter(
-    (atom) => vectorNorm(atom.position) > 10 * Number.EPSILON,
+    (atom) => vectorNorm(atom.position) > tolerance,
   );
-  const first = chooseReference(offCentre);
+  const first = chooseReference(offCentre, tolerance);
   if (first === null) return [];
   const second = chooseSecond(offCentre, first);
   if (second === null) return [];
@@ -73,9 +76,14 @@ export function candidateMatrices(
  * The reference atom: one of the rarest element at its distance, so that the
  * pair search has as few candidates as possible.
  * @param atoms - The atoms off the centre.
+ * @param tolerance - How far apart two distances may be and still be one, so
+ *   that an orbit read off a computed structure is still counted as one.
  * @returns The atom with the fewest alike, or `null` when there is none.
  */
-function chooseReference(atoms: readonly DetectedAtom[]): DetectedAtom | null {
+function chooseReference(
+  atoms: readonly DetectedAtom[],
+  tolerance: number,
+): DetectedAtom | null {
   let best: DetectedAtom | null = null;
   let fewest = Infinity;
   for (const atom of atoms) {
@@ -83,7 +91,8 @@ function chooseReference(atoms: readonly DetectedAtom[]): DetectedAtom | null {
     for (const other of atoms) {
       if (other.element !== atom.element) continue;
       if (
-        Math.abs(vectorNorm(other.position) - vectorNorm(atom.position)) > 1e-3
+        Math.abs(vectorNorm(other.position) - vectorNorm(atom.position)) >
+        tolerance
       ) {
         continue;
       }

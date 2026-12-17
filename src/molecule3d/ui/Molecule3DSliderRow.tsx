@@ -54,6 +54,7 @@ export function SliderRow(props: SliderRowProps): ReactElement {
           disabled={props.disabled}
           value={props.value}
           onChange={props.onChange}
+          handleHtmlProps={{ 'aria-label': props.label }}
         />
       </span>
       <span style={VALUE_STYLE} data-testid={props.testId}>

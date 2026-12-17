@@ -1,3 +1,4 @@
+import type { Mat3 } from '../../../crystal3d/core/mat3.ts';
 import { closeGroup } from '../groups.ts';
 import type { PointOperation } from '../operations.ts';
 import { indexOfOperation, operationFromMatrix } from '../operations.ts';
@@ -5,6 +6,7 @@ import { indexOfOperation, operationFromMatrix } from '../operations.ts';
 import { candidateMatrices } from './candidates.ts';
 import type { DetectedAtom } from './inventory.ts';
 import { mapsOnto } from './inventory.ts';
+import { exactGroup, fitOperation } from './refine.ts';
 
 /**
  * How far two operation matrices may be and still be the same operation, for a
@@ -52,19 +54,58 @@ export function closedOperations(
   maxOrder: number,
 ): SearchResult {
   const found = generatorsFrom(atoms, tolerance, maxOrder);
+  let group: readonly PointOperation[];
   try {
-    return {
-      operations: closeGroup(found, {
-        tolerance: matrixTolerance(tolerance, furthest(atoms)),
-        angleTolerance: ANGLE_TOLERANCE,
-      }),
-      closed: true,
-    };
+    group = closeGroup(found, {
+      tolerance: matrixTolerance(tolerance, furthest(atoms)),
+      angleTolerance: ANGLE_TOLERANCE,
+    });
   } catch {
     // The operations found do not compose into a group, which means the
     // tolerance is too loose for this structure. Say so rather than invent one.
     return { operations: found, closed: false };
   }
+  return { operations: exactOperations(group, maxOrder), closed: true };
+}
+
+/**
+ * The operations of the exact group nearest a closed set.
+ *
+ * On a structure that is only nearly symmetric the set closes at the tolerance
+ * but is not exact: its axes are a fraction of a degree from where they belong,
+ * so a `C₂′` is not quite perpendicular to the principal axis, a `C₃` not quite
+ * along the `C₆` it is the square of, and the group cannot be named. Exact,
+ * every relation between the axes holds to rounding.
+ * @param operations - A closed set, the identity among them.
+ * @param maxOrder - The highest `Cₙ` a found matrix may stand for.
+ * @returns The operations of the exact group, in the same order, or the set
+ *   itself when it is exact already or its products do not form a group.
+ */
+function exactOperations(
+  operations: readonly PointOperation[],
+  maxOrder: number,
+): readonly PointOperation[] {
+  const matrices = new Array<Mat3>(operations.length);
+  for (let index = 0; index < operations.length; index++) {
+    matrices[index] = (operations[index] as PointOperation).matrix;
+  }
+  const exact = exactGroup(matrices);
+  if (exact === null) return operations;
+  const rebuilt = new Array<PointOperation>(operations.length);
+  try {
+    for (let index = 0; index < operations.length; index++) {
+      const operation = operations[index] as PointOperation;
+      rebuilt[index] = operationFromMatrix(exact[index] as Mat3, {
+        // Kept in the sense it was found in, so no label changes with it.
+        axis: operation.axis ?? undefined,
+        maxOrder: 2 * maxOrder,
+        angleTolerance: ANGLE_TOLERANCE,
+      });
+    }
+  } catch {
+    return operations;
+  }
+  return rebuilt;
 }
 
 /**
@@ -99,8 +140,13 @@ export function generatorsFrom(
   maxOrder: number,
 ): PointOperation[] {
   const operations: PointOperation[] = [];
-  for (const matrix of candidateMatrices(atoms, tolerance)) {
-    if (!mapsOnto(atoms, matrix, tolerance)) continue;
+  const sameTolerance = matrixTolerance(tolerance, furthest(atoms));
+  for (const candidate of candidateMatrices(atoms, tolerance)) {
+    if (!mapsOnto(atoms, candidate, tolerance)) continue;
+    // Fitted over every atom rather than the two it was built from, unless
+    // the fit no longer maps the structure, which only a degenerate one does.
+    const fitted = fitOperation(atoms, candidate);
+    const matrix = mapsOnto(atoms, fitted, tolerance) ? fitted : candidate;
     let operation: PointOperation;
     try {
       operation = operationFromMatrix(matrix, {
@@ -114,11 +160,7 @@ export function generatorsFrom(
       continue;
     }
     // Two candidates that snap to the same operation are one generator.
-    const same = indexOfOperation(
-      operations,
-      operation,
-      matrixTolerance(tolerance, furthest(atoms)),
-    );
+    const same = indexOfOperation(operations, operation, sameTolerance);
     if (same === -1) {
       operations.push(operation);
     }

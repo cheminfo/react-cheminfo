@@ -144,7 +144,8 @@ test('ethane is D3 until the tolerance is loose enough to call it staggered', ()
   const loose = detect(nearlyStaggered, 0.1);
 
   expect(loose.group).toBe('D3d');
-  expect(loose.closed).toBe(false);
+  // No operation of that D3d moves an atom further than 0.036 Å, so it holds.
+  expect(loose.closed).toBe(true);
 });
 
 test('an element is never mapped onto another, whatever the geometry', () => {

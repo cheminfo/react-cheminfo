@@ -116,6 +116,7 @@
     "mf-from-atomic-ratio": "^1.2.25",
     "mf-parser": "^3.9.3",
     "ml-gsd": "^14.3.0",
+    "ml-matrix": "^6.15.1",
     "ml-peak-shape-generator": "^5.6.0",
     "ml-spectra-processing": "^14.35.1",
     "ml-xsadd": "^3.0.1",
