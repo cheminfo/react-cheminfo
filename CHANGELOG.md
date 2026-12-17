@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.169.1](https://github.com/cheminfo/react-cheminfo/compare/v0.169.0...v0.169.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* read the point group of a structure that is only nearly symmetric ([224346f](https://github.com/cheminfo/react-cheminfo/commit/224346fac86a3095b301e344671712f27b848472))
+
 ## [0.169.0](https://github.com/cheminfo/react-cheminfo/compare/v0.168.0...v0.169.0) (2026-12-17)
 
 
