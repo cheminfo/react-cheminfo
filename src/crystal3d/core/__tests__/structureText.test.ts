@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 
 import { atomName } from '../../../molstar/core/index.ts';
-import { toXyzText } from '../structureText.ts';
+import { readXyzText, toXyzText } from '../structureText.ts';
 
 test('the file is a count, a comment and one line per atom', () => {
   expect(
@@ -43,4 +43,62 @@ test('molstar upper-cases a symbol on the way in, and it comes back written prop
   expect(atomName('SI', 1)).toBe('Si 2');
   expect(atomName('Si', 1)).toBe('Si 2');
   expect(atomName('cl', 0)).toBe('Cl 1');
+});
+
+test('a file reads back as the atoms and the comment it was written with', () => {
+  const atoms = [
+    { element: 'O', position: [0, 0, 0.117] },
+    { element: 'H', position: [0, 0.757, -0.469] },
+    { element: 'H', position: [0, -0.757, -0.469] },
+  ] as const;
+
+  expect(readXyzText(toXyzText(atoms, 'water'))).toStrictEqual({
+    comment: 'water',
+    atoms: [
+      { element: 'O', position: [0, 0, 0.117] },
+      { element: 'H', position: [0, 0.757, -0.469] },
+      { element: 'H', position: [0, -0.757, -0.469] },
+    ],
+  });
+});
+
+test('a symbol comes back written properly, and the columns after the coordinates are left', () => {
+  expect(
+    readXyzText('2\r\n\r\nCL 0 0 0 -0.5\r\n  na\t1 2 3e-1\r\n'),
+  ).toStrictEqual({
+    comment: '',
+    atoms: [
+      { element: 'Cl', position: [0, 0, 0] },
+      { element: 'Na', position: [1, 2, 0.3] },
+    ],
+  });
+});
+
+test('only the first frame is read', () => {
+  expect(
+    readXyzText('1\nfirst\nHe 0 0 0\n1\nsecond\nNe 1 1 1\n').atoms,
+  ).toStrictEqual([{ element: 'He', position: [0, 0, 0] }]);
+});
+
+test('a count that is not a positive whole number is refused', () => {
+  expect(() => readXyzText('')).toThrow('the number of its atoms');
+  expect(() => readXyzText('0\nempty\n')).toThrow('the number of its atoms');
+  expect(() => readXyzText('1.5\nhalf\nH 0 0 0\n')).toThrow(
+    'the number of its atoms',
+  );
+});
+
+test('a file holding fewer atoms than it counts is refused', () => {
+  expect(() => readXyzText('3\ncut\nH 0 0 0')).toThrow(
+    'the file counts 3 atoms and holds 1.',
+  );
+});
+
+test('a line that is not an element and three numbers is refused by its number', () => {
+  expect(() => readXyzText('1\nx\nH 0 0\n')).toThrow('line 3 is not');
+  expect(() => readXyzText('2\nx\nH 0 0 0\nH 0 zero 0\n')).toThrow(
+    'line 4 is not',
+  );
+  expect(() => readXyzText('1\nx\n6 0 0 0\n')).toThrow('line 3 is not');
+  expect(() => readXyzText('2\nx\nH 0 0 0\n\n')).toThrow('line 4 is not');
 });

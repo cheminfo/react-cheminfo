@@ -15,7 +15,8 @@ export type { PlaneFrame } from './frame.ts';
 export { perpendicularTo, planeFrame } from './frame.ts';
 export { ELEMENT_COLOURS } from './palette.ts';
 export type { ElementStyle } from './primitives.ts';
-export { toXyzText } from './structureText.ts';
+export type { XyzFile } from './structureText.ts';
+export { readXyzText, toXyzText } from './structureText.ts';
 export { supercellAtoms } from './supercell.ts';
 export type {
   CellRepeat,
