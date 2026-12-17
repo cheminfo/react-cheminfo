@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-C0FnF6B9.js";function t(e,t=`group`){let o=t===`component`?a:i,s=o[(Number.isFinite(e)&&e>0?Math.floor(e):0)%o.length]??0;return r[s]??n}var n,r,i,a;function o(){return(o=e((()=>{n=`#0072b2`,r=[n,`#d55e00`,`#009e73`,`#cc79a7`,`#e69f00`,`#56b4e9`,`#f0e442`,`#4d4d4d`],i=[0,1,2,3,6,7,4,5],a=[4,5,7,6,0,1,2,3]})))()}export{t as n,o as r,r as t};
