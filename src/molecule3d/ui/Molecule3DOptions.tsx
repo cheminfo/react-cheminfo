@@ -1,14 +1,13 @@
 /**
  * The display options of the molecule viewer, shown in the toolbar's popover:
  * the representation, the size of the atoms and of the bonds, the partial
- * bonds, and the surface's opacity, solvent probe and colours, with a button
- * returning them all to the defaults.
+ * bonds, the surface's opacity, solvent probe and colours, and the symmetry
+ * elements, with a button returning them all to the defaults.
  */
 
-import { Button, SegmentedControl, Slider } from '@blueprintjs/core';
+import { Button, SegmentedControl } from '@blueprintjs/core';
 import type { CSSProperties, ReactElement } from 'react';
 
-import { formatDecimal } from '../../format/core/numbers.ts';
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import { TOKEN } from '../../tokens/core/familyTokens.ts';
 import type { Molecule3DFile } from '../core/file.ts';
@@ -24,7 +23,9 @@ import {
 } from '../core/settings.ts';
 
 import { Molecule3DPartialBonds } from './Molecule3DPartialBonds.tsx';
+import { SliderRow } from './Molecule3DSliderRow.tsx';
 import { Molecule3DSurfaceColors } from './Molecule3DSurfaceColors.tsx';
+import { Molecule3DSymmetryOptions } from './Molecule3DSymmetryOptions.tsx';
 
 /** Props of {@link Molecule3DOptions}. */
 export interface Molecule3DOptionsProps {
@@ -40,6 +41,11 @@ export interface Molecule3DOptionsProps {
    * @default undefined
    */
   format?: Molecule3DFile['format'];
+  /**
+   * Whether the symmetry elements are offered, for a scene that draws them.
+   * @default false
+   */
+  symmetry?: boolean;
 }
 
 /**
@@ -48,7 +54,14 @@ export interface Molecule3DOptionsProps {
  * @returns The panel.
  */
 export function Molecule3DOptions(props: Molecule3DOptionsProps): ReactElement {
-  const { settings, onChange, polarSurfaceArea, defaults, format } = props;
+  const {
+    settings,
+    onChange,
+    polarSurfaceArea,
+    defaults,
+    format,
+    symmetry = false,
+  } = props;
   const t = useChromeT();
   const reset = resetMolecule3DSettings(settings, defaults);
   const atDefaults = sameMolecule3DSettings(settings, reset);
@@ -154,6 +167,9 @@ export function Molecule3DOptions(props: Molecule3DOptionsProps): ReactElement {
         onChange={onChange}
         polarSurfaceArea={polarSurfaceArea}
       />
+      {symmetry ? (
+        <Molecule3DSymmetryOptions settings={settings} onChange={onChange} />
+      ) : null}
       <span style={FOOTER_STYLE}>
         {/* A disabled button fires no hover, so the wrapper carries the why. */}
         <span title={atDefaults ? t('molecule3d.atDefaults') : undefined}>
@@ -174,46 +190,6 @@ export function Molecule3DOptions(props: Molecule3DOptionsProps): ReactElement {
   );
 }
 
-interface SliderRowProps {
-  label: string;
-  title?: string;
-  range: { minimum: number; maximum: number; step: number };
-  digits: number;
-  value: number;
-  disabled?: boolean;
-  testId: string;
-  onChange: (value: number) => void;
-}
-
-/**
- * Label, slider and value as three grid cells; tick labels would collide.
- * @param props - See {@link SliderRowProps}.
- * @returns The three cells.
- */
-function SliderRow(props: SliderRowProps): ReactElement {
-  return (
-    <>
-      <span style={LABEL_STYLE} title={props.title}>
-        {props.label}
-      </span>
-      <span style={SLIDER_STYLE}>
-        <Slider
-          min={props.range.minimum}
-          max={props.range.maximum}
-          stepSize={props.range.step}
-          labelRenderer={false}
-          disabled={props.disabled}
-          value={props.value}
-          onChange={props.onChange}
-        />
-      </span>
-      <span style={VALUE_STYLE} data-testid={props.testId}>
-        {formatDecimal(props.value, props.digits)}
-      </span>
-    </>
-  );
-}
-
 const PANEL_STYLE: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
@@ -230,8 +206,6 @@ const GRID_STYLE: CSSProperties = {
   rowGap: 6,
 };
 
-const LABEL_STYLE: CSSProperties = { fontSize: 12 };
-
 const FULL_ROW_STYLE: CSSProperties = { gridColumn: '1 / -1' };
 
 /** Spans the grid, between the size and the surface rows it explains. */
@@ -245,12 +219,3 @@ const SURFACE_OFF_STYLE: CSSProperties = {
 };
 
 const FOOTER_STYLE: CSSProperties = { display: 'flex', justifyContent: 'end' };
-
-/** Room on both sides, so the handle is never clipped at either end. */
-const SLIDER_STYLE: CSSProperties = { display: 'block', paddingInline: 8 };
-
-const VALUE_STYLE: CSSProperties = {
-  fontSize: 12,
-  fontVariantNumeric: 'tabular-nums',
-  textAlign: 'right',
-};

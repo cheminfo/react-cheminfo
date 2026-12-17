@@ -13,6 +13,8 @@ export interface Molecule3DTools {
   spin: boolean;
   /** A toggle drawing the molecular surface. */
   surface: boolean;
+  /** A toggle drawing the elements of the model's point group over it. */
+  symmetry: boolean;
   /** A button framing the model again. */
   reset: boolean;
   /** A popover saving the picture as a PNG or an SVG. */
@@ -33,6 +35,7 @@ export const DEFAULT_MOLECULE_3D_TOOLS: Molecule3DTools = {
   options: true,
   spin: true,
   surface: true,
+  symmetry: true,
   reset: true,
   export: true,
   fullscreen: true,

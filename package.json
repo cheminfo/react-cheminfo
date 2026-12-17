@@ -36,6 +36,7 @@
     "./pages": "./lib/pages.js",
     "./pdf": "./lib/pdf.js",
     "./playwright": "./lib/playwright.js",
+    "./point-groups": "./lib/pointGroups.js",
     "./raman": "./lib/raman.js",
     "./server": "./lib/server.js",
     "./slides": "./lib/slides.js",

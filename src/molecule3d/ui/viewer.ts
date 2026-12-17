@@ -33,23 +33,16 @@ import {
   moleculeStructure,
   renderMolecule,
 } from './renderMolecule.ts';
-import { renderPartialBonds } from './renderPartialBonds.ts';
-import { clearSurface, renderSurface } from './renderSurface.ts';
-import { SceneWatches } from './sceneWatches.ts';
-import type {
-  Molecule3DViewerOptions,
-  MoleculeStyle,
-  PartialBondStyle,
-  SurfaceStyle,
-} from './viewerTypes.ts';
+import { SceneOverlays } from './sceneOverlays.ts';
+import type { Molecule3DViewerOptions, MoleculeStyle } from './viewerTypes.ts';
 
 /**
  * One molstar canvas, and every operation the component performs on it — its
- * pictures and what it reports of the camera and the pointer included, from
- * {@link SceneWatches}. Every method resolves to nothing once `dispose` has
+ * pictures, its overlays and what it reports of the camera and the pointer
+ * included, from {@link SceneOverlays}. Every method resolves to nothing once `dispose` has
  * been called.
  */
-export class Molecule3DViewer extends SceneWatches {
+export class Molecule3DViewer extends SceneOverlays {
   readonly #plugin: MolstarPlugin;
   #picker: MeasurementPicker | undefined;
   #painter: HighlightPainter | undefined;
@@ -120,33 +113,6 @@ export class Molecule3DViewer extends SceneWatches {
         return 0;
       }),
     );
-  }
-
-  /**
-   * Draw the partial bonds of the current molecule, dashed: pairs a little too
-   * far apart to be bonded. Another molecule takes them away with it.
-   * @param style - See {@link PartialBondStyle}.
-   * @returns Nothing; resolves once they are on screen.
-   */
-  showPartialBonds(style?: PartialBondStyle): Promise<void> {
-    return this.#plugin.run((plugin) => renderPartialBonds(plugin, style));
-  }
-
-  /**
-   * Add or restyle the molecular surface over the current molecule.
-   * @param style - See {@link SurfaceStyle}.
-   * @returns Nothing; resolves once the surface is on screen.
-   */
-  showSurface(style?: SurfaceStyle): Promise<void> {
-    return this.#plugin.run((plugin) => renderSurface(plugin, style));
-  }
-
-  /**
-   * Remove the molecular surface, leaving the model in place.
-   * @returns Nothing; resolves once the surface is gone.
-   */
-  hideSurface(): Promise<void> {
-    return this.#plugin.run((plugin) => clearSurface(plugin));
   }
 
   /**

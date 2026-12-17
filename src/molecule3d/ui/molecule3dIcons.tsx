@@ -106,3 +106,26 @@ export function SurfaceIcon(): ReactElement {
     </svg>
   );
 }
+
+/**
+ * A mirror plane, dashed, between a shape and its image: the button draws the
+ * symmetry elements of the model's point group.
+ * @returns The 16 px glyph.
+ */
+export function SymmetryIcon(): ReactElement {
+  return (
+    <svg width={16} height={16} viewBox="0 0 16 16" aria-hidden>
+      <line
+        x1={8}
+        y1={1}
+        x2={8}
+        y2={15}
+        stroke="currentColor"
+        strokeWidth={1.3}
+        strokeDasharray="2 1.5"
+      />
+      <polygon points="6.5,3.5 6.5,12.5 1.5,12.5" fill="currentColor" />
+      <polygon points="9.5,3.5 9.5,12.5 14.5,12.5" fill="currentColor" />
+    </svg>
+  );
+}

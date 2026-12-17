@@ -44,6 +44,7 @@ only when it drags a heavy dependency behind it.
 | `react-cheminfo/structure`                 | the structure editor and renderer                                                    | React, react-ocl, OCL                                                                                                |
 | `react-cheminfo/conformers`                | conformer generation, ranking and refinement                                         | OCL                                                                                                                  |
 | `react-cheminfo/crystal`                   | a CIF read, expanded by its space group, cut into molecules                          | cif-to-json; Node and browser                                                                                        |
+| `react-cheminfo/point-groups`              | a molecule's point group, its elements and the 53 groups                             | nothing                                                                                                              |
 | `react-cheminfo/slides`                    | the deck format and the slideshow player                                             | React, react-markdown                                                                                                |
 | `react-cheminfo/spectra`                   | the spectra processing settings editors                                              | React; types only from spectra-processor, ml-pca                                                                     |
 | `react-cheminfo/ir`                        | the infrared chart, band table and editor                                            | React, ir-spectrum, convert-to-jcamp                                                                                 |
@@ -142,6 +143,25 @@ mineral or a framework as the network it is. Bonds follow openchemlib's rule —
 covalent radii plus 0.45 Å — with metals bonded too, and the cell is searched
 on a grid, so a cell of thousands of atoms costs milliseconds. It loads neither
 React nor openchemlib nor molstar.
+
+`react-cheminfo/point-groups` names the point group of a molecule. A model is
+never exact, so `detectPointGroup` takes a tolerance: it keeps every operation
+that maps the atoms onto atoms of the same element within it, closes them into
+a group, and says when they do not close — the tolerance is then too loose for
+that model. `moleculeElements` and `linearElements` turn the operations into
+the axes, planes, centre and improper axes a 3D view draws, `operationNames`
+names each operation, and `POINT_GROUPS` holds the 53 groups with their classes,
+Hermann–Mauguin symbols and Laue classes. It loads neither React nor openchemlib
+nor molstar.
+
+The molecule viewer of `react-cheminfo/molecule3d` draws those elements itself:
+its Symmetry button lays them over the model, its options choose which ones and
+set the tolerance, and a corner names the group and opens the molecule on
+SymmeTry. The elements follow the frames of a trajectory, and a molecule of more
+than 200 atoms is not searched. A site keeps the seven settings with
+`molecule3DSymmetrySignals`, beside `molecule3DSettingSignals`, and the address
+then carries them (`?symmetry=1&symmetryTolerance=0.2`); `tools: { symmetry:
+false }` takes the button away.
 
 `react-cheminfo/storage` is what a site needs so a crash loses nothing:
 `openSiteDatabase` opens IndexedDB through `idb` and turns a blocked upgrade or

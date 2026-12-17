@@ -1,8 +1,8 @@
 /**
  * The toolbars floating over the molecule canvas: the view — reset, spin,
- * surface, the options and export popovers, full screen and help — in one vertical
- * react-science `Toolbar`, and the measuring tools with their own clear button
- * in a second one under it.
+ * surface, symmetry, the options and export popovers, full screen and help —
+ * in one vertical react-science `Toolbar`, and the measuring tools with their
+ * own clear button in a second one under it.
  */
 
 import { Card } from '@blueprintjs/core';
@@ -11,20 +11,13 @@ import { Toolbar } from 'react-science/ui';
 
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import type { MeasurementKind } from '../core/measurement.ts';
-import {
-  MEASUREMENT_ATOM_COUNTS,
-  MEASUREMENT_KINDS,
-  MEASUREMENT_LABELS,
-} from '../core/measurement.ts';
 import type { Molecule3DTools } from '../core/tools.ts';
 import { resolveMolecule3DTools } from '../core/tools.ts';
 
 import { Molecule3DHelp } from './Molecule3DHelp.tsx';
-import {
-  ClearMeasurementsIcon,
-  MeasureIcon,
-  SurfaceIcon,
-} from './molecule3dIcons.tsx';
+import { Molecule3DMeasureToolbar } from './Molecule3DMeasureToolbar.tsx';
+import { SurfaceIcon, SymmetryIcon } from './molecule3dIcons.tsx';
+import { TOOLBAR_CARD_STYLE, TOOLBAR_TOOLTIP_PROPS } from './toolbarStyles.ts';
 
 /** Whether the canvas fills the screen, and how to change that. */
 export interface Molecule3DFullscreen {
@@ -47,6 +40,12 @@ export interface Molecule3DToolbarProps {
   /** Whether the molecular surface is drawn; its tool is left out without a handler. */
   showSurface?: boolean;
   onShowSurfaceChange?: (showSurface: boolean) => void;
+  /**
+   * Whether the elements of the model's point group are drawn; its tool is
+   * left out without a handler, as over an orbital or a crystal.
+   */
+  showSymmetry?: boolean;
+  onShowSymmetryChange?: (showSymmetry: boolean) => void;
   onResetView: () => void;
   /** Content of the options popover; its tool is left out without one. */
   options?: ReactElement;
@@ -81,6 +80,8 @@ export function Molecule3DToolbar(props: Molecule3DToolbarProps): ReactElement {
     onSpinningChange,
     showSurface,
     onShowSurfaceChange,
+    showSymmetry,
+    onShowSymmetryChange,
     onResetView,
     options,
     exportPanel,
@@ -91,11 +92,13 @@ export function Molecule3DToolbar(props: Molecule3DToolbarProps): ReactElement {
   const tools = resolveMolecule3DTools(toolsProp);
   const showOptions = tools.options && options !== undefined;
   const showSurfaceTool = tools.surface && onShowSurfaceChange !== undefined;
+  const showSymmetryTool = tools.symmetry && onShowSymmetryChange !== undefined;
   const showExport = tools.export && exportPanel !== undefined;
   const showFullscreen = tools.fullscreen && fullscreen !== undefined;
   const hasView =
     tools.spin ||
     tools.surface ||
+    showSymmetryTool ||
     tools.reset ||
     showOptions ||
     showExport ||
@@ -137,6 +140,18 @@ export function Molecule3DToolbar(props: Molecule3DToolbarProps): ReactElement {
                 tooltipProps={TOOLTIP_PROPS}
                 onClick={() => {
                   onShowSurfaceChange(showSurface !== true);
+                }}
+              />
+            )}
+            {showSymmetryTool && (
+              <Toolbar.Item
+                icon={<SymmetryIcon />}
+                active={showSymmetry ?? false}
+                aria-label={t('molecule3d.symmetry')}
+                tooltip={t('molecule3d.symmetryElements')}
+                tooltipProps={TOOLTIP_PROPS}
+                onClick={() => {
+                  onShowSymmetryChange(showSymmetry !== true);
                 }}
               />
             )}
@@ -190,46 +205,18 @@ export function Molecule3DToolbar(props: Molecule3DToolbarProps): ReactElement {
         </Card>
       )}
       {tools.measure && (
-        <Card elevation={1} style={CARD_STYLE}>
-          <Toolbar vertical aria-label={t('molecule3d.measure')}>
-            {MEASUREMENT_KINDS.map((kind) => (
-              <Toolbar.Item
-                key={kind}
-                icon={<MeasureIcon kind={kind} />}
-                active={measureKind === kind}
-                aria-label={t.or(
-                  `molecule3d.measurement.${kind}`,
-                  MEASUREMENT_LABELS[kind],
-                )}
-                tooltip={t('molecule3d.measurementTooltip', {
-                  what: t.or(
-                    `molecule3d.measurement.${kind}`,
-                    MEASUREMENT_LABELS[kind],
-                  ),
-                  atoms: MEASUREMENT_ATOM_COUNTS[kind],
-                })}
-                tooltipProps={TOOLTIP_PROPS}
-                onClick={() => {
-                  onMeasureKindChange(measureKind === kind ? null : kind);
-                }}
-              />
-            ))}
-            <Toolbar.Item
-              icon={<ClearMeasurementsIcon />}
-              disabled={measurementCount === 0}
-              aria-label={t('molecule3d.clearMeasurements')}
-              tooltip={t('molecule3d.clearMeasurements')}
-              tooltipProps={TOOLTIP_PROPS}
-              onClick={onClearMeasurements}
-            />
-          </Toolbar>
-        </Card>
+        <Molecule3DMeasureToolbar
+          measureKind={measureKind}
+          onMeasureKindChange={onMeasureKindChange}
+          measurementCount={measurementCount}
+          onClearMeasurements={onClearMeasurements}
+        />
       )}
     </div>
   );
 }
 
-const TOOLTIP_PROPS = { placement: 'right' } as const;
+const TOOLTIP_PROPS = TOOLBAR_TOOLTIP_PROPS;
 
 // A canvas too short for both cards puts the second one beside the first,
 // rather than cutting it off; the column itself lets clicks through to the
@@ -245,4 +232,4 @@ const COLUMN_STYLE: CSSProperties = {
   pointerEvents: 'none',
 };
 
-const CARD_STYLE: CSSProperties = { padding: 0, pointerEvents: 'auto' };
+const CARD_STYLE = TOOLBAR_CARD_STYLE;

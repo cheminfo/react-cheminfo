@@ -45,7 +45,8 @@ export interface Molecule3DSettingCells {
 /**
  * One signal per setting a link carries, at the site's defaults, for a
  * `persistSignalBucket` bucket. A site drawing partial bonds adds its two
- * signals beside them.
+ * signals beside them, and a site offering the symmetry overlay those of
+ * {@link molecule3DSymmetrySignals}.
  * @param signal - `signal` from the site's signals.
  * @param defaults - What the site opens on.
  * @default defaults DEFAULT_MOLECULE_3D_SETTINGS
@@ -64,6 +65,49 @@ export function molecule3DSettingSignals(
     probeRadius: signal(defaults.probeRadius),
     surfaceColoring: signal(defaults.surfaceColoring),
     surfaceColor: signal(defaults.surfaceColor),
+  };
+}
+
+/** The settings of the symmetry overlay, one signal each. */
+export interface Molecule3DSymmetryCells {
+  /** Whether the elements of the point group are drawn over the model. */
+  showSymmetry: Cell<boolean>;
+  /** Whether the proper rotation axes are among them. */
+  symmetryAxes: Cell<boolean>;
+  /** Whether the mirror planes are among them. */
+  symmetryMirrors: Cell<boolean>;
+  /** Whether the inversion centre is among them. */
+  symmetryInversion: Cell<boolean>;
+  /** Whether the improper axes are among them. */
+  symmetryImproper: Cell<boolean>;
+  /** Whether each element is written with its name. */
+  symmetryLabels: Cell<boolean>;
+  /** The tolerance the group is read at, Å. */
+  symmetryTolerance: Cell<number>;
+}
+
+/**
+ * One signal per setting of the symmetry overlay, at the site's defaults.
+ * Spread beside {@link molecule3DSettingSignals}, they are kept, linked and
+ * carried by a figure like the others; a site that leaves them out keeps the
+ * overlay off and its parameters out of the address.
+ * @param signal - `signal` from the site's signals.
+ * @param defaults - What the site opens on.
+ * @default defaults DEFAULT_MOLECULE_3D_SETTINGS
+ * @returns The signals.
+ */
+export function molecule3DSymmetrySignals(
+  signal: <T>(value: T) => Cell<T>,
+  defaults: Molecule3DSettings = DEFAULT_MOLECULE_3D_SETTINGS,
+): Molecule3DSymmetryCells {
+  return {
+    showSymmetry: signal(defaults.showSymmetry),
+    symmetryAxes: signal(defaults.symmetryAxes),
+    symmetryMirrors: signal(defaults.symmetryMirrors),
+    symmetryInversion: signal(defaults.symmetryInversion),
+    symmetryImproper: signal(defaults.symmetryImproper),
+    symmetryLabels: signal(defaults.symmetryLabels),
+    symmetryTolerance: signal(defaults.symmetryTolerance),
   };
 }
 

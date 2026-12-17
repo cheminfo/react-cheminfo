@@ -51,6 +51,41 @@ export interface PartialBondStyle {
   lengths?: boolean;
 }
 
+/** Which symmetry elements are drawn over the model, and how they are found. */
+export interface SymmetryStyle {
+  /**
+   * Whether the proper rotation axes are drawn.
+   * @default true
+   */
+  axes?: boolean;
+  /**
+   * Whether the mirror planes are drawn.
+   * @default true
+   */
+  mirrors?: boolean;
+  /**
+   * Whether the inversion centre is drawn.
+   * @default true
+   */
+  inversion?: boolean;
+  /**
+   * Whether the improper axes are drawn.
+   * @default false
+   */
+  improper?: boolean;
+  /**
+   * Whether each element is written with its name.
+   * @default true
+   */
+  labels?: boolean;
+  /**
+   * How far an atom may land from the atom it maps onto, 2 Å from the
+   * centre, ångström.
+   * @default 0.1
+   */
+  tolerance?: number;
+}
+
 export {
   type MoleculeStyle,
   type SurfaceStyle,

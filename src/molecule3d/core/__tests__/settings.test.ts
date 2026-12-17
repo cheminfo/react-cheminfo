@@ -40,6 +40,13 @@ test('stored settings are repaired rather than dropped', () => {
     surfaceColor: '#94a3b8',
     partialBonds: 'auto',
     partialBondLengths: true,
+    showSymmetry: false,
+    symmetryAxes: true,
+    symmetryMirrors: true,
+    symmetryInversion: true,
+    symmetryImproper: false,
+    symmetryLabels: true,
+    symmetryTolerance: 0.1,
   });
 });
 
@@ -67,6 +74,7 @@ test('tools not named stay on', () => {
       options: true,
       spin: false,
       surface: true,
+      symmetry: true,
       reset: true,
       export: true,
       fullscreen: true,
@@ -87,6 +95,13 @@ test('a reset returns to the defaults but leaves the surface toggle alone', () =
     surfaceColor: '#332288',
     partialBonds: 'on',
     partialBondLengths: false,
+    showSymmetry: false,
+    symmetryAxes: true,
+    symmetryMirrors: true,
+    symmetryInversion: true,
+    symmetryImproper: false,
+    symmetryLabels: true,
+    symmetryTolerance: 0.1,
   } as const;
 
   expect(resetMolecule3DSettings(changed)).toStrictEqual({
@@ -162,4 +177,52 @@ test('a picked representation is drawn at the site sizes if it opens on it, the 
     sizeFactor: 1,
     bondSizeFactor: 1,
   });
+});
+
+test('a reset leaves the symmetry toggle alone and returns its options', () => {
+  const changed = {
+    ...DEFAULT_MOLECULE_3D_SETTINGS,
+    showSymmetry: true,
+    symmetryAxes: false,
+    symmetryImproper: true,
+    symmetryLabels: false,
+    symmetryTolerance: 0.3,
+  };
+
+  expect(resetMolecule3DSettings(changed)).toStrictEqual({
+    ...DEFAULT_MOLECULE_3D_SETTINGS,
+    showSymmetry: true,
+  });
+});
+
+test('stored symmetry settings are repaired rather than dropped', () => {
+  const repaired = normalizeMolecule3DSettings({
+    showSymmetry: 'yes' as never,
+    symmetryMirrors: false,
+    symmetryLabels: 0 as never,
+    symmetryTolerance: 3,
+  });
+
+  expect(repaired.showSymmetry).toBe(false);
+  expect(repaired.symmetryMirrors).toBe(false);
+  expect(repaired.symmetryLabels).toBe(true);
+  expect(repaired.symmetryTolerance).toBe(0.5);
+  expect(
+    normalizeMolecule3DSettings({ symmetryTolerance: Number.NaN })
+      .symmetryTolerance,
+  ).toBe(0.1);
+  expect(
+    normalizeMolecule3DSettings({ symmetryTolerance: 0 }).symmetryTolerance,
+  ).toBe(0.01);
+});
+
+test('settings reading the group at another tolerance compare unequal', () => {
+  const settings = DEFAULT_MOLECULE_3D_SETTINGS;
+
+  expect(
+    sameMolecule3DSettings(settings, { ...settings, symmetryTolerance: 0.2 }),
+  ).toBe(false);
+  expect(
+    sameMolecule3DSettings(settings, { ...settings, symmetryImproper: true }),
+  ).toBe(false);
 });

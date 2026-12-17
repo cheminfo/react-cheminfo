@@ -1,3 +1,5 @@
+import { greatestCommonDivisor } from '../../../numeric/core/integers.ts';
+
 import type { IntegerMatrix } from './types.ts';
 
 /**
@@ -139,6 +141,35 @@ export function matricesEqual(a: IntegerMatrix, b: IntegerMatrix): boolean {
     }
   }
   return true;
+}
+
+/**
+ * The primitive integer direction along `vector`: divided by the greatest common
+ * divisor of its components, and signed so the first non-zero component is
+ * positive. `[0, 0, -2]` becomes `[0, 0, 1]`.
+ * @param vector - Integer components.
+ * @returns The direction, or `null` when every component is zero.
+ */
+export function primitiveDirection(vector: readonly number[]): number[] | null {
+  let divisor = 0;
+  for (let i = 0; i < vector.length; i++) {
+    divisor = greatestCommonDivisor(divisor, vector[i] ?? 0);
+  }
+  if (divisor === 0) return null;
+  let sign = 1;
+  for (let i = 0; i < vector.length; i++) {
+    const value = vector[i] ?? 0;
+    if (value !== 0) {
+      sign = value < 0 ? -1 : 1;
+      break;
+    }
+  }
+  const direction = new Array<number>(vector.length).fill(0);
+  for (let i = 0; i < vector.length; i++) {
+    // `+ 0` so a zero component never prints as the -0 a sign flip would leave.
+    direction[i] = (sign * (vector[i] ?? 0)) / divisor + 0;
+  }
+  return direction;
 }
 
 /**

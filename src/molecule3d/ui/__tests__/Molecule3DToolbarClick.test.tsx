@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
- * What a press on each tool of the viewer's toolbars asks for: the spin and
- * the surface flipped, the view reset, a measuring tool picked or put down,
- * and the measurements cleared.
+ * What a press on each tool of the viewer's toolbars asks for: the spin, the
+ * surface and the symmetry elements flipped, the view reset, a measuring tool
+ * picked or put down, and the measurements cleared.
  */
 
 import { act } from 'react';
@@ -45,6 +45,13 @@ test('the spin, the surface and the view are flipped from the view toolbar', () 
   expect(asked).toStrictEqual(['spinning false', 'surface true', 'reset view']);
 });
 
+test('the symmetry elements are flipped from the view toolbar', () => {
+  render({ showSymmetry: true });
+  press('Symmetry');
+
+  expect(asked).toStrictEqual(['symmetry false']);
+});
+
 test('a measuring tool is picked, and pressed again it is put down', () => {
   render({ measureKind: 'angle' });
   press('Distance');
@@ -68,6 +75,7 @@ test('the measurements are cleared once there are some', () => {
 interface ToolbarState {
   spinning?: boolean;
   showSurface?: boolean;
+  showSymmetry?: boolean;
   measureKind?: MeasurementKind | null;
   measurementCount?: number;
 }
@@ -76,6 +84,7 @@ function render(state: ToolbarState): void {
   const {
     spinning = false,
     showSurface = false,
+    showSymmetry = false,
     measureKind = null,
     measurementCount = 0,
   } = state;
@@ -90,6 +99,8 @@ function render(state: ToolbarState): void {
         onSpinningChange={(next) => asked.push(`spinning ${next}`)}
         showSurface={showSurface}
         onShowSurfaceChange={(next) => asked.push(`surface ${next}`)}
+        showSymmetry={showSymmetry}
+        onShowSymmetryChange={(next) => asked.push(`symmetry ${next}`)}
         onResetView={() => asked.push('reset view')}
       />,
     );

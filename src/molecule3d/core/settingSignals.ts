@@ -90,7 +90,8 @@ export interface Molecule3DSettingsParamsOptions {
   defaults?: Molecule3DSettings;
   /**
    * The parameter a setting is written under, where it is not the usual one.
-   * @default `surface` for `showSurface`, and each other setting's own name
+   * @default `surface` for `showSurface`, `symmetry` for `showSymmetry`, and
+   * each other setting's own name
    */
   names?: Partial<Record<LinkedMolecule3DSetting, string>>;
 }
@@ -129,6 +130,13 @@ export function molecule3DSettingsParams(
     probeRadius: slider('probeRadius', defaults),
     surfaceColoring: enumParam(SURFACE_COLORINGS, defaults.surfaceColoring),
     surfaceColor: stringParam({ default: defaults.surfaceColor, maxLength: 7 }),
+    showSymmetry: booleanParam({ default: defaults.showSymmetry }),
+    symmetryAxes: booleanParam({ default: defaults.symmetryAxes }),
+    symmetryMirrors: booleanParam({ default: defaults.symmetryMirrors }),
+    symmetryInversion: booleanParam({ default: defaults.symmetryInversion }),
+    symmetryImproper: booleanParam({ default: defaults.symmetryImproper }),
+    symmetryLabels: booleanParam({ default: defaults.symmetryLabels }),
+    symmetryTolerance: slider('symmetryTolerance', defaults),
   };
   const preferences: Record<string, UrlPreferences[string]> = {};
   for (const key of Object.keys(codecs) as LinkedMolecule3DSetting[]) {
@@ -178,6 +186,7 @@ function showRepresentation(
 /** The parameter names that are not the setting's own. */
 const DEFAULT_NAMES: Partial<Record<LinkedMolecule3DSetting, string>> = {
   showSurface: 'surface',
+  showSymmetry: 'symmetry',
 };
 
 /** Decimals a slider keeps, so an address never carries 0.30000000000000004. */

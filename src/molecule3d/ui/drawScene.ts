@@ -13,6 +13,8 @@ export type SceneViewer = Pick<
   | 'hideMolecule'
   | 'showPartialBonds'
   | 'showSurface'
+  | 'showSymmetry'
+  | 'hideSymmetry'
   | 'showMeasurements'
   | 'resetCamera'
   | 'setCamera'
@@ -20,8 +22,9 @@ export type SceneViewer = Pick<
 
 /**
  * Draw the whole scene. `showMolecule` empties it, so the partial bonds, the
- * surface and the measurements are added after the model, and the camera is
- * framed last. Spacefill draws no bonds, and so no partial ones either.
+ * surface, the symmetry elements and the measurements are added after the
+ * model, and the camera is framed last, around the elements too. Spacefill
+ * draws no bonds, and so no partial ones either.
  * @param viewer - The viewer holding the canvas.
  * @param molfile - What to draw, or `null` to empty the scene.
  * @param settings - How to draw it.
@@ -67,7 +70,32 @@ export async function drawScene(
       color: safe.surfaceColor,
     });
   }
+  if (safe.showSymmetry) await drawSymmetry(viewer, safe);
   await viewer.showMeasurements(measurements);
   if (frameCamera === 'keep') await viewer.resetCamera();
   if (frameCamera === 'front') await viewer.resetCamera(0, true);
+}
+
+/**
+ * Draw the symmetry elements the settings ask for, or take them away.
+ * @param viewer - The viewer holding the canvas.
+ * @param settings - How to draw them.
+ * @returns Nothing; resolves once the canvas shows them as asked.
+ */
+export async function drawSymmetry(
+  viewer: Pick<SceneViewer, 'showSymmetry' | 'hideSymmetry'>,
+  settings: Molecule3DSettings,
+): Promise<void> {
+  if (!settings.showSymmetry) {
+    await viewer.hideSymmetry();
+    return;
+  }
+  await viewer.showSymmetry({
+    axes: settings.symmetryAxes,
+    mirrors: settings.symmetryMirrors,
+    inversion: settings.symmetryInversion,
+    improper: settings.symmetryImproper,
+    labels: settings.symmetryLabels,
+    tolerance: settings.symmetryTolerance,
+  });
 }

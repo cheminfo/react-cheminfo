@@ -5,39 +5,24 @@
 
 import { normalizeHexColor } from '../../color/core/hex.ts';
 import { clamp } from '../../format/core/clamp.ts';
+import { DEFAULT_TOLERANCE } from '../../pointGroups/core/detect.ts';
 
 import type { PartialBondMode } from './partialBondMode.ts';
 import { isPartialBondMode } from './partialBondMode.ts';
+import type { RepresentationId, SurfaceColoringId } from './settingChoices.ts';
+import { isRepresentationId, isSurfaceColoringId } from './settingChoices.ts';
+import { symmetrySwitches } from './symmetrySettings.ts';
 
-/** Ways the model can be drawn, in the order the picker offers them. */
-export const REPRESENTATIONS = [
-  'ball-and-stick',
-  'spacefill',
-  'stick',
-] as const;
-
-/** One of {@link REPRESENTATIONS}. */
-export type RepresentationId = (typeof REPRESENTATIONS)[number];
-
-/** Human names for the representation picker. */
-export const REPRESENTATION_LABELS: Record<RepresentationId, string> = {
-  'ball-and-stick': 'Ball and stick',
-  spacefill: 'Spacefill',
-  stick: 'Sticks',
-};
-
-/** Ways the surface can be coloured, in the order the picker offers them. */
-export const SURFACE_COLORINGS = ['uniform', 'element', 'polarity'] as const;
-
-/** One of {@link SURFACE_COLORINGS}. */
-export type SurfaceColoringId = (typeof SURFACE_COLORINGS)[number];
-
-/** Human names for the surface colouring picker. */
-export const SURFACE_COLORING_LABELS: Record<SurfaceColoringId, string> = {
-  uniform: 'Uniform',
-  element: 'Element',
-  polarity: 'Polarity',
-};
+export type { RepresentationId, SurfaceColoringId } from './settingChoices.ts';
+export {
+  REPRESENTATIONS,
+  REPRESENTATION_LABELS,
+  SURFACE_CHARGE_COLORS,
+  SURFACE_COLORINGS,
+  SURFACE_COLORING_LABELS,
+  isRepresentationId,
+  isSurfaceColoringId,
+} from './settingChoices.ts';
 
 /** How the model and its surface are drawn. */
 export interface Molecule3DSettings {
@@ -60,7 +45,7 @@ export interface Molecule3DSettings {
   probeRadius: number;
   /**
    * `uniform` paints the surface in `surfaceColor`, `element` in the colour of
-   * the nearest atom, `polarity` in the fixed {@link SURFACE_CHARGE_COLORS}.
+   * the nearest atom, `polarity` in the fixed `SURFACE_CHARGE_COLORS`.
    */
   surfaceColoring: SurfaceColoringId;
   /** Surface colour in `uniform` mode, `#rrggbb`. */
@@ -73,18 +58,24 @@ export interface Molecule3DSettings {
   partialBonds: PartialBondMode;
   /** Whether each partial bond is labelled with its length. */
   partialBondLengths: boolean;
+  /** Whether the elements of the model's point group are drawn over it. */
+  showSymmetry: boolean;
+  /** Whether the proper rotation axes are among them. */
+  symmetryAxes: boolean;
+  /** Whether the mirror planes are among them. */
+  symmetryMirrors: boolean;
+  /** Whether the inversion centre is among them. */
+  symmetryInversion: boolean;
+  /** Whether the improper axes are among them. */
+  symmetryImproper: boolean;
+  /** Whether each element is written with its name. */
+  symmetryLabels: boolean;
+  /**
+   * How far an atom may land from the atom it maps onto, 2 Å from the centre,
+   * ångström. A model is never exact, so its group is read at a tolerance.
+   */
+  symmetryTolerance: number;
 }
-
-/**
- * The colours of `polarity` mode. Positive: cations, and hydrogens bonded to
- * nitrogen or oxygen. Negative: anions, nitrogen and oxygen. Neutral: the rest.
- * Scene colours: WebGL cannot read a CSS custom property.
- */
-export const SURFACE_CHARGE_COLORS = {
-  positive: '#dc2626', // tokens-ok
-  negative: '#2563eb', // tokens-ok
-  neutral: '#9ca3af', // tokens-ok
-} as const;
 
 /** What the viewer draws when a site does not say. */
 export const DEFAULT_MOLECULE_3D_SETTINGS: Molecule3DSettings = {
@@ -99,6 +90,13 @@ export const DEFAULT_MOLECULE_3D_SETTINGS: Molecule3DSettings = {
   surfaceColor: '#94a3b8', // tokens-ok
   partialBonds: 'auto',
   partialBondLengths: true,
+  showSymmetry: false,
+  symmetryAxes: true,
+  symmetryMirrors: true,
+  symmetryInversion: true,
+  symmetryImproper: false,
+  symmetryLabels: true,
+  symmetryTolerance: DEFAULT_TOLERANCE,
 };
 
 /** The span, and the slider step, of every numeric setting. */
@@ -107,32 +105,8 @@ export const MOLECULE_3D_RANGES = {
   bondSizeFactor: { minimum: 0.2, maximum: 2, step: 0.1 },
   surfaceAlpha: { minimum: 0.1, maximum: 1, step: 0.05 },
   probeRadius: { minimum: 1, maximum: 3, step: 0.1 },
+  symmetryTolerance: { minimum: 0.01, maximum: 0.5, step: 0.01 },
 } as const;
-
-/**
- * Narrow an arbitrary string — a stored preference, a picker's value — to a
- * representation.
- * @param value - Candidate representation id.
- * @returns True when it is one of {@link REPRESENTATIONS}.
- */
-export function isRepresentationId(value: string): value is RepresentationId {
-  for (const representation of REPRESENTATIONS) {
-    if (representation === value) return true;
-  }
-  return false;
-}
-
-/**
- * Narrow an arbitrary string to a surface colouring.
- * @param value - Candidate colouring id.
- * @returns True when it is one of {@link SURFACE_COLORINGS}.
- */
-export function isSurfaceColoringId(value: string): value is SurfaceColoringId {
-  for (const coloring of SURFACE_COLORINGS) {
-    if (coloring === value) return true;
-  }
-  return false;
-}
 
 /**
  * Complete and repair settings from any source: missing fields take their
@@ -157,6 +131,7 @@ export function normalizeMolecule3DSettings(
     surfaceColor,
     partialBonds,
     partialBondLengths,
+    symmetryTolerance,
   } = settings;
   return {
     representation:
@@ -182,6 +157,8 @@ export function normalizeMolecule3DSettings(
       typeof partialBondLengths === 'boolean'
         ? partialBondLengths
         : defaults.partialBondLengths,
+    ...symmetrySwitches(settings, defaults),
+    symmetryTolerance: inRange(symmetryTolerance, 'symmetryTolerance'),
   };
 }
 
@@ -207,16 +184,21 @@ export function representationSizes(
 
 /**
  * What the options' reset button returns to: the defaults, with the surface
- * left on or off as it is — that is the toolbar's toggle, not an option.
+ * and the symmetry elements left on or off as they are — those are the
+ * toolbar's toggles, not options.
  * @param settings - The settings in force.
  * @param defaults - The settings the viewer opened on.
- * @returns The defaults, keeping `showSurface`.
+ * @returns The defaults, keeping `showSurface` and `showSymmetry`.
  */
 export function resetMolecule3DSettings(
   settings: Molecule3DSettings,
   defaults: Molecule3DSettings = DEFAULT_MOLECULE_3D_SETTINGS,
 ): Molecule3DSettings {
-  return { ...defaults, showSurface: settings.showSurface };
+  return {
+    ...defaults,
+    showSurface: settings.showSurface,
+    showSymmetry: settings.showSymmetry,
+  };
 }
 
 /**
@@ -229,19 +211,16 @@ export function sameMolecule3DSettings(
   first: Molecule3DSettings,
   second: Molecule3DSettings,
 ): boolean {
-  return (
-    first.representation === second.representation &&
-    first.sizeFactor === second.sizeFactor &&
-    first.bondSizeFactor === second.bondSizeFactor &&
-    first.showSurface === second.showSurface &&
-    first.surfaceAlpha === second.surfaceAlpha &&
-    first.probeRadius === second.probeRadius &&
-    first.surfaceColoring === second.surfaceColoring &&
-    first.surfaceColor === second.surfaceColor &&
-    first.partialBonds === second.partialBonds &&
-    first.partialBondLengths === second.partialBondLengths
-  );
+  for (const key of SETTING_KEYS) {
+    if (first[key] !== second[key]) return false;
+  }
+  return true;
 }
+
+/** Every setting, in the order of the record. */
+const SETTING_KEYS = Object.keys(DEFAULT_MOLECULE_3D_SETTINGS) as ReadonlyArray<
+  keyof Molecule3DSettings
+>;
 
 function inRange(
   value: number | undefined,

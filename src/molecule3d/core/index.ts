@@ -81,8 +81,14 @@ export {
 export type {
   LinkedMolecule3DSettings,
   Molecule3DSettingCells,
+  Molecule3DSymmetryCells,
 } from './linkedSettings.ts';
 export {
   linkedMolecule3DSettings,
   molecule3DSettingSignals,
+  molecule3DSymmetrySignals,
 } from './linkedSettings.ts';
+export type { SymmetrySwitch } from './symmetrySettings.ts';
+export { SYMMETRY_SWITCHES } from './symmetrySettings.ts';
+export type { SymmetryReport } from './symmetryScene.ts';
+export { MAX_SYMMETRY_ATOMS } from './symmetryScene.ts';

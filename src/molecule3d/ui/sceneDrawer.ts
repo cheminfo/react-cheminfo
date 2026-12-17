@@ -4,9 +4,9 @@
  *
  * The measurements are drawn over the model, not into it: a change of them
  * alone replaces their own representations and leaves the model, its surface,
- * its highlights and the camera as they are. Only another molecule, or another
- * style for it, draws the scene again, and only another molecule frames the
- * camera. Draws run one after another, so a measurement never lands on a model
+ * its highlights and the camera as they are, and so does a change of the
+ * symmetry elements alone. Only another molecule, or another style for it,
+ * draws the scene again, and only another molecule frames the camera. Draws run one after another, so a measurement never lands on a model
  * that is half built, and the last request asked is the one drawn.
  */
 
@@ -16,9 +16,10 @@ import type { Measurement } from '../core/measurement.ts';
 import { sameMeasurements } from '../core/measurement.ts';
 import type { Molecule3DSettings } from '../core/settings.ts';
 import { sameMolecule3DSettings } from '../core/settings.ts';
+import { symmetrySettingsOf } from '../core/symmetrySettings.ts';
 
 import type { SceneViewer } from './drawScene.ts';
-import { drawScene } from './drawScene.ts';
+import { drawScene, drawSymmetry } from './drawScene.ts';
 
 /** What the canvas is asked to show. */
 export interface SceneRequest {
@@ -77,15 +78,27 @@ export class SceneDrawer {
     const request = this.#asked;
     if (request === null) return;
     const drawn = this.#drawn;
-    if (
-      drawn !== null &&
-      sameFile(drawn.molfile, request.molfile) &&
-      sameMolecule3DSettings(drawn.settings, request.settings)
-    ) {
-      await this.#measure(request);
-      return;
+    if (drawn !== null && sameFile(drawn.molfile, request.molfile)) {
+      if (sameMolecule3DSettings(drawn.settings, request.settings)) {
+        await this.#measure(request);
+        return;
+      }
+      if (onlySymmetryChanged(drawn.settings, request.settings)) {
+        await this.#restyleSymmetry(request);
+        await this.#measure(request);
+        return;
+      }
     }
     await this.#redraw(request);
+  }
+
+  // The model stays: only the symmetry elements over it change, so a slider
+  // dragged across the tolerance never rebuilds the molecule.
+  async #restyleSymmetry(request: SceneRequest): Promise<void> {
+    const { molfile, settings } = request;
+    this.#drawn = null;
+    if (molfile !== null) await drawSymmetry(this.viewer, settings);
+    this.#drawn = { molfile, settings };
   }
 
   // The model stays: only the measurements over it can have changed.
@@ -118,6 +131,17 @@ export class SceneDrawer {
     this.#measured = measurements;
     if (linked !== null) await this.viewer.setCamera(linked);
   }
+}
+
+// Whether the settings differ in the symmetry overlay and nowhere else.
+function onlySymmetryChanged(
+  drawn: Molecule3DSettings,
+  asked: Molecule3DSettings,
+): boolean {
+  return sameMolecule3DSettings(
+    { ...drawn, ...symmetrySettingsOf(asked) },
+    asked,
+  );
 }
 
 // Two files a site names alike draw one molecule, whatever their text.

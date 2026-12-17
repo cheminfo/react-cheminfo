@@ -20,6 +20,7 @@ import { resolveMolecule3DTools } from '../core/tools.ts';
 
 import { Molecule3DOptions } from './Molecule3DOptions.tsx';
 import { Molecule3DStage } from './Molecule3DStage.tsx';
+import { Molecule3DSymmetryBadge } from './Molecule3DSymmetryBadge.tsx';
 import { highlightColorOf } from './highlightColor.ts';
 import { moleculeFileAtoms } from './moleculeFileFormats.ts';
 import type { MoleculeViewer3DProps } from './moleculeViewer3DProps.ts';
@@ -33,6 +34,7 @@ import {
 import { useMoleculeScene } from './useMoleculeScene.ts';
 import { useMoleculeViewer } from './useMoleculeViewer.ts';
 import { usePolarSurfaceArea } from './usePolarSurfaceArea.ts';
+import { useSymmetryReport } from './useSymmetryReport.ts';
 
 /** Props of {@link MoleculeCanvas3D}. */
 export interface MoleculeCanvas3DProps extends Omit<
@@ -128,6 +130,7 @@ export function MoleculeCanvas3D(props: MoleculeCanvas3DProps): ReactElement {
     );
   }, [container, viewerRef, highlights]);
   useAtomHover(container, viewerRef, onAtomHover);
+  const symmetry = useSymmetryReport(container, viewerRef, tools.symmetry);
 
   const { resetView } = useMoleculeScene({
     container,
@@ -177,6 +180,10 @@ export function MoleculeCanvas3D(props: MoleculeCanvas3DProps): ReactElement {
               onShowSurfaceChange={(showSurface) => {
                 setSettings({ ...settings, showSurface });
               }}
+              showSymmetry={settings.showSymmetry}
+              onShowSymmetryChange={(showSymmetry) => {
+                setSettings({ ...settings, showSymmetry });
+              }}
               onResetView={resetView}
               options={
                 <Molecule3DOptions
@@ -185,6 +192,7 @@ export function MoleculeCanvas3D(props: MoleculeCanvas3DProps): ReactElement {
                   polarSurfaceArea={polarSurfaceArea}
                   defaults={initialSettings}
                   format={molfile.format}
+                  symmetry={tools.symmetry}
                 />
               }
               exportLabel={
@@ -197,6 +205,9 @@ export function MoleculeCanvas3D(props: MoleculeCanvas3DProps): ReactElement {
               molfile={molfile}
               fileName={fileName}
             />
+          )}
+          {molfile !== null && settings.showSymmetry && symmetry !== null && (
+            <Molecule3DSymmetryBadge report={symmetry} name={fileName} />
           )}
         </>
       )}
