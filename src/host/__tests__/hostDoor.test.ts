@@ -7,13 +7,23 @@ vi.mock('openchemlib', () => {
   throw new Error('react-cheminfo/host reached openchemlib');
 });
 
-test('the host door reaches no OpenChemLib', async () => {
-  const host = await import('../../host.ts');
+/**
+ * The import runs inside the test, so it waits for every module of the door to
+ * be transformed, and a suite started cold transforms all of them at once.
+ */
+const COLD_IMPORT_TIMEOUT = 120_000;
 
-  expect(host.STRUCTURE_KINDS).toStrictEqual([
-    'chem.molfile',
-    'chem.ocl.id',
-    'chem.smiles',
-  ]);
-  expect('hostStructureLoader' in host).toBe(false);
-});
+test(
+  'the host door reaches no OpenChemLib',
+  async () => {
+    const host = await import('../../host.ts');
+
+    expect(host.STRUCTURE_KINDS).toStrictEqual([
+      'chem.molfile',
+      'chem.ocl.id',
+      'chem.smiles',
+    ]);
+    expect('hostStructureLoader' in host).toBe(false);
+  },
+  COLD_IMPORT_TIMEOUT,
+);
