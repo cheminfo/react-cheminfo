@@ -44,6 +44,27 @@ test('a polygon takes its corners, a path its extent widened by its stroke', () 
   ).toStrictEqual({ x: -0.5, y: -0.5, width: 5, height: 5 });
 });
 
+test('a path filled without its outline ends where its fill does', () => {
+  // A background as wide as a sheet must not reach into the next one.
+  expect(
+    primitivesBounds([
+      {
+        kind: 'path',
+        d: 'M0 0H960V540H0Z',
+        width: 2,
+        extent: [
+          { x: 0, y: 0 },
+          { x: 960, y: 0 },
+          { x: 960, y: 540 },
+          { x: 0, y: 540 },
+        ],
+        fill: '#336699',
+        outline: false,
+      },
+    ]),
+  ).toStrictEqual({ x: 0, y: 0, width: 960, height: 540 });
+});
+
 test('a dot takes its radius all round', () => {
   expect(primitivesBounds([{ kind: 'dot', x: 3, y: 4, r: 2 }])).toStrictEqual({
     x: 1,

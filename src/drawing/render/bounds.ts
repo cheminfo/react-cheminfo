@@ -1,6 +1,7 @@
 /**
  * The box primitives take up on the page, strokes included, which is what a
- * drawing is framed, exported and hit by.
+ * drawing is framed, exported and hit by. A path filled without its outline
+ * strokes nothing, so it ends where its fill does.
  */
 
 import type { Box } from '../core/types.ts';
@@ -37,11 +38,11 @@ export function primitivesBounds(
       case 'polygon':
         for (const point of primitive.points) add(point.x, point.y, 0);
         break;
-      case 'path':
-        for (const point of primitive.extent) {
-          add(point.x, point.y, primitive.width / 2);
-        }
+      case 'path': {
+        const pad = primitive.outline === false ? 0 : primitive.width / 2;
+        for (const point of primitive.extent) add(point.x, point.y, pad);
         break;
+      }
       case 'dot':
         add(primitive.x, primitive.y, primitive.r);
         break;
