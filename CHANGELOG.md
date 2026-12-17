@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.169.0](https://github.com/cheminfo/react-cheminfo/compare/v0.168.0...v0.169.0) (2026-12-17)
+
+
+### Features
+
+* draw a molecule's symmetry elements in the 3D viewer, and add react-cheminfo/point-groups ([4921ba1](https://github.com/cheminfo/react-cheminfo/commit/4921ba1f710fb4095cf295380660a3530fadeb15))
+* **drawing:** page number fields, and sheets named by the editor in PageGrid ([aa02a0e](https://github.com/cheminfo/react-cheminfo/commit/aa02a0e8a1c0986ada0d75eb557cc43ce6fa8669))
+* read an XYZ file back with readXyzText ([f401ce6](https://github.com/cheminfo/react-cheminfo/commit/f401ce6982266ec9903484cb106e48c186ac4870))
+
+
+### Bug Fixes
+
+* **drawing:** a path filled without its outline ends where its fill does ([61e1be0](https://github.com/cheminfo/react-cheminfo/commit/61e1be0f3ef56c185b8d2b9a0e9dd98acc8ce3b4))
+
 ## [0.168.0](https://github.com/cheminfo/react-cheminfo/compare/v0.167.1...v0.168.0) (2026-12-16)
 
 
