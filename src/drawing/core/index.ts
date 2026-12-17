@@ -209,6 +209,12 @@ export {
   sizeInMillimetres,
   turnedTo,
 } from './pages.ts';
+export {
+  PAGE_COUNT_FIELD,
+  PAGE_NUMBER_FIELD,
+  fillPageFields,
+  hasPageFields,
+} from './pageFields.ts';
 export type { PageDirection, PageStops, PageStopsInput } from './pageStops.ts';
 export { NO_STOPS, pageStops, pagesInOrder } from './pageStops.ts';
 export type { LabelReferent } from './labelReferent.ts';
