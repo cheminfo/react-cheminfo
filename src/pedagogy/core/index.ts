@@ -95,3 +95,19 @@ export type { ReadOutcome } from './readOutcome.ts';
 export { readOutcome } from './readOutcome.ts';
 export type { ExerciseScore, ScoreMessage } from './score.ts';
 export { SCORE_TYPE, reportScore } from './score.ts';
+export type {
+  AnswersMessage,
+  HostedWork,
+  WorkMessage,
+  WorkMode,
+  WorkProgress,
+} from './hostedWork.ts';
+export {
+  ANSWERS_TYPE,
+  READY_TYPE,
+  WORK_MODES,
+  WORK_PARAM,
+  WORK_TYPE,
+  openHostedWork,
+  readWorkMode,
+} from './hostedWork.ts';

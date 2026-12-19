@@ -84,3 +84,5 @@ export type { PracticeCheatsheetProps } from './PracticeCheatsheet.tsx';
 export { PracticeCheatsheet } from './PracticeCheatsheet.tsx';
 export type { ProblemCalloutProps } from './ProblemCallout.tsx';
 export { ProblemCallout } from './ProblemCallout.tsx';
+export type { HostedWorkState } from './useHostedWork.ts';
+export { useHostedWork } from './useHostedWork.ts';
