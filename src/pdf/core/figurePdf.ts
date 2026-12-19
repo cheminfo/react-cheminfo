@@ -11,6 +11,7 @@ import { svgSizeInPoints } from '../../download/core/svgMarkup.ts';
 
 import type { PdfFace } from './pdfFonts.ts';
 import { addPdfFonts, assignPdfFonts } from './pdfFonts.ts';
+import { prepareSvgForPdf } from './svgForPdf.ts';
 
 /** The name a figure is attached to a PDF under, unless the site names one. */
 export const PDF_ATTACHMENT = 'drawing.svg';
@@ -70,6 +71,7 @@ export async function writeFigurePdf(
       page,
       'image/svg+xml',
     ).documentElement;
+    prepareSvgForPdf(root);
     for (const face of assignPdfFonts(root)) faces.add(face);
     sheets.push({ root, ...svgSizeInPoints(page) });
   }

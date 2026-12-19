@@ -14,6 +14,12 @@
 
 import type { jsPDF } from 'jspdf';
 
+import {
+  dropPresentation,
+  inheritedPresentation,
+  setPresentation,
+} from './svgPresentation.ts';
+
 /** A face of a family, named as jsPDF and svg2pdf.js name it. */
 export type PdfFace = 'normal' | 'bold' | 'italic' | 'bolditalic';
 
@@ -43,8 +49,11 @@ const DESCRIPTORS: Record<PdfFace, FontFaceDescriptors> = {
 const loadedFaces = new Map<PdfFace, Promise<ArrayBuffer>>();
 
 /**
- * Point every text of an SVG at a font the PDF holds, and say which faces of
- * the embedded family the texts are set in.
+ * Point every text of an SVG at a font the PDF holds, in one of the four faces
+ * a PDF font has, and say which faces of the embedded family the texts are set
+ * in. svg2pdf.js looks a face up by its exact weight, so a run at 600 would
+ * find none and be set in Times: each run is written bold or not, italic or
+ * not, whether its `style` or an attribute said so.
  * @param root - The SVG, parsed; its texts are changed in place.
  * @returns The faces to embed.
  */
@@ -52,15 +61,16 @@ export function assignPdfFonts(root: Element): Set<PdfFace> {
   const faces = new Set<PdfFace>();
   for (const text of root.querySelectorAll('text')) {
     const family =
-      builtinFamily(inherited(text, 'font-family'), text.textContent ?? '') ??
-      EMBEDDED_FAMILY;
-    text.setAttribute('font-family', family);
-    for (const span of text.querySelectorAll('[font-family]')) {
-      span.removeAttribute('font-family');
-    }
-    if (family !== EMBEDDED_FAMILY) continue;
-    for (const element of [text, ...text.querySelectorAll('tspan')]) {
-      if (hasOwnText(element)) faces.add(faceOf(element));
+      builtinFamily(
+        inheritedPresentation(text, 'font-family'),
+        text.textContent ?? '',
+      ) ?? EMBEDDED_FAMILY;
+    setPresentation(text, 'font-family', family);
+    const embedded = family === EMBEDDED_FAMILY;
+    setFace(text, embedded, faces);
+    for (const run of text.querySelectorAll('*')) {
+      dropPresentation(run, 'font-family');
+      setFace(run, embedded, faces);
     }
   }
   return faces;
@@ -119,10 +129,13 @@ function builtinFamily(
 ): string | undefined {
   if (!family || !isLatin1(text)) return undefined;
   const first = family.split(',', 1)[0]?.trim().replaceAll(/['"]/g, '') ?? '';
-  if (/^times|serif$/i.test(first)) return 'times';
+  if (SERIF.test(first) && !SANS_SERIF.test(first)) return 'times';
   if (/^courier|monospace$/i.test(first)) return 'courier';
   return undefined;
 }
+
+const SERIF = /^times|serif$/i;
+const SANS_SERIF = /sans[\s-]serif$/i;
 
 function isLatin1(text: string): boolean {
   for (let index = 0; index < text.length; index++) {
@@ -131,12 +144,19 @@ function isLatin1(text: string): boolean {
   return true;
 }
 
-function inherited(element: Element, name: string): string | undefined {
-  for (let node: Element | null = element; node; node = node.parentElement) {
-    const value = node.getAttribute(name);
-    if (value) return value;
-  }
-  return undefined;
+// A run is written in the face it is set in, which the embedded family then
+// carries when the run draws letters of its own.
+function setFace(
+  element: Element,
+  embedded: boolean,
+  faces: Set<PdfFace>,
+): void {
+  const face = faceOf(element);
+  const bold = face === 'bold' || face === 'bolditalic';
+  const italic = face === 'italic' || face === 'bolditalic';
+  setPresentation(element, 'font-weight', bold ? 'bold' : 'normal');
+  setPresentation(element, 'font-style', italic ? 'italic' : 'normal');
+  if (embedded && hasOwnText(element)) faces.add(face);
 }
 
 function hasOwnText(element: Element): boolean {
@@ -147,11 +167,11 @@ function hasOwnText(element: Element): boolean {
 }
 
 function faceOf(element: Element): PdfFace {
-  const weight = inherited(element, 'font-weight') ?? 'normal';
-  const style = inherited(element, 'font-style') ?? 'normal';
+  const weight = inheritedPresentation(element, 'font-weight') ?? 'normal';
+  const style = inheritedPresentation(element, 'font-style') ?? 'normal';
   const bold =
     weight === 'bold' || weight === 'bolder' || Number(weight) >= 600;
-  const italic = style === 'italic' || style === 'oblique';
+  const italic = style === 'italic' || style.startsWith('oblique');
   if (bold) return italic ? 'bolditalic' : 'bold';
   return italic ? 'italic' : 'normal';
 }
