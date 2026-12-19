@@ -19,6 +19,23 @@ export interface StandInOptions {
    * @default maxRenderbufferSize
    */
   maxTextureSize?: number;
+  /**
+   * The renderer the context names: through `RENDERER`, and through the debug
+   * extension when there is an `unmasked` one.
+   * @default undefined — the canvas has no context to ask
+   */
+  renderer?: StandInRenderer;
+}
+
+/** The renderer a stand-in context names. */
+export interface StandInRenderer {
+  /** What `RENDERER` reports. */
+  named: string;
+  /**
+   * What the debug extension reports.
+   * @default undefined — the context has no such extension
+   */
+  unmasked?: string;
 }
 
 /**
@@ -91,12 +108,14 @@ export function standInPlugin(options: StandInOptions = {}) {
   const maxRenderbufferSize =
     options.maxRenderbufferSize ?? options.maxTextureSize;
   const maxTextureSize = options.maxTextureSize ?? options.maxRenderbufferSize;
+  const gl =
+    options.renderer === undefined ? undefined : standInGl(options.renderer);
   const plugin = {
     helpers: { viewportScreenshot: helper },
     canvas3d:
       maxRenderbufferSize === undefined || maxTextureSize === undefined
         ? undefined
-        : { webgl: { maxRenderbufferSize, maxTextureSize } },
+        : { webgl: { maxRenderbufferSize, maxTextureSize, gl } },
     runTask: (task: { run: () => Promise<unknown> }) => task.run(),
     animationLoop: {
       stop(options: unknown) {
@@ -108,4 +127,23 @@ export function standInPlugin(options: StandInOptions = {}) {
     },
   } as unknown as PluginContext;
   return { plugin, log };
+}
+
+const RENDERER = 0x1f01;
+const UNMASKED_RENDERER = 0x9246;
+
+// A context answering only what is asked of its renderer.
+function standInGl(renderer: StandInRenderer) {
+  const { named, unmasked } = renderer;
+  return {
+    RENDERER,
+    getParameter: (name: number) => {
+      if (name === RENDERER) return named;
+      return name === UNMASKED_RENDERER ? unmasked : null;
+    },
+    getExtension: (name: string) =>
+      name === 'WEBGL_debug_renderer_info' && unmasked !== undefined
+        ? { UNMASKED_RENDERER_WEBGL: UNMASKED_RENDERER }
+        : null,
+  };
 }

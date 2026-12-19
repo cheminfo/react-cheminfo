@@ -4,6 +4,7 @@
  * smaller than on screen, and encoded to travel.
  */
 
+import type { GLRenderingContext } from 'molstar/lib/mol-gl/webgl/compat.js';
 import type { PluginContext } from 'molstar/lib/mol-plugin/context.js';
 import { Task } from 'molstar/lib/mol-task/index.js';
 
@@ -46,8 +47,10 @@ export interface CaptureFigureOptions {
  * at the size that brings that part to `longest`, and only that part is read
  * back and encoded. A large part is made smaller than asked; a small one is
  * made larger, but its frame never past `FIGURE_FRAME_LIMIT` nor what the GPU
- * renders, and a frame asked at that limit or beyond is never enlarged. With
- * `wholeFrame`, nothing is looked for and the whole frame is kept.
+ * renders, and a frame asked at that limit or beyond is never enlarged. Nor is
+ * one painted in software, without a GPU, where a frame of print size takes
+ * minutes. With `wholeFrame`, nothing is looked for and the whole frame is
+ * kept.
  * @param plugin - The molstar context.
  * @param size - The frame asked for, in pixels: the viewer times a scale.
  * @param longest - The longest side the figure is brought to, in pixels.
@@ -113,15 +116,16 @@ export async function captureFigure(
 /**
  * The longest side the whole frame may be enlarged to: `FIGURE_FRAME_LIMIT`,
  * or the largest render buffer or texture the GPU takes when that is smaller.
- * A context giving no usable size never has the frame enlarged; a part larger
- * than the figure's longest side is still made smaller. A plugin with no canvas
- * to ask is held to `FIGURE_FRAME_LIMIT`.
+ * A context giving no usable size, or painted in software, never has the frame
+ * enlarged; a part larger than the figure's longest side is still made
+ * smaller. A plugin with no canvas to ask is held to `FIGURE_FRAME_LIMIT`.
  * @param plugin - The molstar context.
  * @returns The limit, in pixels.
  */
 function frameLimit(plugin: PluginContext): number {
   const webgl = plugin.canvas3d?.webgl;
   if (webgl === undefined) return FIGURE_FRAME_LIMIT;
+  if (paintsInSoftware(webgl.gl)) return 0;
   const limit = Math.min(
     FIGURE_FRAME_LIMIT,
     webgl.maxRenderbufferSize,
@@ -130,6 +134,31 @@ function frameLimit(plugin: PluginContext): number {
   // NaN would carry into every side of the frame, where 0 enlarges nothing.
   return Number.isNaN(limit) ? 0 : limit;
 }
+
+/**
+ * Whether WebGL is painted by the processor rather than a GPU: SwiftShader,
+ * llvmpipe and the other renderers a browser falls back to without one.
+ * Chromium and Safari name the renderer only through the debug extension.
+ * @param gl - The context; none in a stand-in.
+ * @returns Whether the renderer is a software one.
+ */
+function paintsInSoftware(gl: GLRenderingContext | undefined): boolean {
+  if (gl === undefined) return false;
+  const named: unknown = gl.getParameter(gl.RENDERER);
+  if (typeof named === 'string' && named !== MASKED_RENDERER) {
+    return SOFTWARE_RENDERER.test(named);
+  }
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  if (info === null) return false;
+  const unmasked: unknown = gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+  return typeof unmasked === 'string' && SOFTWARE_RENDERER.test(unmasked);
+}
+
+/** The renderer Chromium and Safari report until the extension is asked. */
+const MASKED_RENDERER = 'WebKit WebGL';
+
+const SOFTWARE_RENDERER =
+  /swiftshader|llvmpipe|softpipe|software|basic render driver/i;
 
 function encoded(image: ImageData): string {
   const canvas = document.createElement('canvas');

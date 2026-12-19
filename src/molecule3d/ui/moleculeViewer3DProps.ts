@@ -15,8 +15,8 @@ export interface Molecule3DCapture {
    * of the scene with the molecule, brought to `FIGURE_LONGEST_SIDE` pixels on
    * its longer side as far as its whole frame may be enlarged: to
    * `FIGURE_FRAME_LIMIT` pixels, or to what the GPU renders when that is
-   * less. A frame asked at that size or larger is never enlarged. A molecule
-   * drawn by WebGL has no vector form.
+   * less. A frame asked at that size or larger is never enlarged, nor one
+   * painted in software. A molecule drawn by WebGL has no vector form.
    * @param scale - Multiple of the canvas on screen the frame is asked at,
    * before the figure is brought to `FIGURE_LONGEST_SIDE`.
    * @returns The SVG markup.

@@ -80,9 +80,9 @@ export async function captureMoleculePng(
  * scene with the molecule, brought to `FIGURE_LONGEST_SIDE` pixels on its
  * longer side as far as its whole frame may be enlarged: to
  * `FIGURE_FRAME_LIMIT` pixels, or to what the GPU renders when that is less.
- * A frame asked at that size or larger is never enlarged. It is what a page
- * hands on and what a site saves, so it prints sharp from a small viewer and
- * stays light from a large one.
+ * A frame asked at that size or larger is never enlarged, nor one painted in
+ * software. It is what a page hands on and what a site saves, so it prints
+ * sharp from a small viewer and stays light from a large one.
  * @param viewer - The viewer holding the scene.
  * @param scale - Multiple of the canvas on screen the frame is asked at,
  * before the figure is brought to `FIGURE_LONGEST_SIDE`.
