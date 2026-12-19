@@ -6,12 +6,17 @@
  * one reference.
  */
 
-/** A name as CSL JSON writes it. */
+/**
+ * A name as CSL JSON writes it. Its other parts are kept as they are: the
+ * particles, `non-dropping-particle` (`van der` of `van der Waals`) and
+ * `dropping-particle`, and the `suffix`, `Jr.`.
+ */
 export interface CslName {
   family?: string;
   given?: string;
   /** A name not split in two: an organisation. */
   literal?: string;
+  [part: string]: unknown;
 }
 
 /**
@@ -110,23 +115,31 @@ export function itemVenue(item: CslItem): string {
   // Zotero copies the abbreviation under a name of its own.
   const venue =
     textVariable(item, 'container-title-short') ||
-    stringOf(item.journalAbbreviation) ||
+    textOf(item.journalAbbreviation) ||
     textVariable(item, 'container-title');
   return [venue, item.volume ?? ''].filter(Boolean).join(' ');
 }
 
 /**
- * The year a work was published.
+ * The year a work was published, or, for a dissertation, approved.
  * @param item - The work.
  * @returns The year, or undefined when the work gives none.
  */
 export function itemYear(item: CslItem): number | undefined {
-  const year = Number(firstOf(firstOf(item.issued?.['date-parts'])));
-  if (Number.isInteger(year) && year > 0) return year;
-  const written = /\b(?<year>\d{4})\b/.exec(
-    item.issued?.literal ?? item.issued?.raw ?? '',
-  );
-  return written?.groups ? Number(written.groups.year) : undefined;
+  return yearOf(itemDate(item));
+}
+
+/**
+ * The date a work is dated by: when it was issued, else when it was approved,
+ * the one date doi.org gives a dissertation, whose `issued` is `[[null]]`.
+ * @param item - The work.
+ * @returns The date, as CSL JSON holds it; undefined when the work has none.
+ */
+export function itemDate(item: CslItem): unknown {
+  const { issued, approved } = item;
+  return yearOf(issued) === undefined && yearOf(approved) !== undefined
+    ? approved
+    : issued;
 }
 
 /**
@@ -145,12 +158,33 @@ export function itemSearchText(item: CslItem): string {
     item.title ?? '',
     textVariable(item, 'container-title'),
     textVariable(item, 'container-title-short'),
-    stringOf(item.journalAbbreviation),
+    textOf(item.journalAbbreviation),
     item.DOI ?? '',
-    stringOf(item['citation-key']),
+    textOf(item['citation-key']),
     item.id,
   ];
   return words.join(' ').toLowerCase();
+}
+
+/**
+ * A CSL variable as text: a string as it is, a number written out, and a list
+ * by its first value, as Crossref lists a title.
+ * @param value - The variable.
+ * @returns The text; empty for anything else.
+ */
+export function textOf(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number') return String(value);
+  return Array.isArray(value) ? textOf(firstOf(value)) : '';
+}
+
+/**
+ * A name variable, `author` or `editor`, as a list whatever the JSON held.
+ * @param value - The variable.
+ * @returns Its names; empty for anything but a list.
+ */
+export function namesOf(value: unknown): readonly CslName[] {
+  return Array.isArray(value) ? (value as CslName[]) : [];
 }
 
 /**
@@ -182,11 +216,22 @@ function readCslItem(value: unknown): CslItem | undefined {
  * @returns Its text; empty when the work has none.
  */
 function textVariable(item: CslItem, variable: string): string {
-  return stringOf(item[variable]);
+  return textOf(item[variable]);
 }
 
 function firstOf(value: unknown): unknown {
   return Array.isArray(value) ? (value as unknown[])[0] : undefined;
+}
+
+// The year of a CSL date: its first part, else four digits of its text.
+function yearOf(date: unknown): number | undefined {
+  if (typeof date !== 'object' || date === null) return undefined;
+  const parts = date as CslDate;
+  const year = Number(firstOf(firstOf(parts['date-parts'])));
+  if (Number.isInteger(year) && year > 0) return year;
+  const text = textOf(parts.literal) || textOf(parts.raw);
+  const written = /\b(?<year>\d{4})\b/u.exec(text);
+  return written?.groups ? Number(written.groups.year) : undefined;
 }
 
 function nameOf(name: CslName): string {
@@ -196,13 +241,8 @@ function nameOf(name: CslName): string {
 // A DOI is the same in every library; any other key only in the one that made
 // it.
 function keyOf(record: Record<string, unknown>): string | undefined {
-  const doi = stringOf(record.DOI).trim().toLowerCase();
+  const doi = textOf(record.DOI).trim().toLowerCase();
   if (doi !== '') return `doi:${doi}`;
-  const key = stringOf(record['citation-key']) || stringOf(record.id);
+  const key = textOf(record['citation-key']) || textOf(record.id);
   return key === '' ? undefined : key;
-}
-
-function stringOf(value: unknown): string {
-  if (typeof value === 'string') return value;
-  return typeof value === 'number' ? String(value) : '';
 }

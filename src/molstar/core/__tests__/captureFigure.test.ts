@@ -104,7 +104,7 @@ test('a figure keeps the part holding the molecule, found by a quick render firs
   ]);
 });
 
-test('a frame smaller than the longest side asked for is rendered at its own size, never enlarged', async () => {
+test('a frame smaller than the longest side asked for is rendered larger, so the molecule comes out at that side', async () => {
   const { plugin, log } = standInPlugin();
 
   const figure = await captureFigure(
@@ -116,9 +116,79 @@ test('a frame smaller than the longest side asked for is rendered at its own siz
     },
   );
 
-  expect(figure.width).toBe(150);
-  expect(figure.height).toBe(160);
-  expect(log).toContain('read 300x200 at 75,20 150x160');
+  expect(figure.width).toBe(1800);
+  expect(figure.height).toBe(1920);
+  expect(log).toContain('read 3600x2400 at 900,240 1800x1920');
+});
+
+test('a whole frame smaller than the longest side asked for is rendered larger, background and all', async () => {
+  const { plugin, log } = standInPlugin();
+
+  const figure = await captureFigure(
+    plugin,
+    { width: 300, height: 200 },
+    1920,
+    { wholeFrame: true },
+  );
+
+  expect(figure.width).toBe(1920);
+  expect(figure.height).toBe(1280);
+  expect(log).toContain('read 1920x1280 at 0,0 1920x1280');
+});
+
+test('a GPU that renders less than the limit holds the whole frame to what it renders', async () => {
+  const { plugin, log } = standInPlugin({ maxRenderbufferSize: 2048 });
+
+  const figure = await captureFigure(plugin, { width: 300, height: 200 }, 1920);
+
+  expect(figure.width).toBe(1024);
+  expect(figure.height).toBe(1092);
+  expect(log).toContain('read 2048x1365 at 512,136 1024x1092');
+});
+
+test('a GPU that renders more than the limit, or a viewer that does not say, is held to the limit', async () => {
+  const roomy = standInPlugin({ maxRenderbufferSize: 16_384 });
+  const silent = standInPlugin();
+
+  await captureFigure(roomy.plugin, { width: 300, height: 200 }, 4000);
+  await captureFigure(silent.plugin, { width: 300, height: 200 }, 4000);
+
+  expect(roomy.log).toContain('read 4096x2731 at 1024,273 2048x2185');
+  expect(silent.log).toContain('read 4096x2731 at 1024,273 2048x2185');
+});
+
+test('a GPU holds the whole frame to the smaller of its render buffers and its textures', async () => {
+  const buffers = standInPlugin({
+    maxRenderbufferSize: 2048,
+    maxTextureSize: 16_384,
+  });
+  const textures = standInPlugin({
+    maxRenderbufferSize: 16_384,
+    maxTextureSize: 2048,
+  });
+  const texturesAlone = standInPlugin({ maxTextureSize: 2048 });
+
+  await captureFigure(buffers.plugin, { width: 300, height: 200 }, 1920);
+  await captureFigure(textures.plugin, { width: 300, height: 200 }, 1920);
+  await captureFigure(texturesAlone.plugin, { width: 300, height: 200 }, 1920);
+
+  expect(buffers.log).toContain('read 2048x1365 at 512,136 1024x1092');
+  expect(textures.log).toContain('read 2048x1365 at 512,136 1024x1092');
+  expect(texturesAlone.log).toContain('read 2048x1365 at 512,136 1024x1092');
+});
+
+test('a GPU that gives no usable size never enlarges the frame', async () => {
+  const none = standInPlugin({ maxRenderbufferSize: 0 });
+  const unstated = standInPlugin({ maxRenderbufferSize: Number.NaN });
+
+  await captureFigure(none.plugin, { width: 300, height: 200 }, 1920);
+  await captureFigure(unstated.plugin, { width: 300, height: 200 }, 1920);
+  await captureFigure(none.plugin, { width: 5120, height: 2602 }, 1920);
+
+  expect(none.log).toContain('read 300x200 at 75,20 150x160');
+  expect(unstated.log).toContain('read 300x200 at 75,20 150x160');
+  // A part larger than the side asked for is still made smaller.
+  expect(none.log).toContain('read 3840x1952 at 960,195 1920x1562');
 });
 
 test('a render that fails still gives the viewer back its loop, its sampling and its crop', async () => {

@@ -37,7 +37,7 @@ export class ScenePictures {
   /**
    * Render the part of the frame holding the molecule, as a figure.
    * @param size - The frame asked for, in pixels.
-   * @param longest - The longest side the figure may have, in pixels.
+   * @param longest - The longest side the figure is brought to, in pixels.
    * @returns The figure; `undefined` once the viewer is disposed.
    * @throws {Error} When the plugin has no screenshot helper.
    */

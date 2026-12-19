@@ -3,16 +3,29 @@
  * frames the viewer, or into the file a site saves — and how it is encoded.
  *
  * The viewer fills its pane, so most of what it renders is background. A
- * figure keeps only the part holding the molecule, and keeps it no larger
- * than a slide or a printed page needs: a drawing places it a few centimetres
- * wide, where 1920 pixels is several times print resolution.
+ * figure keeps only the part holding the molecule, and brings it to the size
+ * print needs: 1920 pixels is 300 dpi across the 16 cm of a page's text, and
+ * several times that at the few centimetres a drawing gives it. A part larger
+ * than that is rendered smaller, so the figure stays light. A smaller one — a
+ * molecule in a card, a narrow pane, a framed page — is rendered larger than
+ * on screen, until the whole frame reaches `FIGURE_FRAME_LIMIT` pixels or what
+ * the GPU renders: a molecule filling little of its frame stops short of print
+ * size, and a frame asked at that limit or past it is never enlarged.
  */
 
 import type { ImageSize } from '../../download/core/croppedMarkup.ts';
 import { clamp } from '../../format/core/clamp.ts';
 
-/** The longest side of a figure's image, in pixels. */
+/** The longest side a figure's image is brought to, in pixels. */
 export const FIGURE_LONGEST_SIDE = 1920;
+
+/**
+ * The longest side a figure's whole frame may be enlarged to, in pixels. The
+ * frame is rendered whole, background included, so this is what a small
+ * viewer may cost the GPU; a frame asked at this size or larger is never
+ * enlarged.
+ */
+export const FIGURE_FRAME_LIMIT = 4096;
 
 /**
  * How a figure's image is encoded. A rendered molecule is smooth shading on
@@ -62,23 +75,32 @@ export interface FigureFrame {
 
 /**
  * The frame to render a figure in, so that the part of it holding the molecule
- * comes out no larger than `longest` on its longer side. The frame keeps the
- * viewer's shape, so the molecule is drawn exactly as it stands on screen; it
- * is only ever made smaller than asked, never larger.
+ * comes out `longest` pixels on its longer side, as far as `limit` allows. The
+ * frame keeps the viewer's shape, so the molecule is drawn exactly as it stands
+ * on screen. A part larger than `longest` is made smaller; a smaller one is
+ * made larger, until the whole frame reaches `limit` on its longer side. A
+ * frame asked at `limit` or beyond is never enlarged, and `limit` never makes a
+ * frame smaller.
  * @param size - The frame asked for, in pixels.
  * @param crop - The part holding the molecule, as fractions of the frame. A
  * crop with no area keeps the whole frame.
- * @param longest - The longest side the kept part may have, in pixels.
+ * @param longest - The longest side the kept part is brought to, in pixels.
+ * @param limit - The longest side the whole frame may be enlarged to, in
+ * pixels.
  * @returns The frame and the part of it kept.
+ * @default limit FIGURE_FRAME_LIMIT
  */
 export function figureFrame(
   size: ImageSize,
   crop: RelativeCrop,
   longest: number,
+  limit = FIGURE_FRAME_LIMIT,
 ): FigureFrame {
   const part = hasArea(crop) ? crop : { x: 0, y: 0, width: 1, height: 1 };
   const kept = Math.max(part.width * size.width, part.height * size.height);
-  const factor = Math.min(1, longest / kept);
+  const room = Math.max(1, limit / Math.max(size.width, size.height));
+  // A frame of no pixels is left as asked, rather than scaled by 1 / 0.
+  const factor = kept > 0 ? Math.min(longest / kept, room) : 1;
   const width = Math.max(1, Math.round(size.width * factor));
   const height = Math.max(1, Math.round(size.height * factor));
   const x = clamp(Math.floor(part.x * width), 0, width - 1);

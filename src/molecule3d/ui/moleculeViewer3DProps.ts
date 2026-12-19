@@ -11,11 +11,14 @@ import type { Molecule3DTools } from '../core/tools.ts';
 /** The scene on screen, rendered as a picture on request. */
 export interface Molecule3DCapture {
   /**
-   * Render the scene as a figure: an SVG document holding the part of the
-   * scene with the molecule, at most `FIGURE_LONGEST_SIDE` pixels on its
-   * longer side, as a JPEG. A molecule drawn by WebGL has no vector form.
-   * @param scale - Multiple of the canvas on screen it is rendered at, before
-   * the figure is held to `FIGURE_LONGEST_SIDE`.
+   * Render the scene as a figure: an SVG document holding, as a JPEG, the part
+   * of the scene with the molecule, brought to `FIGURE_LONGEST_SIDE` pixels on
+   * its longer side as far as its whole frame may be enlarged: to
+   * `FIGURE_FRAME_LIMIT` pixels, or to what the GPU renders when that is
+   * less. A frame asked at that size or larger is never enlarged. A molecule
+   * drawn by WebGL has no vector form.
+   * @param scale - Multiple of the canvas on screen the frame is asked at,
+   * before the figure is brought to `FIGURE_LONGEST_SIDE`.
    * @returns The SVG markup.
    */
   svg: (scale: number) => Promise<string>;

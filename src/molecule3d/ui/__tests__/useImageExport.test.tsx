@@ -132,7 +132,7 @@ test('a copy renders the PNG first and the figure after it, never both at once',
   paint?.(PIXEL);
 
   await expect(copied).resolves.toBe('copyUnsupported');
-  expect(asked).toStrictEqual(['image 600x402', 'figure 600x402 at most 1920']);
+  expect(asked).toStrictEqual(['image 600x402', 'figure 600x402 to 1920']);
 });
 
 test('a page handing the picture on gets the figure as an SVG and the picture as a PNG stating its resolution', async () => {
@@ -236,7 +236,7 @@ function standInViewer(): SceneCapture {
       return PIXEL;
     },
     captureFigure: async (size, longest) => {
-      asked.push(`figure ${sizeText(size)} at most ${longest}`);
+      asked.push(`figure ${sizeText(size)} to ${longest}`);
       return { dataUri: PIXEL, width: 1, height: 1 };
     },
     frames: {

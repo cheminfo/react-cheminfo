@@ -50,9 +50,9 @@ test('a dataset is a BibTeX misc entry published by its repository', async () =>
   await expect(
     formatCitation({ ...DATASET, version: '2' }, 'bibtex'),
   ).resolves.toBe(
-    `@misc{Waser2026,
+    String.raw`@misc{Waser2026,
   author = {Waser, J. and Wu, W. and Milzarek, T. M.},
-  title = {Raw data for the article "Accessing CF3-Cyclopropenes"},
+  title = {Raw data for the article \textquotedbl{}{Accessing} {CF3-Cyclopropenes}\textquotedbl{}},
   howpublished = {Zenodo},
   year = {2026},
   version = {2},

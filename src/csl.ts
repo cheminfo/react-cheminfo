@@ -6,9 +6,12 @@
  * it.
  *
  * Its own door because the processor and the styles weigh several hundred
- * kilobytes: they load only when something is formatted.
+ * kilobytes: they load only when something is formatted. The same works are
+ * written as the entries of a `.bib` file without loading the processor.
  */
 
+export type { BibtexEntry, CslBibtexOptions } from './csl/core/cslBibtex.ts';
+export { cslBibtexEntries, formatCslBibtex } from './csl/core/cslBibtex.ts';
 export type { CslDate, CslItem, CslName } from './csl/core/cslItems.ts';
 export {
   itemLabel,

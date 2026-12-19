@@ -67,6 +67,29 @@ test('the BibTeX entry is keyed on the first author and the year', async () => {
   );
 });
 
+test('the BibTeX entry escapes what LaTeX would read as a command', async () => {
+  const article: Reference = {
+    ...PAPER,
+    title: 'Yield of 95% for β-lactams in R&D',
+    journal: 'Food & Function',
+  };
+
+  await expect(formatCitation(article, 'bibtex')).resolves.toBe(
+    String.raw`@article{Vanderveen2015,
+  author = {Vanderveen, J. R. and Patiny, L. and Chalifoux, C. B. and Jessop, M. J. and Jessop, P. G.},
+  title = {Yield of 95\% for \textbeta{}-lactams in {R\&D}},
+  journal = {Food \& Function},
+  year = {2015},
+  volume = {17},
+  number = {12},
+  pages = {5182--5188},
+  publisher = {Royal Society of Chemistry},
+  doi = {10.1039/C5GC01022E},
+  url = {https://doi.org/10.1039/C5GC01022E},
+}`,
+  );
+});
+
 test('the RIS entry lists one AU line per author and ends with ER', async () => {
   const ris = await formatCitation(PAPER, 'ris');
   const lines = ris.split('\n');

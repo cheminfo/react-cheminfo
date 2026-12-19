@@ -2,13 +2,14 @@ import { formatCslEntries } from '../../csl/core/formatCsl.ts';
 import { referenceToCsl } from '../../csl/core/referenceItem.ts';
 
 import { markdownOfHtml } from './citationMarkup.ts';
+import { bibTeXKey, formatBibTeX } from './formatBibtex.ts';
 import type {
   ArticleReference,
   DatasetReference,
   Reference,
   ReferenceAuthor,
 } from './reference.ts';
-import { doiUrl, nameFamilyFirst, pageRange } from './reference.ts';
+import { doiUrl, nameFamilyFirst } from './reference.ts';
 import type { CitationStyleId } from './styles.ts';
 
 /** The formats the reference can be copied in. */
@@ -141,54 +142,6 @@ export async function formatEach(
   }
 }
 
-function formatBibTeX(reference: Reference): string {
-  const fields =
-    reference.kind === 'dataset'
-      ? datasetBibTeXFields(reference)
-      : articleBibTeXFields(reference);
-  const body = fields
-    .map(([name, value]) => `  ${name} = {${value}},`)
-    .join('\n');
-  const type = reference.kind === 'dataset' ? 'misc' : 'article';
-  return `@${type}{${bibTeXKey(reference)},\n${body}\n}`;
-}
-
-function articleBibTeXFields(reference: ArticleReference): Field[] {
-  const { title, journal, year, volume, issue, publisher, doi } = reference;
-  return [
-    ['author', authorList(reference, ' and ')],
-    ['title', title],
-    ['journal', journal],
-    ['year', String(year)],
-    ['volume', volume],
-    ...(issue === undefined ? [] : [['number', issue] as Field]),
-    ['pages', pageRange(reference, '--')],
-    ['publisher', publisher],
-    ['doi', doi],
-    ['url', doiUrl(reference)],
-  ];
-}
-
-/**
- * A dataset as the `@misc` entry every BibTeX style knows, its repository
- * standing as the publisher.
- * @param reference - Dataset to write.
- * @returns The fields of the entry.
- */
-function datasetBibTeXFields(reference: DatasetReference): Field[] {
-  const { title, repository, year, version, doi } = reference;
-  return [
-    ['author', authorList(reference, ' and ')],
-    ['title', title],
-    ['howpublished', repository],
-    ['year', String(year)],
-    ...(version === undefined ? [] : [['version', version] as Field]),
-    ['publisher', repository],
-    ['doi', doi],
-    ['url', doiUrl(reference)],
-  ];
-}
-
 function formatRis(reference: Reference): string {
   const lines =
     reference.kind === 'dataset'
@@ -242,15 +195,5 @@ function risAuthors(authors: readonly ReferenceAuthor[]): Field[] {
   return authors.map((author): Field => ['AU', nameFamilyFirst(author)]);
 }
 
-/** One field of a BibTeX entry, or one tagged line of an RIS record. */
+/** One tagged line of an RIS record. */
 type Field = [name: string, value: string];
-
-function authorList(reference: Reference, separator: string): string {
-  return reference.authors.map(nameFamilyFirst).join(separator);
-}
-
-function bibTeXKey(reference: Reference): string {
-  const first = reference.authors[0];
-  const family = first === undefined ? 'reference' : first.family;
-  return `${family.replaceAll(/[^a-zA-Z]/g, '')}${reference.year}`;
-}

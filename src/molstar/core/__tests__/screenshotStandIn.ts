@@ -8,6 +8,17 @@ export const MOLECULE_CROP = { x: 0.25, y: 0.1, width: 0.5, height: 0.8 };
 export interface StandInOptions {
   /** Whether reading the picture back fails. */
   failRead?: boolean;
+  /**
+   * The largest render buffer the GPU takes, in pixels. Given neither this
+   * nor `maxTextureSize`, the plugin has no canvas to ask.
+   * @default maxTextureSize
+   */
+  maxRenderbufferSize?: number;
+  /**
+   * The largest texture the GPU takes, in pixels.
+   * @default maxRenderbufferSize
+   */
+  maxTextureSize?: number;
 }
 
 /**
@@ -77,8 +88,15 @@ export function standInPlugin(options: StandInOptions = {}) {
       log.push('reset crop');
     },
   };
+  const maxRenderbufferSize =
+    options.maxRenderbufferSize ?? options.maxTextureSize;
+  const maxTextureSize = options.maxTextureSize ?? options.maxRenderbufferSize;
   const plugin = {
     helpers: { viewportScreenshot: helper },
+    canvas3d:
+      maxRenderbufferSize === undefined || maxTextureSize === undefined
+        ? undefined
+        : { webgl: { maxRenderbufferSize, maxTextureSize } },
     runTask: (task: { run: () => Promise<unknown> }) => task.run(),
     animationLoop: {
       stop(options: unknown) {

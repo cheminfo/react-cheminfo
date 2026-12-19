@@ -20,9 +20,9 @@ export interface SceneCapture {
   /** Render the scene at that pixel size, as a `data:` URI. */
   captureImage: (size: ImageSize) => Promise<string | undefined>;
   /**
-   * Render the part of the scene holding the molecule, from a frame of that
-   * pixel size, no larger than `longest` on its longer side, encoded as
-   * `FIGURE_IMAGE_TYPE`.
+   * Render the part of the scene holding the molecule, from a frame asked at
+   * that pixel size, brought to `longest` on its longer side as far as its
+   * whole frame may be enlarged, encoded as `FIGURE_IMAGE_TYPE`.
    */
   captureFigure: (
     size: ImageSize,
@@ -76,13 +76,16 @@ export async function captureMoleculePng(
 }
 
 /**
- * Render the scene as a figure: an SVG holding the part of the scene with the
- * molecule, at most `FIGURE_LONGEST_SIDE` pixels on its longer side, as a
- * JPEG. It is what a page hands on and what a site saves, so it stays light
- * however large the viewer is on screen.
+ * Render the scene as a figure: an SVG holding, as a JPEG, the part of the
+ * scene with the molecule, brought to `FIGURE_LONGEST_SIDE` pixels on its
+ * longer side as far as its whole frame may be enlarged: to
+ * `FIGURE_FRAME_LIMIT` pixels, or to what the GPU renders when that is less.
+ * A frame asked at that size or larger is never enlarged. It is what a page
+ * hands on and what a site saves, so it prints sharp from a small viewer and
+ * stays light from a large one.
  * @param viewer - The viewer holding the scene.
- * @param scale - Multiple of the canvas on screen it is rendered at, before
- * the figure is held to `FIGURE_LONGEST_SIDE`.
+ * @param scale - Multiple of the canvas on screen the frame is asked at,
+ * before the figure is brought to `FIGURE_LONGEST_SIDE`.
  * @param size - Size of the canvas on screen, CSS pixels.
  * @returns The SVG markup.
  * @throws {Error} When the viewer has nothing to render.
