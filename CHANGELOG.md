@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.171.0](https://github.com/cheminfo/react-cheminfo/compare/v0.170.0...v0.171.0) (2026-12-19)
+
+
+### Features
+
+* write LaTeX text and BibTeX entries, and print-sharp 3D figures ([b874ef0](https://github.com/cheminfo/react-cheminfo/commit/b874ef0b79987469d499c0e41434f017a3047f7a))
+
+
+### Bug Fixes
+
+* keep a 3D figure at its frame size where WebGL is painted in software ([d60934d](https://github.com/cheminfo/react-cheminfo/commit/d60934d073669e65ded54e9862e3727b499c6ba0))
+
 ## [0.170.0](https://github.com/cheminfo/react-cheminfo/compare/v0.169.1...v0.170.0) (2026-12-19)
 
 
