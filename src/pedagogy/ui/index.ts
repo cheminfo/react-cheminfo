@@ -77,6 +77,7 @@ export type {
 export { QuestionCard } from './QuestionCard.tsx';
 export { SERIES_COUNTS } from './seriesCounts.ts';
 export { useAttemptRecords } from './useAttemptRecords.ts';
+export { useReportScore } from './useReportScore.ts';
 export type { PracticePageProps } from './PracticePage.tsx';
 export { PracticePage } from './PracticePage.tsx';
 export type { PracticeCheatsheetProps } from './PracticeCheatsheet.tsx';

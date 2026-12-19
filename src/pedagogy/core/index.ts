@@ -93,3 +93,5 @@ export {
 } from './practiceShare.ts';
 export type { ReadOutcome } from './readOutcome.ts';
 export { readOutcome } from './readOutcome.ts';
+export type { ExerciseScore, ScoreMessage } from './score.ts';
+export { SCORE_TYPE, reportScore } from './score.ts';
