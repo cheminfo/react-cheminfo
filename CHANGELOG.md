@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.171.1](https://github.com/cheminfo/react-cheminfo/compare/v0.171.0...v0.171.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* print a figure's labels in its PDF as the page draws them ([0549647](https://github.com/cheminfo/react-cheminfo/commit/054964719902cf773b39b59848ac88b0a33c58e2))
+
 ## [0.171.0](https://github.com/cheminfo/react-cheminfo/compare/v0.170.0...v0.171.0) (2026-12-19)
 
 
