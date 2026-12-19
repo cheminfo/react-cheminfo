@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.170.0](https://github.com/cheminfo/react-cheminfo/compare/v0.169.1...v0.170.0) (2026-12-19)
+
+
+### Features
+
+* hand the answers of an exam exercise to the page around it with useHostedWork ([bb71630](https://github.com/cheminfo/react-cheminfo/commit/bb71630ca6fb31b39294a9611a34e5c17246184a))
+* report the score and the answers of an exercise page with useReportScore ([ff4dedb](https://github.com/cheminfo/react-cheminfo/commit/ff4dedb9cc14bb7220867c89364f9c08d2d4e610))
+
 ## [0.169.1](https://github.com/cheminfo/react-cheminfo/compare/v0.169.0...v0.169.1) (2026-12-17)
 
 
