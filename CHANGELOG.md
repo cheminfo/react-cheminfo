@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.173.0](https://github.com/cheminfo/react-cheminfo/compare/v0.172.0...v0.173.0) (2026-12-20)
+
+
+### Features
+
+* write figure PDFs without their source, hidden pictures or glyph names ([#199](https://github.com/cheminfo/react-cheminfo/issues/199)) ([987e774](https://github.com/cheminfo/react-cheminfo/commit/987e77481c1712652b75a26d87833dbd0da5165c))
+
 ## [0.172.0](https://github.com/cheminfo/react-cheminfo/compare/v0.171.2...v0.172.0) (2026-12-20)
 
 
