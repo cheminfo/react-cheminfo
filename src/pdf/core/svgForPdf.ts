@@ -10,6 +10,8 @@
  *   between the length and the text's width over the gaps between its
  *   characters, of which one character has none, and writes `Infinity` into
  *   the page, which is no PDF number. One glyph keeps its own width instead.
+ * - A picture nobody sees, such as every frame but one of a moving figure:
+ *   svg2pdf.js writes the whole of it into the file and draws it invisible.
  */
 
 import {
@@ -23,8 +25,34 @@ import {
  * @param root - The SVG, parsed; changed in place.
  */
 export function prepareSvgForPdf(root: Element): void {
+  dropUnseenPictures(root);
   paintStrokesFirst(root);
   dropSingleCharacterLengths(root);
+}
+
+/**
+ * Take out every picture whose opacity, or that of a group around it, is
+ * zero. Its opacity may come from the figure's own stylesheet, so a copy is
+ * read in the page, in a shadow root its rules do not leave. A picture with an
+ * id stays, since something may refer to it.
+ * @param root - The SVG, parsed; changed in place.
+ */
+export function dropUnseenPictures(root: Element): void {
+  const pictures = root.querySelectorAll('image');
+  if (pictures.length === 0) return;
+  const copy = document.importNode(root, true);
+  const host = document.createElement('div');
+  host.style.display = 'none';
+  host.attachShadow({ mode: 'open' }).append(copy);
+  document.body.append(host);
+  const copies = copy.querySelectorAll('image');
+  for (let index = 0; index < pictures.length; index++) {
+    const picture = pictures[index] as Element;
+    if (picture.id === '' && isUnseen(copies[index] as Element)) {
+      picture.remove();
+    }
+  }
+  host.remove();
 }
 
 /**
@@ -74,6 +102,16 @@ const PAINTED = new Set([
 const MARKED = new Set(['path', 'polygon', 'polyline']);
 const MARKERS = ['marker-start', 'marker-mid', 'marker-end'];
 const DEFAULT_ORDER = ['fill', 'stroke', 'markers'];
+
+// Whether an element in the page, or one around it, is wholly transparent.
+function isUnseen(element: Element): boolean {
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    if (Number.parseFloat(globalThis.getComputedStyle(node).opacity) === 0) {
+      return true;
+    }
+  }
+  return false;
+}
 
 // Whether the element paints a stroke and a fill, the stroke first. A paint
 // order lists some of the three, and the rest follow in their usual order.

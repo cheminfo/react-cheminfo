@@ -68,6 +68,19 @@ test('a figure PDF names its title and creator and carries its SVG', async () =>
   await expect(isSplitPdf(pdf)).resolves.toBe(false);
 });
 
+test('a PDF asked to carry nothing only shows the figure', async () => {
+  const pdf = await writeFigurePdf(FIGURE, {
+    title: 'Reflux',
+    creator: 'write.cheminfo.org',
+  });
+  const bytes = await pdf.arrayBuffer();
+  const document = await PDFDocument.load(bytes, { updateMetadata: false });
+
+  expect(document.getTitle()).toBe('Reflux');
+  expect(document.catalog.has(PDFName.of('Names'))).toBe(false);
+  await expect(readPdfAttachment(bytes, () => true)).resolves.toBeUndefined();
+});
+
 test('a figure split by page is a page per sheet, and says so', async () => {
   const pdf = await writeFigurePdf(FIGURE, {
     title: 'Two sheets',
