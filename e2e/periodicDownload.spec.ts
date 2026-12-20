@@ -38,6 +38,10 @@ test('the table is saved as an SVG holding every cell, its strips and its key', 
   expect(file).toContain('>3.44</text>');
   expect(file).toContain('>18</text>');
   expect(file).toContain('>Halogen</text>');
+  // The line the f block goes back in at, and its arrowhead, over the cells.
+  const lastCell = file.lastIndexOf('>Yb</text>');
+  expect(file.indexOf('fill="rgb(91, 104, 117)"/>')).toBeGreaterThan(lastCell);
+  expect(file.indexOf('<path d="M5 0 10 8H0Z"')).toBeGreaterThan(lastCell);
   // The tokens are written out, since the file has left the site.
   expect(file).not.toContain('var(--');
   // The corner and the glyph are controls, and stay behind.
