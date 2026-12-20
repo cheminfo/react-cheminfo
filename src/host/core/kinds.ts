@@ -4,7 +4,8 @@
  * name, a JSON Schema, and ajv.
  *
  * The names are pipeline's (`chem.molfile.2d`, `chem.ocl.id`…), plus
- * `chem.smiles`, which pipeline lists among its future schemas, the infrared
+ * `chem.smiles`, which pipeline lists among its future schemas, `chem.mf`,
+ * the molecular formula SciPeaks sends with a sample's structure, the infrared
  * kinds of `./irKinds.ts`, the Raman ones of `./ramanKinds.ts`, the UV-vis
  * ones of `./uvKinds.ts` and the mass
  * spectrometry ones of `./msKinds.ts`, the reaction of `./reactionKinds.ts`,
@@ -65,11 +66,17 @@ export interface SmilesValue {
   smiles: string;
 }
 
+/** A molecular formula, as written: `C8H10`, `C6H12O6.H2O`. */
+export interface MfValue {
+  mf: string;
+}
+
 /** A value that passed its kind's schema, tagged with that kind. */
 export type CheckedValue =
   | { kind: 'chem.molfile'; value: MolfileValue }
   | { kind: 'chem.ocl.id'; value: OclIdValue }
   | { kind: 'chem.smiles'; value: SmilesValue }
+  | { kind: 'chem.mf'; value: MfValue }
   | { kind: 'chem.rxn'; value: RxnValue }
   | { kind: 'chem.peptide'; value: PeptideValue }
   | { kind: 'spectra.ir.jdx'; value: IrJdxValue }
@@ -189,6 +196,13 @@ const SMILES_SCHEMA: JSONSchemaType<SmilesValue> = {
   additionalProperties: false,
 };
 
+const MF_SCHEMA: JSONSchemaType<MfValue> = {
+  type: 'object',
+  properties: { mf: { type: 'string' } },
+  required: ['mf'],
+  additionalProperties: false,
+};
+
 // `removeAdditional` strips what `additionalProperties: false` would refuse;
 // a table's cell is a string, a number or null, which is a union of types.
 const ajv = new Ajv({ removeAdditional: true, allowUnionTypes: true });
@@ -198,6 +212,7 @@ const VALIDATORS: { [K in KnownKind]: ValidateFunction<ValueOf<K>> } = {
   'chem.molfile': ajv.compile(MOLFILE_SCHEMA),
   'chem.ocl.id': ajv.compile(OCL_ID_SCHEMA),
   'chem.smiles': ajv.compile(SMILES_SCHEMA),
+  'chem.mf': ajv.compile(MF_SCHEMA),
   'chem.rxn': ajv.compile<RxnValue>(RXN_SCHEMA),
   'chem.peptide': ajv.compile<PeptideValue>(PEPTIDE_SCHEMA),
   // Written as plain schemas rather than `JSONSchemaType`, which would demand

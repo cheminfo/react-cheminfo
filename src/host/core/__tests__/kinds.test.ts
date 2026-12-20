@@ -24,9 +24,23 @@ test('only the kinds this site reads are known', () => {
   expect(isKnownKind('chem.ocl.id')).toBe(true);
   expect(isKnownKind('chem.smiles')).toBe(true);
   expect(isKnownKind('chem.rxn')).toBe(true);
-  expect(isKnownKind('chem.mf')).toBe(false);
+  expect(isKnownKind('chem.mf')).toBe(true);
+  expect(isKnownKind('chem.inchi')).toBe(false);
   expect(isKnownKind('chem.molfile.2d')).toBe(false);
   expect(isKnownKind('toString')).toBe(false);
+});
+
+test('a formula comes back as written, and a formula with no mf is refused', () => {
+  expect(
+    checkValue('chem.mf', { mf: 'C6H12O6.H2O', em: 198.07 }),
+  ).toStrictEqual({
+    valid: true,
+    checked: { kind: 'chem.mf', value: { mf: 'C6H12O6.H2O' } },
+  });
+  expect(checkValue('chem.mf', { formula: 'C8H10' })).toStrictEqual({
+    valid: false,
+    errors: ["/: must have required property 'mf'"],
+  });
 });
 
 test('a valid value comes back tagged, stripped of what its kind does not name', () => {

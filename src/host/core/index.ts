@@ -31,7 +31,7 @@ export { addedStructureOutputs } from './addedStructure.ts';
 export type { HostSettings } from './hostSettings.ts';
 export { OUTPUT_DELAY } from './hostOutputs.ts';
 export type { StructureValue } from './hostStructure.ts';
-export { STRUCTURE_KINDS } from './hostStructure.ts';
+export { STRUCTURE_KINDS, isStructureValue } from './hostStructure.ts';
 export type { BandStrength } from './bandStrength.ts';
 export { BAND_STRENGTHS, BAND_STRENGTH_SCHEMA } from './bandStrength.ts';
 export type {
@@ -49,6 +49,7 @@ export type {
   CheckedOf,
   CheckedValue,
   KnownKind,
+  MfValue,
   MolfileValue,
   OclIdValue,
   SmilesValue,
