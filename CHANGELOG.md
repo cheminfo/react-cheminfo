@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.174.0](https://github.com/cheminfo/react-cheminfo/compare/v0.173.0...v0.174.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* `INNER_TRANSITION_MARKERS`, `InnerTransitionMarker` and `TableGeometry.markers` give way to `INNER_TRANSITION_INSERTION`, `InnerTransitionInsertion` and `TableGeometry.insertion`; Lu and Lr have `group: 3`.
+
+### Features
+
+* offer a band down group 3 as the other mark of where the f block goes in ([7729f69](https://github.com/cheminfo/react-cheminfo/commit/7729f69eea928b380734b997947b05153a1fa71f))
+* put Lu and Lr in group 3 and mark where the f block goes in ([347e7fe](https://github.com/cheminfo/react-cheminfo/commit/347e7fe1d4545658b34b42d0cc432508ca03e1d4))
+
+
+### Bug Fixes
+
+* draw the labels of the crystal viewer on their card, in bold ([d0b4d97](https://github.com/cheminfo/react-cheminfo/commit/d0b4d97d4afcebe728777d972821d705e8adf9fe))
+* keep the arrowhead of the f block line in a saved periodic table ([32102ef](https://github.com/cheminfo/react-cheminfo/commit/32102efdb2b15adc46d48abc3f9b84a5a0f0b9e7))
+
 ## [0.173.0](https://github.com/cheminfo/react-cheminfo/compare/v0.172.0...v0.173.0) (2026-12-20)
 
 
