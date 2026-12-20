@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { expect, test } from 'vitest';
 
-import { dropSingleCharacterLengths, paintStrokesFirst } from '../svgForPdf.ts';
+import {
+  dropSingleCharacterLengths,
+  dropUnseenPictures,
+  paintStrokesFirst,
+} from '../svgForPdf.ts';
 
 const SVG = 'xmlns="http://www.w3.org/2000/svg"';
 
@@ -91,4 +95,26 @@ test('a single character keeps its own width, a longer text its length', () => {
       '<text> H </text>' +
       '</svg>',
   );
+});
+
+test('a picture nobody sees is left out, unless something may refer to it', () => {
+  const root = parsed(
+    `<svg ${SVG}>` +
+      '<image class="under" style="opacity: 0" href="a.png"/>' +
+      '<g style="opacity: 0"><image class="grouped" href="b.png"/></g>' +
+      '<image id="shared" style="opacity: 0" href="c.png"/>' +
+      '<image class="faint" style="opacity: 0.1" href="d.png"/>' +
+      '<image class="shown" href="e.png"/>' +
+      '</svg>',
+  );
+
+  dropUnseenPictures(root);
+
+  const kept: Array<string | null> = [];
+  for (const image of root.querySelectorAll('image')) {
+    kept.push(image.getAttribute('href'));
+  }
+
+  expect(kept).toStrictEqual(['c.png', 'd.png', 'e.png']);
+  expect(document.body.childElementCount).toBe(0);
 });

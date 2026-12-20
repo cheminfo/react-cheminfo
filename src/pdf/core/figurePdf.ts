@@ -25,8 +25,11 @@ export interface FigurePdfOptions {
   title: string;
   /** The program named as the PDF's creator, such as `draw.cheminfo.org`. */
   creator: string;
-  /** The SVG attached whole, which the site opens again. */
-  attachment: {
+  /**
+   * How the SVG is attached, whole, so the site opens it again.
+   * @default undefined — it is not, for a reader that only shows the figure
+   */
+  attachment?: {
     /**
      * What a PDF reader says the attachment is, such as `The drawing, which
      * draw.cheminfo.org opens again`.
@@ -47,8 +50,9 @@ export interface FigurePdfOptions {
 }
 
 /**
- * Write a figure's SVG as a PDF that carries it.
- * @param svg - The site's own SVG of the figure, attached to the PDF.
+ * Write a figure's SVG as a PDF, which carries it when an attachment is asked
+ * for.
+ * @param svg - The site's own SVG of the figure.
  * @param options - See {@link FigurePdfOptions}.
  * @returns The PDF.
  */
@@ -100,15 +104,17 @@ export async function writeFigurePdf(
   document.setTitle(title);
   document.setCreator(creator);
   if (pages) document.setKeywords([SPLIT_PDF_KEYWORD]);
-  await document.attach(
-    new TextEncoder().encode(svg),
-    attachment.name ?? PDF_ATTACHMENT,
-    {
-      mimeType: 'image/svg+xml',
-      description: attachment.description,
-      afRelationship: AFRelationship.Source,
-    },
-  );
+  if (attachment) {
+    await document.attach(
+      new TextEncoder().encode(svg),
+      attachment.name ?? PDF_ATTACHMENT,
+      {
+        mimeType: 'image/svg+xml',
+        description: attachment.description,
+        afRelationship: AFRelationship.Source,
+      },
+    );
+  }
   const bytes = await document.save();
   return new Blob([bytes as Uint8Array<ArrayBuffer>], {
     type: 'application/pdf',

@@ -9,7 +9,9 @@
  * its text, then lands where the PDF draws it.
  *
  * The faces ship in the package's `assets/fonts`, under the SIL Open Font
- * License beside them, and are fetched only when a PDF is written.
+ * License beside them, and are fetched only when a PDF is written. Their `post`
+ * table is the short one, naming no glyph: jsPDF copies that table whole into
+ * every PDF, and the names alone weighed half of each face there.
  */
 
 import type { jsPDF } from 'jspdf';

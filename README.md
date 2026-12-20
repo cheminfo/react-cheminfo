@@ -61,7 +61,7 @@ only when it drags a heavy dependency behind it.
 | `react-cheminfo/storage`                   | work kept in the browser, workspaces, documents                                      | React on the backup menu; idb, @zip.js/zip.js                                                                        |
 | `react-cheminfo/drawing`                   | the drawing editors' plane, pages, captions, pickers                                 | mf-parser; React and Blueprint on the components                                                                     |
 | `react-cheminfo/caption-editor`            | the box a drawing's caption is typed in, and its toolbar                             | prosemirror; React and Blueprint                                                                                     |
-| `react-cheminfo/pdf`                       | a figure written as a PDF that opens again, and read back                            | nothing on import; jspdf, svg2pdf.js and pdf-lib, optional peers, and the Arimo faces (1.9 MB) once a PDF is written |
+| `react-cheminfo/pdf`                       | a figure written as a PDF that opens again, and read back                            | nothing on import; jspdf, svg2pdf.js and pdf-lib, optional peers, and the Arimo faces (1.8 MB) once a PDF is written |
 | `react-cheminfo/styles/chrome.css`         | the shared tokens and site-header stylesheet                                         | nothing                                                                                                              |
 | `react-cheminfo/styles/page.css`           | the grey page behind the content, white paper in print                               | nothing                                                                                                              |
 | `react-cheminfo/styles/slides.css`         | the deck stylesheet, themed on the site's colours                                    | nothing                                                                                                              |
@@ -2911,7 +2911,8 @@ The keys typed before it has arrived are kept as a `TypedAhead`, written with
 made: `writeFigurePdf(svg, { title, creator, attachment: { description } })`
 draws the site's own SVG in vectors, on a page its size or one per sheet
 (`pages`), and attaches it whole; `readPdfAttachment(bytes, isOwn)` reads it
-back. jsPDF, svg2pdf.js and pdf-lib are optional peers a site installs when it
+back. Without an `attachment` the PDF only shows the figure, and weighs less.
+jsPDF, svg2pdf.js and pdf-lib are optional peers a site installs when it
 writes PDFs, loaded only then; the Arimo faces the labels are set in ship in
 `assets/fonts`, under the SIL Open Font License beside them, and are fetched
 only for the faces a figure uses.
