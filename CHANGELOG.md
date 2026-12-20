@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.175.0](https://github.com/cheminfo/react-cheminfo/compare/v0.174.0...v0.175.0) (2026-12-20)
+
+
+### Features
+
+* accept a molecular formula from a host, as the chem.mf kind ([fc4affe](https://github.com/cheminfo/react-cheminfo/commit/fc4affe3c292929b37d3b36d3028d30957129e10))
+* read molecules from Excel, SDF and delimited text files ([5ad4f77](https://github.com/cheminfo/react-cheminfo/commit/5ad4f77961f04a996aa20716a76199c422659fbd))
+
+
+### Bug Fixes
+
+* fit a first structure again when the toolbar makes the editor taller ([9790696](https://github.com/cheminfo/react-cheminfo/commit/97906965de1cc9481bd883e5212e368c49869b46))
+
 ## [0.174.0](https://github.com/cheminfo/react-cheminfo/compare/v0.173.0...v0.174.0) (2026-12-20)
 
 
