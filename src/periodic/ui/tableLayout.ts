@@ -109,9 +109,12 @@ export function rootStyleFor(geometry: TableGeometry): CSSProperties {
   return style;
 }
 
+/** The gap between two cells, in pixels: not a share of anything. */
+export const GRID_GAP = 2;
+
 const baseGridStyle = {
   display: 'grid',
-  gap: 2,
+  gap: GRID_GAP,
   minWidth: MIN_WIDTH,
   width: '100%',
 } as const satisfies CSSProperties;

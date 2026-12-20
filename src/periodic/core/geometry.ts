@@ -1,10 +1,12 @@
 /**
  * The shape of the table, in its two forms.
  *
- * Eighteen columns is the table as IUPAC prints it: the lanthanoids and the
- * actinoids lifted out of periods 6 and 7 onto two rows underneath, so the
- * main block fits a page. The grid is then 18 columns by 10 rows — seven
- * periods, a blank spacer, and the two inner-transition rows.
+ * Eighteen columns is the table as IUPAC prints it: the f block lifted out of
+ * periods 6 and 7 onto two rows underneath, so the main block fits a page,
+ * with lutetium and lawrencium left in group 3 under yttrium. The grid is then
+ * 18 columns by 10 rows — seven periods, a blank spacer, and the two
+ * inner-transition rows. A line in the gutter between groups 2 and 3 says
+ * where the two rows go back in.
  *
  * Thirty-two columns sets the two series back in their periods, between groups
  * 2 and 3, so every period reads in atomic-number order and the f block stands
@@ -18,7 +20,7 @@
  * module needs to know that.
  */
 
-import type { ElementBlock, ElementCategory } from './elements.ts';
+import type { ElementBlock } from './elements.ts';
 
 /** How many columns the table is drawn in. */
 export type TableColumns = 18 | 32;
@@ -43,14 +45,23 @@ export interface GridBlock {
   rowSpan: number;
 }
 
-/** The cell an inner-transition series was lifted out of, and what it reads. */
-export interface InnerTransitionMarker {
-  /** The cell in the main block. */
-  cell: GridCell;
-  /** The atomic numbers of the series, e.g. `57–71`. */
-  label: string;
-  /** The family of the series. */
-  category: ElementCategory;
+/**
+ * Where the f block goes back into the main block of an 18-column table, and
+ * the rows it was lifted out onto.
+ */
+export interface InnerTransitionInsertion {
+  /**
+   * The column whose left edge the f block goes in at: group 3's, between
+   * barium and lutetium, radium and lawrencium. The lifted-out rows start in
+   * the same column, so one vertical line joins the two.
+   */
+  column: number;
+  /** First row of the main block it goes into: period 6. */
+  row: number;
+  /** How many rows it goes into: periods 6 and 7. */
+  rowSpan: number;
+  /** First of the rows the series are drawn on. */
+  seriesRow: number;
 }
 
 /** Where one block is named, in cells no element occupies. */
@@ -91,8 +102,11 @@ export interface TableGeometry {
    * covering an element.
    */
   emptyBlock: GridBlock;
-  /** The cells the two series were lifted out of; none when nothing was. */
-  markers: readonly InnerTransitionMarker[];
+  /**
+   * Where the f block was lifted out of, and onto; `null` when it stands in
+   * its periods.
+   */
+  insertion: InnerTransitionInsertion | null;
   /** The rows that hold the two series; none when they are in their periods. */
   innerTransitionRows: readonly InnerTransitionRow[];
   /**
@@ -124,17 +138,18 @@ export const EMPTY_BLOCK: GridBlock = {
 };
 
 /**
- * The two cells of the 18-column table the lanthanoids and the actinoids were
- * lifted out of.
+ * Where the f block of the 18-column table goes back in: at the left edge of
+ * group 3 in periods 6 and 7, and drawn from the same column on rows 9 and 10.
  *
- * Without them the main block has a hole in it and the two rows underneath
- * belong nowhere; with them the reader can see where each series was taken
- * from.
+ * Without it the two rows underneath belong nowhere, and a reader takes
+ * barium and lutetium for neighbours.
  */
-export const INNER_TRANSITION_MARKERS: readonly InnerTransitionMarker[] = [
-  { cell: { column: 3, row: 6 }, label: '57–71', category: 'lanthanoid' },
-  { cell: { column: 3, row: 7 }, label: '89–103', category: 'actinoid' },
-];
+export const INNER_TRANSITION_INSERTION: InnerTransitionInsertion = {
+  column: 3,
+  row: 6,
+  rowSpan: 2,
+  seriesRow: 9,
+};
 
 /**
  * Where each block of the 18-column table is named: s, d and p along the
@@ -167,7 +182,7 @@ const STANDARD: TableGeometry = {
   innerTransitionRow: 9,
   innerTransitionColumn: 3,
   emptyBlock: EMPTY_BLOCK,
-  markers: INNER_TRANSITION_MARKERS,
+  insertion: INNER_TRANSITION_INSERTION,
   innerTransitionRows: INNER_TRANSITION_ROWS,
   blockLabels: BLOCK_LABELS,
 };
@@ -181,7 +196,7 @@ const WIDE: TableGeometry = {
   innerTransitionRow: 6,
   innerTransitionColumn: 3,
   emptyBlock: { column: 3, row: 1, columnSpan: 24, rowSpan: 3 },
-  markers: [],
+  insertion: null,
   innerTransitionRows: [],
   blockLabels: [
     { block: 's', cell: { column: 1, row: 8 }, columnSpan: 2, rowSpan: 1 },

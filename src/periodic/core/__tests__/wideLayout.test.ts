@@ -12,7 +12,7 @@ test('the 18-column table is the default, and the 32-column one has no lifted ro
   expect(tableGeometry().rows).toBe(10);
   expect(WIDE.columns).toBe(32);
   expect(WIDE.rows).toBe(7);
-  expect(WIDE.markers).toStrictEqual([]);
+  expect(WIDE.insertion).toBeNull();
   expect(WIDE.innerTransitionRows).toStrictEqual([]);
 });
 
@@ -113,9 +113,9 @@ test('the arrow keys walk the 32-column grid', () => {
 });
 
 test('the two forms keep their own walk', () => {
-  expect(elementByArrowKey('ArrowRight', 'Ba')?.symbol).toBe('Hf');
+  expect(elementByArrowKey('ArrowRight', 'Ba')?.symbol).toBe('Lu');
   expect(elementByArrowKey('ArrowRight', 'Ba', 32)?.symbol).toBe('La');
-  expect(elementByArrowKey('ArrowRight', 'Ba')?.symbol).toBe('Hf');
+  expect(elementByArrowKey('ArrowRight', 'Ba')?.symbol).toBe('Lu');
 });
 
 function at(symbol: string): PeriodicElement {

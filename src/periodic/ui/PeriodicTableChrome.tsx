@@ -1,18 +1,15 @@
 /**
- * The furniture around the cells: the group and period strips, and the two
- * markers the inner-transition series were lifted out of.
+ * The furniture around the cells: the group and period strips.
  */
 
-import type { CSSProperties, MouseEvent, ReactElement } from 'react';
+import type { MouseEvent, ReactElement } from 'react';
 
 import { useChromeT } from '../../i18n/ui/useT.ts';
-import { TOKEN } from '../../tokens/core/familyTokens.ts';
-import type { InnerTransitionMarker, TableGeometry } from '../core/geometry.ts';
+import type { TableGeometry } from '../core/geometry.ts';
 import type { ElementRange } from '../core/layout.ts';
 
 import { SelectAllCorner } from './SelectAllCorner.tsx';
 import { headerButtonStyle, headerStyle } from './headerStyles.ts';
-import { ofWidth } from './unit.ts';
 
 /** What {@link HeaderStrips} needs. */
 interface HeaderStripsProps {
@@ -116,42 +113,6 @@ export function HeaderStrips(props: HeaderStripsProps): ReactElement {
   );
 }
 
-/** What {@link InnerTransitionMarkers} needs. */
-interface InnerTransitionMarkersProps {
-  /** The cells the series were lifted out of. */
-  markers: readonly InnerTransitionMarker[];
-  /** 1 when the table draws its header strips, 0 otherwise. */
-  offset: number;
-}
-
-/**
- * The two cells the lanthanoids and the actinoids were lifted out of.
- * @param props - See {@link InnerTransitionMarkersProps}.
- * @returns The markers, placed on the grid.
- */
-export function InnerTransitionMarkers(
-  props: InnerTransitionMarkersProps,
-): ReactElement {
-  const { markers, offset } = props;
-  return (
-    <>
-      {markers.map(({ cell, label, category }) => (
-        <div
-          key={category}
-          aria-hidden="true"
-          style={{
-            ...markerStyle,
-            gridColumn: cell.column + offset,
-            gridRow: cell.row + offset,
-          }}
-        >
-          {label}
-        </div>
-      ))}
-    </>
-  );
-}
-
 interface HeaderCellProps {
   label: string;
   title: string;
@@ -187,13 +148,3 @@ function HeaderCell(props: HeaderCellProps): ReactElement {
     </button>
   );
 }
-
-const markerStyle = {
-  alignItems: 'center',
-  border: `1px dashed ${TOKEN.borderStrong}`,
-  borderRadius: 3,
-  color: TOKEN.textMuted,
-  display: 'flex',
-  fontSize: `max(0.4rem, ${ofWidth(1.15)})`,
-  justifyContent: 'center',
-} as const satisfies CSSProperties;

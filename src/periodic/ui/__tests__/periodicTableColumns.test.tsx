@@ -17,15 +17,16 @@ test('a 32-column table sets the two series in their periods', () => {
   expect(cellStyle(html, 'Lu')).toContain('grid-column:18;grid-row:7');
   expect(cellStyle(html, 'Og')).toContain('grid-column:33;grid-row:8');
   expect(html).toContain('repeat(32, minmax(0, 1fr))');
-  expect(html).not.toContain('57–71');
+  expect(html).not.toContain('f-block-insertion');
 });
 
 test('the 18-column table is the one drawn by default', () => {
   const html = renderToStaticMarkup(<PeriodicTable headers />);
 
   expect(cellStyle(html, 'La')).toContain('grid-column:4;grid-row:10');
+  expect(cellStyle(html, 'Lu')).toContain('grid-column:4;grid-row:7');
   expect(html).toContain('repeat(18, minmax(0, 1fr))');
-  expect(html).toContain('57–71');
+  expect(html).toContain('f-block-insertion');
 });
 
 test('the group numbers skip the fourteen columns of the f block', () => {
