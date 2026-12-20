@@ -15,6 +15,7 @@ import type { NewGraphic } from './graphics.ts';
 import { strokeCorners } from './strokeCorners.ts';
 import {
   closedRun,
+  densifiedSamples,
   meanNear,
   runLength,
   sampleSpan,
@@ -34,8 +35,9 @@ export interface StrokeFitOptions {
   tolerance?: number;
   /**
    * The least turn kept as a corner rather than smoothed into a bend, in
-   * degrees.
-   * @default 60
+   * degrees: each corner of a ring of seven drawn by hand turns by 51, and a
+   * zigzag chain by 60 at each atom.
+   * @default 45
    */
   cornerAngle?: number;
 }
@@ -61,8 +63,13 @@ export function fitStroke(
   samples: readonly Point[],
   options: StrokeFitOptions = {},
 ): FittedStroke | undefined {
-  const { tolerance = 1, cornerAngle = 60 } = options;
-  const kept = smoothedSamples(thinnedSamples(samples, tolerance / 2));
+  const { tolerance = 1, cornerAngle = 45 } = options;
+  // Eased once they lie evenly, half a tolerance apart, so a corner is moved
+  // alike whatever the spacing of the samples the device reported.
+  const step = tolerance / 2;
+  const kept = smoothedSamples(
+    densifiedSamples(thinnedSamples(samples, step), step),
+  );
   if (kept.length < 2 || sampleSpan(kept) < 2 * tolerance) return undefined;
   const loop = closedRun(kept, tolerance);
   const run = loop ?? kept;

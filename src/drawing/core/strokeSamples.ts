@@ -1,15 +1,24 @@
 /**
  * The samples of a stroke drawn by hand, read before it is fitted: the
- * jitter of a pointer that barely moved dropped, and a stroke that came back
- * to where it started closed there.
+ * jitter of a pointer that barely moved dropped, samples reported far apart
+ * filled in, and a stroke that came back to where it started closed there.
  */
 
 import { distance } from './geometry.ts';
 import type { Point } from './types.ts';
 
 /**
+ * The most samples a stroke is filled in to, so a stroke of any length is
+ * fitted in a time that does not grow with it.
+ */
+const MAX_SAMPLES = 4096;
+
+/**
  * The samples with those closer than a step to the last one kept dropped:
- * the jitter of a pointer that barely moved.
+ * the jitter of a pointer that barely moved. Where the stroke turned back
+ * within the step, as at the tip of a hairpin, the sample it turned back at
+ * is kept, so a pointer reporting densely keeps the tip that one reporting
+ * sparsely does.
  * @param samples - Where the pointer went, in order.
  * @param step - The least distance between two samples kept.
  * @returns The samples kept, the last one always among them.
@@ -19,16 +28,79 @@ export function thinnedSamples(
   step: number,
 ): Point[] {
   const kept: Point[] = [];
+  // Within a step of the last sample kept: the farthest the stroke went from
+  // it before it came back toward it, if it did.
+  let tip: Point | undefined;
+  let tipAway = 0;
+  let turnedBack = false;
   for (let index = 0; index < samples.length; index++) {
     const sample = samples[index] as Point;
     const previous = kept.at(-1);
-    if (previous === undefined || distance(previous, sample) >= step) {
+    const away = previous === undefined ? Infinity : distance(previous, sample);
+    if (away >= step) {
+      // Leaving the step farther from the tip than from the last sample kept,
+      // the stroke went back the way it came.
+      if (
+        tip !== undefined &&
+        turnedBack &&
+        tipAway >= step / 2 &&
+        distance(tip, sample) > away
+      ) {
+        kept.push(tip);
+      }
       kept.push(sample);
+      tip = undefined;
+      tipAway = 0;
+      turnedBack = false;
     } else if (index === samples.length - 1 && kept.length > 1) {
       kept[kept.length - 1] = sample;
+    } else if (!turnedBack) {
+      if (away >= tipAway) {
+        tip = sample;
+        tipAway = away;
+      } else {
+        turnedBack = true;
+      }
     }
   }
   return kept;
+}
+
+/**
+ * The samples with those far apart filled in, evenly, so that two consecutive
+ * samples lie about a step apart whatever the device reported: easing then
+ * moves a corner by as little for a pen or a mouse reporting every few pixels
+ * as for one reporting every pixel. Samples less than a step and a half apart
+ * are left as they are. A stroke too long to fill in at the step is filled in
+ * more sparsely, to {@link MAX_SAMPLES} samples; one whose length is not a
+ * finite number is left as it is.
+ * @param samples - The samples, in order.
+ * @param step - The distance aimed at between two consecutive samples.
+ * @returns The samples, those given among them, in order.
+ */
+export function densifiedSamples(
+  samples: readonly Point[],
+  step: number,
+): Point[] {
+  const length = runLength(samples);
+  if (!Number.isFinite(length) || !(step > 0)) return [...samples];
+  const spacing = Math.max(step, length / MAX_SAMPLES);
+  const filled: Point[] = [];
+  for (let index = 0; index < samples.length; index++) {
+    const sample = samples[index] as Point;
+    const previous = samples[index - 1];
+    if (previous !== undefined) {
+      const parts = Math.round(distance(previous, sample) / spacing);
+      for (let part = 1; part < parts; part++) {
+        filled.push({
+          x: previous.x + ((sample.x - previous.x) * part) / parts,
+          y: previous.y + ((sample.y - previous.y) * part) / parts,
+        });
+      }
+    }
+    filled.push(sample);
+  }
+  return filled;
 }
 
 /**
@@ -128,6 +200,9 @@ export function meanNear(
 /**
  * A stroke that ends back near its start, overshooting it or not, closed
  * there: it runs up to its sample nearest the start, then ends on the start.
+ * It must end within four tolerances of its start, a sixth of its length on a
+ * stroke too short for that, as a small loop is, and a share of its length
+ * on a long one.
  * @param points - The samples, in order.
  * @param tolerance - How far the fitted curve may stray from a sample.
  * @returns The closed run, its last sample its first; undefined for a stroke
@@ -139,7 +214,7 @@ export function closedRun(
 ): Point[] | undefined {
   if (points.length < 6) return undefined;
   const length = runLength(points);
-  const reach = Math.max(4 * tolerance, 0.08 * length);
+  const reach = Math.max(Math.min(4 * tolerance, length / 6), 0.08 * length);
   const start = points[0] as Point;
   let nearest = -1;
   let nearestDistance = Infinity;
@@ -154,7 +229,7 @@ export function closedRun(
       nearest = index;
     }
   }
-  if (nearestDistance > reach || length < 6 * reach) return undefined;
+  if (nearestDistance > reach) return undefined;
   const run = points.slice(0, nearest);
   run.push(start);
   return run;
