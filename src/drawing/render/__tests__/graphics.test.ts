@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 
-import type { DrawGraphic } from '../../core/graphics.ts';
+import { LINE_DASHES } from '../../core/dashes.ts';
+import type { DrawGraphic, DrawPathGraphic } from '../../core/graphics.ts';
 import { graphicPath, graphicPrimitive } from '../graphics.ts';
 import { primitiveMarkup } from '../primitiveMarkup.ts';
 
@@ -93,6 +94,75 @@ test('a curve is one cubic piece per side, through every point', () => {
       smooth: true,
     }),
   ).toBe('M0 0L10 -10');
+});
+
+test('two points given control points are drawn as the curve they are bounded by', () => {
+  const arc: DrawGraphic = {
+    type: 'graphic',
+    id: 'd2',
+    kind: 'polyline',
+    points: [
+      { x: 0, y: 0 },
+      { x: 30, y: 0 },
+    ],
+    smooth: true,
+    controls: [
+      { before: { x: -10, y: 10 }, after: { x: 10, y: -10 } },
+      { before: { x: 20, y: -10 }, after: { x: 40, y: 10 } },
+    ],
+  };
+  // A dot made smooth, then its tangent pulled out to the right.
+  const pulled: DrawGraphic = {
+    type: 'graphic',
+    id: 'd3',
+    kind: 'polyline',
+    points: [
+      { x: 40, y: 32 },
+      { x: 40, y: 32 },
+    ],
+    smooth: true,
+    controls: [{ before: { x: 30, y: 32 }, after: { x: 50, y: 32 } }, null],
+  };
+  const { extent } = graphicPrimitive(pulled, STYLE);
+  let right = -Infinity;
+  for (const point of extent) right = Math.max(right, point.x);
+
+  expect([graphicPath(arc), graphicPath(pulled)]).toStrictEqual([
+    'M0 0C10 -10 20 -10 30 0',
+    'M40 32C50 32 40 32 40 32',
+  ]);
+  expect(right).toBeCloseTo(44.43, 2);
+});
+
+test('a path of no length is a dot whatever its dash: no dash is left to hide it', () => {
+  const at = { x: 40, y: 32 };
+  const dot: DrawPathGraphic = {
+    type: 'graphic',
+    id: 'd4',
+    kind: 'polyline',
+    points: [at, { ...at }],
+    lineWidth: 2,
+  };
+  const markups: string[] = [];
+  for (const { value } of LINE_DASHES) {
+    const plain = graphicPrimitive({ ...dot, dashed: value }, STYLE);
+    const smooth = graphicPrimitive(
+      { ...dot, smooth: true, dashed: value },
+      STYLE,
+    );
+    markups.push(primitiveMarkup(plain, STYLE), primitiveMarkup(smooth, STYLE));
+  }
+  const line = graphicPrimitive(
+    { ...dot, points: [at, { x: 50, y: 32 }], dashed: 'short' },
+    STYLE,
+  );
+
+  expect(markups).toStrictEqual(
+    new Array(2 * LINE_DASHES.length).fill(
+      '<path d="M40 32L40 32" stroke-width="2"/>',
+    ),
+  );
+  expect(line.dash).toStrictEqual([4, 4]);
 });
 
 test('a fill is written as a colour and an opacity, which every editor reads', () => {

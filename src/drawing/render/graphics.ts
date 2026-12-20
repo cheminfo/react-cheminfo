@@ -19,6 +19,7 @@ import {
 import { mapContour, polygonContour, roundedRect } from '../core/outlines.ts';
 import { Pen } from '../core/pen.ts';
 import { placedShape } from '../core/shapeGeometry.ts';
+import type { Point } from '../core/types.ts';
 
 import { strokeDash, withDash } from './dashes.ts';
 import { gradientPaint } from './graphicPaint.ts';
@@ -38,13 +39,18 @@ export function graphicPrimitive(
   style: { lineWidth: number },
 ): PathPrimitive {
   const width = graphic.lineWidth ?? style.lineWidth;
+  const extent = graphicCorners(graphic);
   const primitive: PathPrimitive = {
     kind: 'path',
     d: graphicPath(graphic),
     width,
-    extent: graphicCorners(graphic),
+    extent,
   };
-  withDash(primitive, strokeDash(graphic.dashed, width));
+  // A stroke of no length is the round dot its caps make: dashed, with the
+  // square ends of a dash, it would draw nothing.
+  if (!hasNoLength(extent)) {
+    withDash(primitive, strokeDash(graphic.dashed, width));
+  }
   if (graphic.fill && isClosedGraphic(graphic)) {
     primitive.fill = graphic.fill;
     const gradient = gradientPaint(graphic);
@@ -84,12 +90,15 @@ function shapePath(graphic: DrawShapeGraphic): string {
   return parts.join(' ');
 }
 
+// A smooth path is drawn as the cubic pieces it is bounded by. Two vertices
+// with no control point set by hand are the straight side between them,
+// drawn as such.
 function pointsPath(graphic: DrawPathGraphic): string {
   const [first, ...rest] = graphic.points;
   if (!first) return '';
   const closed = graphic.kind === 'polygon';
   const pen = new Pen(first.x, first.y);
-  if (graphic.smooth && rest.length > 1) {
+  if (graphic.smooth && (rest.length > 1 || hasControls(graphic.controls))) {
     for (const piece of curvePieces(graphic.points, closed, graphic.controls)) {
       const { control1, control2, to } = piece;
       pen.curve(control1.x, control1.y, control2.x, control2.y, to.x, to.y);
@@ -98,4 +107,26 @@ function pointsPath(graphic: DrawPathGraphic): string {
     for (const point of rest) pen.line(point.x, point.y);
   }
   return pathData(closed ? pen.close() : pen.open());
+}
+
+function hasControls(
+  controls: DrawPathGraphic['controls'] | undefined,
+): boolean {
+  if (!controls) return false;
+  for (let index = 0; index < controls.length; index++) {
+    if (controls[index]) return true;
+  }
+  return false;
+}
+
+// Whether every point lies where the first does: a stroke along them has no
+// length.
+function hasNoLength(points: readonly Point[]): boolean {
+  const first = points[0];
+  if (!first) return true;
+  for (let index = 1; index < points.length; index++) {
+    const point = points[index] as Point;
+    if (point.x !== first.x || point.y !== first.y) return false;
+  }
+  return true;
 }
