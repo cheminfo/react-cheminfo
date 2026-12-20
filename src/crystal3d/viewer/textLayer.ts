@@ -45,7 +45,11 @@ export async function renderTextLayer(
   clearShapeLayer(plugin, key);
   if (items.length === 0) return;
 
-  const builder = TextBuilder.create({}, items.length * 4, items.length * 4);
+  const builder = TextBuilder.create(
+    CARD_PROPS,
+    items.length * 4,
+    items.length * 4,
+  );
   const fallback = Color.fromHexStyle(colour);
   const inks: Color[] = [];
   for (let index = 0; index < items.length; index++) {
@@ -66,20 +70,22 @@ export async function renderTextLayer(
     (group: number) => items[group]?.text ?? name,
   );
   const representation = createShapeRepresentation(() => shape, Text.Utils);
-  await plugin.runTask(
-    representation.createOrUpdate(
-      {
-        attachment: 'middle-center',
-        background: true,
-        backgroundMargin: 0.25,
-        backgroundColor: Color.fromHexStyle(LABEL_CARD_COLOUR),
-        backgroundOpacity: 0.85,
-        fontWeight: 'bold',
-      },
-      shape,
-    ),
-  );
+  await plugin.runTask(representation.createOrUpdate(CARD_PROPS, shape));
   storeLayer(plugin, key, representation);
   canvas3d.add(representation);
   canvas3d.commit();
 }
+
+/**
+ * How a name is written, on its card. The builder and the representation both
+ * need it: the first lays out the cards and the bold letters, the second paints
+ * the cards.
+ */
+const CARD_PROPS = {
+  attachment: 'middle-center',
+  background: true,
+  backgroundMargin: 0.25,
+  backgroundColor: Color.fromHexStyle(LABEL_CARD_COLOUR),
+  backgroundOpacity: 0.85,
+  fontWeight: 'bold',
+} as const;
