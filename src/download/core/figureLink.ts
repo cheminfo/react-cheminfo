@@ -5,8 +5,13 @@
  * no file beside it and no server behind it.
  */
 
+import {
+  formatQueryEntries,
+  parseQueryEntries,
+} from '../../router/core/query.ts';
 import { escapeAttribute } from '../../share/core/escape.ts';
 import { FIGURE_PARAM } from '../../share/core/linkedFigure.ts';
+import { EXAMPLE_PARAM } from '../../share/core/opensOn.ts';
 
 import { readDrawingMetadata } from './drawingMetadata.ts';
 import type { LinkedFigureContent, PackedFigure } from './figureLinkPacking.ts';
@@ -194,9 +199,13 @@ function tokenPrefix(length: number): string {
 }
 
 // The figure goes last: a program that cuts a link leaves the page's own
-// address whole.
+// address whole. An example the page was opened on is not named beside it,
+// since it would be opened over the figure made from it.
 function withoutFigure(href: string): string {
-  const url = new URL(href);
-  const start = `${url.origin}${url.pathname}${url.search}`;
-  return `${start}${url.search === '' ? '?' : '&'}${FIGURE_PARAM}=`;
+  const { origin, pathname, search } = new URL(href);
+  const kept = formatQueryEntries(
+    parseQueryEntries(search).filter(([key]) => key !== EXAMPLE_PARAM),
+  );
+  const start = kept === '' ? '' : `${kept}&`;
+  return `${origin}${pathname}?${start}${FIGURE_PARAM}=`;
 }

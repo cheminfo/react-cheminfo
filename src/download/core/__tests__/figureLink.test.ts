@@ -75,6 +75,20 @@ test('a figure states the link that opens it again, whole', async () => {
   });
 });
 
+test('a figure made from an example is in its link, which no longer names the example', async () => {
+  const svg = await withFigureSource(FIGURE, {
+    site: 'cell',
+    href: 'https://cell.cheminfo.org/?example=synapse&panel=parts',
+    data: { version: 1, value: { objects: [] } },
+  });
+  const link = await figureLink(svg);
+
+  expect(link?.href).toMatch(
+    /^https:\/\/cell\.cheminfo\.org\/\?panel=parts&figure=[\da-z]+\.[\w-]+$/,
+  );
+  expect(readFigureLink(svg)).toBe(link?.href);
+});
+
 test('the figure a link carries reads as the file it was made from', async () => {
   const data = { version: 1, value: { text: 'a < b & "c"', list: [1, 2, 3] } };
   const svg = await withFigureSource(FIGURE, { ...NMR, data });
