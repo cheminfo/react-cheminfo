@@ -1,0 +1,16 @@
+import{n as e}from"./rolldown-runtime-C0FnF6B9.js";import{n as t}from"./iframe-wZaEs1dV.js";import{n,t as r}from"./useT-DPvU37M8.js";import{n as i,t as a}from"./ConfirmButton-DsUn1NJm.js";import{n as o,t as s}from"./progressBar-YCPo4mJ7.js";import{n as c,r as l}from"./familyTokens-CGGRwh4r.js";function u(e){let{summary:t,onClearAll:r,clearLabel:i,clearWarning:o,clearDisabled:c=!1,actions:l,className:u}=e,g=n(),_=t.total>0&&t.solved===t.total;return(0,d.jsxs)(`div`,{className:u,style:f,children:[(0,d.jsx)(`span`,{style:p,children:g(`pedagogy.solvedCount`,{solved:t.solved,total:t.total})}),(0,d.jsx)(`span`,{style:m,children:`${Math.round(t.ratio*100)}%`}),(0,d.jsx)(`div`,{style:h,children:(0,d.jsx)(s,{animate:!1,stripes:!1,intent:_?`success`:`primary`,value:t.ratio})}),l,r!==void 0&&(0,d.jsx)(a,{size:`small`,variant:`minimal`,icon:`trash`,text:i??g(`pedagogy.clearAll`),disabled:c,question:o??g(`pedagogy.clearWarning`),confirmLabel:g(`pedagogy.clearEverything`),cancelLabel:g(`pedagogy.keepAnswers`),onConfirm:r})]})}var d,f,p,m,h;function g(){return(g=e((()=>{o(),i(),r(),l(),d=t(),f={display:`flex`,flex:`1 1 auto`,flexWrap:`wrap`,alignItems:`center`,columnGap:8,rowGap:4},p={fontWeight:600,whiteSpace:`nowrap`},m={color:c.textMuted,fontSize:12},h={flex:`1 1 6rem`,minWidth:`4rem`},u.__docgenInfo={description:`How much of a set is solved, its bar, and the one way to wipe it, on one
+line.
+
+Wiping goes through a real dialog rather than \`confirm()\`: the button throws
+away a week of somebody's work, and a native prompt is both unstyled and
+dismissed by reflex.
+@param props - The counts, and what clearing does.
+@returns The header.`,methods:[],displayName:`ExerciseProgressHeader`,props:{summary:{required:!0,tsType:{name:`ProgressSummary`},description:"Where the student stands, as `progressSummary` counted it."},onClearAll:{required:!1,tsType:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}}},description:`Throws away every answer, every revealed hint and every solved exercise.
+Guarded by a dialog the student has to confirm.
+@default undefined — the header only reports, and offers no way to wipe`},clearLabel:{required:!1,tsType:{name:`string`},description:`Text of the button that wipes the work.
+@default the chrome's own words for it, in the language of the page`},clearWarning:{required:!1,tsType:{name:`ReactNode`},description:`What the confirmation dialog says before the work is thrown away.
+@default a sentence saying what is lost and that there is no undo`},clearDisabled:{required:!1,tsType:{name:`boolean`},description:`Whether the button is dead — there is nothing stored to wipe.
+@default false`},actions:{required:!1,tsType:{name:`ReactNode`},description:`Controls set on the same line, after the bar and before the button that
+wipes the work.
+@default undefined`},className:{required:!1,tsType:{name:`string`},description:`Class the header carries, so a site can reach it from its stylesheet.
+@default undefined`}}}})))()}export{g as n,u as t};
