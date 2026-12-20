@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.172.0](https://github.com/cheminfo/react-cheminfo/compare/v0.171.2...v0.172.0) (2026-12-20)
+
+
+### Features
+
+* open a figure from a link, and say what the link could not carry ([0fc5833](https://github.com/cheminfo/react-cheminfo/commit/0fc58337490a799f3b9fdaffc978e248c950df0c))
+
+
+### Bug Fixes
+
+* leave the example out of a link that carries the figure ([9c41176](https://github.com/cheminfo/react-cheminfo/commit/9c4117636586b9f271055bb412041b77f70576e9))
+
 ## [0.171.2](https://github.com/cheminfo/react-cheminfo/compare/v0.171.1...v0.171.2) (2026-12-20)
 
 
