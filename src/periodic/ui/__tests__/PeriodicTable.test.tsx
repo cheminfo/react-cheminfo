@@ -108,13 +108,16 @@ test('a clickable header says what it is on hover, not only to a reader', () => 
   expect(clickable).toContain('aria-label="Group 18" title="Group 18"');
 });
 
-test('the markers stand where the two series were lifted out, unless waived', () => {
+test('a line marks where the f block goes in, unless waived', () => {
   const withMarkers = renderToStaticMarkup(<PeriodicTable />);
   const without = renderToStaticMarkup(<PeriodicTable markers={false} />);
 
-  expect(withMarkers).toContain('57–71');
-  expect(withMarkers).toContain('89–103');
-  expect(without).not.toContain('57–71');
+  const insertion = withMarkers.split('data-testid="f-block-insertion"', 2)[1];
+
+  // From period 6 down to the bottom of the second f row.
+  expect(insertion).toContain('grid-column:3;grid-row:6 / 11');
+  expect(withMarkers).not.toContain('57–71');
+  expect(without).not.toContain('f-block-insertion');
 });
 
 test('the header strips shift every cell by one row and one column', () => {

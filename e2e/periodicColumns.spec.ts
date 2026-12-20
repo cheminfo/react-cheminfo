@@ -59,7 +59,7 @@ test('the two series stand in periods 6 and 7, lutetium under yttrium', async ({
   expect(lutetium.x).toBeCloseTo(yttrium.x, 0);
   expect(lutetium.y).toBeGreaterThan(yttrium.y);
   expect(hafnium.x).toBeGreaterThan(lutetium.x);
-  await expect(page.getByText('57–71')).toHaveCount(0);
+  await expect(page.getByTestId('f-block-insertion')).toHaveCount(0);
 });
 
 test('a cell keeps its proportions in 32 columns, only narrower', async ({

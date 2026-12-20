@@ -43,7 +43,10 @@ export interface PeriodicElement {
   name: string;
   /** Row of the table, 1 to 7. */
   period: number;
-  /** IUPAC column 1 to 18; `null` for the lanthanoids and the actinoids. */
+  /**
+   * IUPAC column 1 to 18; `null` for the fourteen lanthanoids and fourteen
+   * actinoids of the f block. Lutetium and lawrencium are in group 3.
+   */
   group: number | null;
   /** Block its outermost electrons fill, which is where the table puts it. */
   block: ElementBlock;
@@ -125,7 +128,7 @@ const ROWS: ElementRow[] = [
   ['Er', 'Erbium', 6, null, 'lanthanoid'],
   ['Tm', 'Thulium', 6, null, 'lanthanoid'],
   ['Yb', 'Ytterbium', 6, null, 'lanthanoid'],
-  ['Lu', 'Lutetium', 6, null, 'lanthanoid'],
+  ['Lu', 'Lutetium', 6, 3, 'lanthanoid'],
   ['Hf', 'Hafnium', 6, 4, 'transition-metal'],
   ['Ta', 'Tantalum', 6, 5, 'transition-metal'],
   ['W', 'Tungsten', 6, 6, 'transition-metal'],
@@ -157,7 +160,7 @@ const ROWS: ElementRow[] = [
   ['Fm', 'Fermium', 7, null, 'actinoid'],
   ['Md', 'Mendelevium', 7, null, 'actinoid'],
   ['No', 'Nobelium', 7, null, 'actinoid'],
-  ['Lr', 'Lawrencium', 7, null, 'actinoid'],
+  ['Lr', 'Lawrencium', 7, 3, 'actinoid'],
   ['Rf', 'Rutherfordium', 7, 4, 'transition-metal'],
   ['Db', 'Dubnium', 7, 5, 'transition-metal'],
   ['Sg', 'Seaborgium', 7, 6, 'transition-metal'],
@@ -213,8 +216,6 @@ export function elementByAtomicNumber(
 }
 
 function blockOf(atomicNumber: number, group: number | null): ElementBlock {
-  // Lutetium and lawrencium are drawn in the f rows but belong to group 3.
-  if (atomicNumber === 71 || atomicNumber === 103) return 'd';
   if (group === null) return 'f';
   // Helium sits above the p block but its only electrons are 1s.
   if (atomicNumber === 2) return 's';

@@ -34,16 +34,19 @@ test('the f block carries no group, and every other element carries one', () => 
   const groupless: string[] = [];
   const outOfRange: string[] = [];
   for (const element of PERIODIC_ELEMENTS) {
-    const isInnerTransition =
-      element.category === 'lanthanoid' || element.category === 'actinoid';
     if (element.group === null) {
+      if (element.block !== 'f') outOfRange.push(element.symbol);
       groupless.push(element.symbol);
-    } else if (isInnerTransition || element.group < 1 || element.group > 18) {
+    } else if (
+      element.block === 'f' ||
+      element.group < 1 ||
+      element.group > 18
+    ) {
       outOfRange.push(element.symbol);
     }
   }
 
-  expect(groupless).toHaveLength(30);
+  expect(groupless).toHaveLength(28);
   expect(outOfRange).toStrictEqual([]);
 });
 
@@ -69,7 +72,8 @@ test('the f block is fourteen wide: lutetium and lawrencium are d', () => {
   expect(fBlock.at(-1)).toBe('No');
   expect(elementBySymbol('Lu')?.block).toBe('d');
   expect(elementBySymbol('Lr')?.block).toBe('d');
-  expect(elementBySymbol('Lu')?.group).toBeNull();
+  expect(elementBySymbol('Lu')?.group).toBe(3);
+  expect(elementBySymbol('Lr')?.group).toBe(3);
 });
 
 test('an element is found by symbol and by atomic number', () => {

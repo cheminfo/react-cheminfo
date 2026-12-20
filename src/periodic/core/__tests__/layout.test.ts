@@ -4,7 +4,7 @@ import type { PeriodicElement } from '../elements.ts';
 import { elementBySymbol } from '../elements.ts';
 import {
   COLUMN_COUNT,
-  INNER_TRANSITION_MARKERS,
+  INNER_TRANSITION_INSERTION,
   ROW_COUNT,
   cellOf,
   elementByArrowKey,
@@ -18,11 +18,16 @@ test('a main-block element sits at its group and period', () => {
   expect(cellOf(at('Og'))).toStrictEqual({ column: 18, row: 7 });
 });
 
-test('the two inner-transition series are drawn on rows 9 and 10, from column 3', () => {
+test('the f block is drawn on rows 9 and 10, fourteen wide from column 3', () => {
   expect(cellOf(at('La'))).toStrictEqual({ column: 3, row: 9 });
-  expect(cellOf(at('Lu'))).toStrictEqual({ column: 17, row: 9 });
+  expect(cellOf(at('Yb'))).toStrictEqual({ column: 16, row: 9 });
   expect(cellOf(at('Ac'))).toStrictEqual({ column: 3, row: 10 });
-  expect(cellOf(at('Lr'))).toStrictEqual({ column: 17, row: 10 });
+  expect(cellOf(at('No'))).toStrictEqual({ column: 16, row: 10 });
+});
+
+test('lutetium and lawrencium stand in group 3, under yttrium', () => {
+  expect(cellOf(at('Lu'))).toStrictEqual({ column: 3, row: 6 });
+  expect(cellOf(at('Lr'))).toStrictEqual({ column: 3, row: 7 });
 });
 
 test('every element lands inside the grid, and no two share a cell', () => {
@@ -51,14 +56,18 @@ test('the elements come back in reading order', () => {
   expect(placed[0]?.element.symbol).toBe('H');
   expect(placed[1]?.element.symbol).toBe('He');
   expect(placed[2]?.element.symbol).toBe('Li');
-  expect(placed.at(-1)?.element.symbol).toBe('Lr');
+  expect(placed.at(-1)?.element.symbol).toBe('No');
 });
 
-test('a marker stands in each cell the series were lifted from', () => {
-  expect(INNER_TRANSITION_MARKERS).toStrictEqual([
-    { cell: { column: 3, row: 6 }, label: '57–71', category: 'lanthanoid' },
-    { cell: { column: 3, row: 7 }, label: '89–103', category: 'actinoid' },
-  ]);
+test('the f block goes in at group 3 of periods 6 and 7, over the column its rows start in', () => {
+  expect(INNER_TRANSITION_INSERTION).toStrictEqual({
+    column: 3,
+    row: 6,
+    rowSpan: 2,
+    seriesRow: 9,
+  });
+  expect(cellOf(at('La')).column).toBe(INNER_TRANSITION_INSERTION.column);
+  expect(cellOf(at('Lu')).column).toBe(INNER_TRANSITION_INSERTION.column);
 });
 
 function at(symbol: string): PeriodicElement {
@@ -80,9 +89,11 @@ test('the two inner-transition rows are walked like any other', () => {
   expect(elementByArrowKey('ArrowRight', 'Ce')?.symbol).toBe('Pr');
   expect(elementByArrowKey('ArrowDown', 'Ce')?.symbol).toBe('Th');
   expect(elementByArrowKey('ArrowUp', 'Th')?.symbol).toBe('Ce');
-  // Right of barium is the lanthanoid marker, which is not an element, so the
-  // reading order continues at hafnium.
-  expect(elementByArrowKey('ArrowRight', 'Ba')?.symbol).toBe('Hf');
+  // Right of barium is lutetium, in group 3; the f block is on its own rows.
+  expect(elementByArrowKey('ArrowRight', 'Ba')?.symbol).toBe('Lu');
+  expect(elementByArrowKey('ArrowRight', 'Lu')?.symbol).toBe('Hf');
+  expect(elementByArrowKey('ArrowDown', 'Y')?.symbol).toBe('Lu');
+  expect(elementByArrowKey('ArrowDown', 'Lu')?.symbol).toBe('Lr');
 });
 
 test('left and right follow reading order across the end of a period', () => {
@@ -97,7 +108,8 @@ test('left and right follow reading order across the end of a period', () => {
 test('the walk stops at each edge of the table rather than wrapping', () => {
   expect(elementByArrowKey('ArrowLeft', 'H')).toBeNull();
   expect(elementByArrowKey('ArrowUp', 'H')).toBeNull();
-  expect(elementByArrowKey('ArrowRight', 'Lr')).toBeNull();
+  expect(elementByArrowKey('ArrowRight', 'No')).toBeNull();
+  expect(elementByArrowKey('ArrowDown', 'No')).toBeNull();
   expect(elementByArrowKey('ArrowDown', 'Lr')).toBeNull();
   // The blank row between the blocks is what stops period 7 falling into them.
   expect(elementByArrowKey('ArrowDown', 'Og')).toBeNull();

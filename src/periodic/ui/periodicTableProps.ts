@@ -103,9 +103,10 @@ export interface PeriodicTableProps {
    */
   legend?: boolean;
   /**
-   * Whether the dashed markers stand where the two inner-transition series were
-   * lifted out of the main block. A 32-column table lifts nothing out, so it
-   * draws none.
+   * Whether a line marks where the f block goes back into the main block: down
+   * the gutter between groups 2 and 3 from period 6 to the two rows it was
+   * lifted out onto, with an arrowhead between them pointing up. A 32-column
+   * table lifts nothing out, so it draws none.
    * @default true
    */
   markers?: boolean;

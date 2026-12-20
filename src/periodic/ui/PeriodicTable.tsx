@@ -25,10 +25,8 @@ import { elementByArrowKey, placedElements } from '../core/layout.ts';
 import { BlockStrip } from './BlockStrip.tsx';
 import { CategoryLegend } from './CategoryLegend.tsx';
 import { ElementCell } from './ElementCell.tsx';
-import {
-  HeaderStrips,
-  InnerTransitionMarkers,
-} from './PeriodicTableChrome.tsx';
+import { InsertionMark } from './InsertionMark.tsx';
+import { HeaderStrips } from './PeriodicTableChrome.tsx';
 import {
   SHELLS_RESERVED,
   detailType,
@@ -172,8 +170,8 @@ export function PeriodicTable(props: PeriodicTableProps): ReactElement {
         {inset === undefined ? null : (
           <div style={insetStyle(offset, geometry.emptyBlock)}>{inset}</div>
         )}
-        {markers ? (
-          <InnerTransitionMarkers markers={geometry.markers} offset={offset} />
+        {markers && geometry.insertion !== null ? (
+          <InsertionMark insertion={geometry.insertion} offset={offset} />
         ) : null}
         {placed.map(({ element, cell }) => (
           <ElementCell

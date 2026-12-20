@@ -1,10 +1,12 @@
 /**
  * Where every element is drawn.
  *
- * The group and the period place the main block, but not the lanthanoids and
- * the actinoids: those have no group. An 18-column table draws them on the two
- * rows underneath; a 32-column one sets them back in periods 6 and 7, between
- * groups 2 and 3. The shape of each form is in `geometry.ts`.
+ * The group and the period place the main block, but not the fourteen
+ * lanthanoids and fourteen actinoids of the f block: those have no group. An
+ * 18-column table draws them on the two rows underneath; a 32-column one sets
+ * them back in periods 6 and 7, between groups 2 and 3. Lutetium and
+ * lawrencium are in group 3 in both. The shape of each form is in
+ * `geometry.ts`.
  *
  * The cells here are the *logical* ones, so column 1 is group 1 and row 1 is
  * period 1. A table drawn with the group and period header strips offsets them
@@ -20,7 +22,7 @@ export type {
   BlockLabel,
   GridBlock,
   GridCell,
-  InnerTransitionMarker,
+  InnerTransitionInsertion,
   InnerTransitionRow,
   TableColumns,
   TableGeometry,
@@ -29,7 +31,7 @@ export {
   BLOCK_LABELS,
   COLUMN_COUNT,
   EMPTY_BLOCK,
-  INNER_TRANSITION_MARKERS,
+  INNER_TRANSITION_INSERTION,
   INNER_TRANSITION_ROWS,
   ROW_COUNT,
   tableGeometry,
@@ -79,8 +81,11 @@ export interface ElementPick {
   additive: boolean;
 }
 
-/** How many elements each inner-transition series holds. */
-const INNER_TRANSITION_LENGTH = 15;
+/**
+ * How many elements of each inner-transition series the f block holds: La to
+ * Yb and Ac to No. Lutetium and lawrencium close the d block in group 3.
+ */
+const INNER_TRANSITION_LENGTH = 14;
 
 /** Atomic number the lanthanoids and the actinoids start at. */
 const INNER_TRANSITION_STARTS = [57, 89] as const;
