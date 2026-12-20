@@ -49,12 +49,14 @@ export function InsertionMark(props: InsertionMarkProps): ReactElement {
       <div
         aria-hidden="true"
         style={{
-          ...headSlotStyle,
+          ...headStyle,
           gridColumn: column,
           gridRow: `${String(gap)} / ${String(series)}`,
         }}
       >
-        <div style={headStyle} />
+        <svg viewBox="0 0 10 8" width="100%" height="100%" display="block">
+          <path d="M5 0 10 8H0Z" fill={TOKEN.textMuted} />
+        </svg>
       </div>
     </>
   );
@@ -78,25 +80,16 @@ const lineStyle = {
   zIndex: 1,
 } as const satisfies CSSProperties;
 
-// A point on the same gutter, from the top of the gap: the head touches the
-// bottom of period 7.
-const headSlotStyle = {
+// Centred on the same gutter, from the top of the gap: the head touches the
+// bottom of period 7. It is a drawing rather than a box of borders because a
+// saved figure paints a box's top border only.
+const headStyle = {
+  alignSelf: 'start',
+  height: `calc(${HEAD} * 0.8)`,
   justifySelf: 'start',
-  marginLeft: -GRID_GAP / 2,
+  marginLeft: `calc(${String(-GRID_GAP / 2)}px - ${HEAD} / 2)`,
   marginTop: -GRID_GAP,
   pointerEvents: 'none',
-  position: 'relative',
-  width: 0,
+  width: HEAD,
   zIndex: 1,
-} as const satisfies CSSProperties;
-
-const headStyle = {
-  borderBottom: `calc(${HEAD} * 0.8) solid ${TOKEN.textMuted}`,
-  borderLeft: `calc(${HEAD} / 2) solid transparent`,
-  borderRight: `calc(${HEAD} / 2) solid transparent`,
-  height: 0,
-  left: `calc(${HEAD} / -2)`,
-  position: 'absolute',
-  top: 0,
-  width: 0,
 } as const satisfies CSSProperties;

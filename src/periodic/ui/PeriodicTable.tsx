@@ -170,9 +170,6 @@ export function PeriodicTable(props: PeriodicTableProps): ReactElement {
         {inset === undefined ? null : (
           <div style={insetStyle(offset, geometry.emptyBlock)}>{inset}</div>
         )}
-        {markers && geometry.insertion !== null ? (
-          <InsertionMark insertion={geometry.insertion} offset={offset} />
-        ) : null}
         {placed.map(({ element, cell }) => (
           <ElementCell
             key={element.symbol}
@@ -193,6 +190,10 @@ export function PeriodicTable(props: PeriodicTableProps): ReactElement {
             onHover={onHover}
           />
         ))}
+        {/* After the cells: a saved figure is painted in document order. */}
+        {markers && geometry.insertion !== null ? (
+          <InsertionMark insertion={geometry.insertion} offset={offset} />
+        ) : null}
       </div>
       {legend ? <CategoryLegend /> : null}
     </div>
