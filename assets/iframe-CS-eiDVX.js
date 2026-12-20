@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-CnMt-bol.js";e();
