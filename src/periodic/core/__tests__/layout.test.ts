@@ -61,6 +61,7 @@ test('the elements come back in reading order', () => {
 
 test('the f block goes in at group 3 of periods 6 and 7, over the column its rows start in', () => {
   expect(INNER_TRANSITION_INSERTION).toStrictEqual({
+    form: 'rail',
     column: 3,
     row: 6,
     rowSpan: 2,

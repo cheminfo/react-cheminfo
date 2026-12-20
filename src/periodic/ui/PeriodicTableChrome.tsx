@@ -16,6 +16,11 @@ interface HeaderStripsProps {
   /** The form of the table, for the column each group number stands over. */
   geometry: TableGeometry;
   /**
+   * Whether the table marks where the f block goes back in. A band carries the
+   * periods of the two rows underneath, which the strip then leaves out.
+   */
+  markers: boolean;
+  /**
    * Called with the run whose header was clicked, and whether the click was
    * additive. Without it the strips are labels rather than buttons.
    * @default undefined
@@ -43,7 +48,8 @@ interface HeaderStripsProps {
  * @returns The two strips, the corner, and the inner-transition period numbers.
  */
 export function HeaderStrips(props: HeaderStripsProps): ReactElement {
-  const { geometry, onSelectRange, onSelectAll } = props;
+  const { geometry, markers, onSelectRange, onSelectAll } = props;
+  const banded = markers && geometry.insertion?.form === 'band';
   const t = useChromeT();
   const groups: ReactElement[] = [];
   for (let group = 1; group <= geometry.groupColumns.length; group++) {
@@ -101,14 +107,16 @@ export function HeaderStrips(props: HeaderStripsProps): ReactElement {
       )}
       {groups}
       {periods}
-      {geometry.innerTransitionRows.map(({ row, period }) => (
-        <div
-          key={`inner-${String(row)}`}
-          style={{ ...headerStyle, gridColumn: 1, gridRow: row + 1 }}
-        >
-          {period}
-        </div>
-      ))}
+      {banded
+        ? null
+        : geometry.innerTransitionRows.map(({ row, period }) => (
+            <div
+              key={`inner-${String(row)}`}
+              style={{ ...headerStyle, gridColumn: 1, gridRow: row + 1 }}
+            >
+              {period}
+            </div>
+          ))}
     </>
   );
 }

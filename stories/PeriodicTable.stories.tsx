@@ -146,6 +146,16 @@ export const ThirtyTwoColumns: Story = {
   render: (args) => <PropertyMapDemo {...args} maxWidth={1600} />,
 };
 
+/**
+ * The other way an 18-column table says where the two rows come from: one band
+ * down group 3 with the atomic numbers of each series, and all fifteen
+ * lanthanoids and actinoids underneath.
+ */
+export const Band: Story = {
+  args: { headers: true, fBlock: 'band' },
+  render: (args) => <DownloadDemo {...args} />,
+};
+
 function PickerDemo(props: PeriodicTableProps): ReactElement {
   const [selected, setSelected] = useState('C');
   return (

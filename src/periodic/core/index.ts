@@ -20,6 +20,7 @@ export type {
   BlockRange,
   ElementPick,
   ElementRange,
+  FBlockForm,
   GridBlock,
   GridCell,
   InnerTransitionInsertion,

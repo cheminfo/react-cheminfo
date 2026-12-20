@@ -1,12 +1,10 @@
 /**
  * The shape of the table, in its two forms.
  *
- * Eighteen columns is the table as IUPAC prints it: the f block lifted out of
- * periods 6 and 7 onto two rows underneath, so the main block fits a page,
- * with lutetium and lawrencium left in group 3 under yttrium. The grid is then
- * 18 columns by 10 rows — seven periods, a blank spacer, and the two
- * inner-transition rows. A line in the gutter between groups 2 and 3 says
- * where the two rows go back in.
+ * Eighteen columns lifts the f block out of periods 6 and 7 onto two rows
+ * underneath, so the main block fits a page. The grid is then 18 columns by 10
+ * rows — seven periods, a blank spacer, and the two inner-transition rows. It
+ * says where the two rows go back in one of two ways, {@link FBlockForm}.
  *
  * Thirty-two columns sets the two series back in their periods, between groups
  * 2 and 3, so every period reads in atomic-number order and the f block stands
@@ -20,101 +18,26 @@
  * module needs to know that.
  */
 
-import type { ElementBlock } from './elements.ts';
+import type {
+  BlockLabel,
+  FBlockForm,
+  GridBlock,
+  InnerTransitionInsertion,
+  InnerTransitionRow,
+  TableColumns,
+  TableGeometry,
+} from './tableShape.ts';
 
-/** How many columns the table is drawn in. */
-export type TableColumns = 18 | 32;
-
-/** A cell of the grid, one-based as CSS grid lines are. */
-export interface GridCell {
-  /** Grid column, one-based. */
-  column: number;
-  /** Grid row, one-based. */
-  row: number;
-}
-
-/** A rectangle of cells. */
-export interface GridBlock {
-  /** Leftmost column of the block, one-based. */
-  column: number;
-  /** Topmost row of the block, one-based. */
-  row: number;
-  /** How many columns it spans. */
-  columnSpan: number;
-  /** How many rows it spans. */
-  rowSpan: number;
-}
-
-/**
- * Where the f block goes back into the main block of an 18-column table, and
- * the rows it was lifted out onto.
- */
-export interface InnerTransitionInsertion {
-  /**
-   * The column whose left edge the f block goes in at: group 3's, between
-   * barium and lutetium, radium and lawrencium. The lifted-out rows start in
-   * the same column, so one vertical line joins the two.
-   */
-  column: number;
-  /** First row of the main block it goes into: period 6. */
-  row: number;
-  /** How many rows it goes into: periods 6 and 7. */
-  rowSpan: number;
-  /** First of the rows the series are drawn on. */
-  seriesRow: number;
-}
-
-/** Where one block is named, in cells no element occupies. */
-export interface BlockLabel {
-  /** The block. */
-  block: ElementBlock;
-  /** The first cell of the label. */
-  cell: GridCell;
-  /** How many columns the label runs along. */
-  columnSpan: number;
-  /** How many rows it runs down; more than one stands it on its side. */
-  rowSpan: number;
-}
-
-/** A row of the grid that is not a period, and the period it belongs to. */
-export interface InnerTransitionRow {
-  /** Row of the grid. */
-  row: number;
-  /** Period its elements belong to, for its row label. */
-  period: number;
-}
-
-/** Everything that differs between the two forms of the table. */
-export interface TableGeometry {
-  /** How many columns the table is drawn in. */
-  columns: TableColumns;
-  /** Rows of the grid, the blank spacer between the blocks included. */
-  rows: number;
-  /** The column each group stands in, group 1 first. */
-  groupColumns: readonly number[];
-  /** Row lanthanum is drawn on; actinium is drawn on the next one. */
-  innerTransitionRow: number;
-  /** Column lanthanum and actinium are drawn in; each series runs right. */
-  innerTransitionColumn: number;
-  /**
-   * The block of cells the table leaves empty, where no element belongs, in
-   * the middle of its top edge: the one place a tool can write without
-   * covering an element.
-   */
-  emptyBlock: GridBlock;
-  /**
-   * Where the f block was lifted out of, and onto; `null` when it stands in
-   * its periods.
-   */
-  insertion: InnerTransitionInsertion | null;
-  /** The rows that hold the two series; none when they are in their periods. */
-  innerTransitionRows: readonly InnerTransitionRow[];
-  /**
-   * Where each block is named. The labels follow the columns, and an element
-   * its electrons: helium is an s element standing over the p block.
-   */
-  blockLabels: readonly BlockLabel[];
-}
+export type {
+  BlockLabel,
+  FBlockForm,
+  GridBlock,
+  GridCell,
+  InnerTransitionInsertion,
+  InnerTransitionRow,
+  TableColumns,
+  TableGeometry,
+} from './tableShape.ts';
 
 /** Columns of the 18-column table. */
 export const COLUMN_COUNT = 18;
@@ -138,13 +61,15 @@ export const EMPTY_BLOCK: GridBlock = {
 };
 
 /**
- * Where the f block of the 18-column table goes back in: at the left edge of
- * group 3 in periods 6 and 7, and drawn from the same column on rows 9 and 10.
+ * Where the f block of the 18-column table goes back in, marked by the rail: at
+ * the left edge of group 3 in periods 6 and 7, and drawn from the same column
+ * on rows 9 and 10.
  *
  * Without it the two rows underneath belong nowhere, and a reader takes
  * barium and lutetium for neighbours.
  */
 export const INNER_TRANSITION_INSERTION: InnerTransitionInsertion = {
+  form: 'rail',
   column: 3,
   row: 6,
   rowSpan: 2,
@@ -169,10 +94,16 @@ export const INNER_TRANSITION_ROWS: readonly InnerTransitionRow[] = [
   { row: 10, period: 7 },
 ];
 
+/** Atomic number the lanthanoids and the actinoids start at. */
+export const INNER_TRANSITION_STARTS = [57, 89] as const;
+
 /** How many groups the table has, whatever its width. */
 const GROUP_COUNT = 18;
 
-/** How many columns the f block adds to a 32-column table. */
+/**
+ * How many elements of each series the f block holds, La to Yb and Ac to No,
+ * and so how many columns it adds to a 32-column table.
+ */
 const F_BLOCK_WIDTH = 14;
 
 const STANDARD: TableGeometry = {
@@ -181,10 +112,26 @@ const STANDARD: TableGeometry = {
   groupColumns: groupColumns(0),
   innerTransitionRow: 9,
   innerTransitionColumn: 3,
+  innerTransitionLength: F_BLOCK_WIDTH,
   emptyBlock: EMPTY_BLOCK,
   insertion: INNER_TRANSITION_INSERTION,
   innerTransitionRows: INNER_TRANSITION_ROWS,
   blockLabels: BLOCK_LABELS,
+};
+
+// The band fills group 3 from period 6 down, the spacer included, so the d
+// label starts at the column after it.
+const BANDED: TableGeometry = {
+  ...STANDARD,
+  innerTransitionColumn: 4,
+  innerTransitionLength: 15,
+  insertion: { ...INNER_TRANSITION_INSERTION, form: 'band' },
+  blockLabels: [
+    { block: 's', cell: { column: 1, row: 8 }, columnSpan: 2, rowSpan: 1 },
+    { block: 'd', cell: { column: 4, row: 8 }, columnSpan: 9, rowSpan: 1 },
+    { block: 'p', cell: { column: 13, row: 8 }, columnSpan: 6, rowSpan: 1 },
+    { block: 'f', cell: { column: 1, row: 9 }, columnSpan: 2, rowSpan: 2 },
+  ],
 };
 
 // The block labels stand on an eighth row, under period 7, which the grid only
@@ -195,6 +142,7 @@ const WIDE: TableGeometry = {
   groupColumns: groupColumns(F_BLOCK_WIDTH),
   innerTransitionRow: 6,
   innerTransitionColumn: 3,
+  innerTransitionLength: F_BLOCK_WIDTH,
   emptyBlock: { column: 3, row: 1, columnSpan: 24, rowSpan: 3 },
   insertion: null,
   innerTransitionRows: [],
@@ -207,14 +155,21 @@ const WIDE: TableGeometry = {
 };
 
 /**
- * The shape of the table in one of its two forms.
+ * The shape of the table in one of its forms.
  * @param columns - How many columns the table is drawn in.
+ * @param fBlock - How an 18-column table says where its two rows underneath
+ * come from; a 32-column one has none, and ignores it.
  * @returns Where its groups, its series, its empty block and its block labels
  * stand.
  * @default columns 18
+ * @default fBlock 'rail'
  */
-export function tableGeometry(columns: TableColumns = 18): TableGeometry {
-  return columns === 32 ? WIDE : STANDARD;
+export function tableGeometry(
+  columns: TableColumns = 18,
+  fBlock: FBlockForm = 'rail',
+): TableGeometry {
+  if (columns === 32) return WIDE;
+  return fBlock === 'band' ? BANDED : STANDARD;
 }
 
 function groupColumns(fBlockWidth: number): number[] {

@@ -1,34 +1,51 @@
 /**
- * Where the f block goes back into an 18-column table: one bold line in the
- * gutter between groups 2 and 3, from period 6 down past the two rows the
- * series were lifted out onto, with an arrowhead in the gap between them
- * pointing up. The rows start in the column the line runs down, so the line
- * says both where they come from and where they go.
+ * Where the f block goes back into an 18-column table, as a rail or a band.
+ *
+ * The rail is one bold line in the gutter between groups 2 and 3, from period 6
+ * down past the two rows the series were lifted out onto, with an arrowhead in
+ * the gap between them pointing up. The rows start in the column the line runs
+ * down, so the line says both where they come from and where they go. The band
+ * is in `InsertionBand.tsx`.
  */
 
 import type { CSSProperties, ReactElement } from 'react';
 
 import { TOKEN } from '../../tokens/core/familyTokens.ts';
-import type { InnerTransitionInsertion } from '../core/geometry.ts';
+import type { TableGeometry } from '../core/geometry.ts';
 
+import { InsertionBand } from './InsertionBand.tsx';
 import { GRID_GAP } from './tableLayout.ts';
 import { ofWidth } from './unit.ts';
 
 /** What {@link InsertionMark} needs. */
 export interface InsertionMarkProps {
-  /** Where the f block goes in, and the rows it is drawn on. */
-  insertion: InnerTransitionInsertion;
-  /** 1 when the table draws its header strips, 0 otherwise. */
-  offset: number;
+  /** The form of the table, which says where the f block goes in. */
+  geometry: TableGeometry;
+  /** Whether the table draws its header strips. */
+  headers: boolean;
 }
 
 /**
  * The mark of where the f block goes in.
  * @param props - See {@link InsertionMarkProps}.
- * @returns The line and its arrowhead, placed on the grid.
+ * @returns The rail or the band, placed on the grid; nothing for a table that
+ * keeps the f block in its periods.
  */
-export function InsertionMark(props: InsertionMarkProps): ReactElement {
-  const { insertion, offset } = props;
+export function InsertionMark(props: InsertionMarkProps): ReactElement | null {
+  const { geometry, headers } = props;
+  const { insertion } = geometry;
+  if (insertion === null) return null;
+  if (insertion.form === 'band') {
+    return (
+      <InsertionBand
+        geometry={geometry}
+        insertion={insertion}
+        headers={headers}
+      />
+    );
+  }
+
+  const offset = headers ? 1 : 0;
   const column = insertion.column + offset;
   const first = insertion.row + offset;
   const gap = insertion.row + insertion.rowSpan + offset;

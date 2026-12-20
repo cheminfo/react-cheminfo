@@ -371,6 +371,7 @@ export const STORY_IDS: readonly string[] = [
   'pedagogy-tutorialstepstrip--one-level-only',
   'pedagogy-tutorialstepstrip--plain-level-names',
   'pedagogy-tutorialstepstrip--with-a-pager-hint',
+  'periodic-periodictable--band',
   'periodic-periodictable--dimmed-selection',
   'periodic-periodictable--download',
   'periodic-periodictable--picker',

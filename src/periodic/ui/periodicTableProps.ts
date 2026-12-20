@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 
 import type { Swatch } from '../../color/core/interpolate.ts';
 import type { PeriodicElement } from '../core/elements.ts';
-import type { TableColumns } from '../core/geometry.ts';
+import type { FBlockForm, TableColumns } from '../core/geometry.ts';
 import type { ElementPick, ElementRange } from '../core/layout.ts';
 
 /** What `PeriodicTable` needs. */
@@ -103,13 +103,21 @@ export interface PeriodicTableProps {
    */
   legend?: boolean;
   /**
-   * Whether a line marks where the f block goes back into the main block: down
-   * the gutter between groups 2 and 3 from period 6 to the two rows it was
-   * lifted out onto, with an arrowhead between them pointing up. A 32-column
-   * table lifts nothing out, so it draws none.
+   * Whether the table marks where the f block goes back into the main block, in
+   * the form `fBlock` names. A 32-column table lifts nothing out, so it draws
+   * no mark.
    * @default true
    */
   markers?: boolean;
+  /**
+   * How an 18-column table says where the two rows underneath come from. A
+   * `rail` is a bold line between groups 2 and 3, with lutetium and lawrencium
+   * under yttrium. A `band` fills group 3 from period 6 down, reading `57–71`
+   * and `89–103`, and the two rows hold all fifteen of each series. A 32-column
+   * table ignores it.
+   * @default 'rail'
+   */
+  fBlock?: FBlockForm;
   /**
    * How many columns the table is drawn in: 18, with the lanthanoids and the
    * actinoids on two rows underneath, or 32, with them set in periods 6 and 7

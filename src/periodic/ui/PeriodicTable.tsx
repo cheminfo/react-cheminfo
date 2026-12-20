@@ -62,6 +62,7 @@ export function PeriodicTable(props: PeriodicTableProps): ReactElement {
     markers = true,
     keyboard = true,
     columns = 18,
+    fBlock = 'rail',
     onHover,
     className,
   } = props;
@@ -74,7 +75,7 @@ export function PeriodicTable(props: PeriodicTableProps): ReactElement {
   const columnsRef = useRef(columns);
   const offset = headers ? 1 : 0;
   const blocks = headers && onSelectRange !== undefined;
-  const geometry = tableGeometry(columns);
+  const geometry = tableGeometry(columns, fBlock);
 
   // The drawing is read off this one number, so it is written straight onto
   // the element rather than held as state: a window being dragged would
@@ -112,7 +113,7 @@ export function PeriodicTable(props: PeriodicTableProps): ReactElement {
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
     if (!keyboard || onSelect === undefined) return;
-    const next = elementByArrowKey(event.key, selected, columns);
+    const next = elementByArrowKey(event.key, selected, columns, fBlock);
     if (next === null) return;
     event.preventDefault();
     cameFromKeyRef.current = true;
@@ -124,7 +125,7 @@ export function PeriodicTable(props: PeriodicTableProps): ReactElement {
   // third of its neighbour's is the one a class cannot make out. The size is
   // what the widest of them fits at, and anything wider than that is condensed
   // by the cell rather than written smaller still.
-  const placed = placedElements(columns);
+  const placed = placedElements(columns, fBlock);
   const widths: number[] = [];
   let deepest = 0;
   for (const { element } of placed) {
@@ -157,6 +158,7 @@ export function PeriodicTable(props: PeriodicTableProps): ReactElement {
         {headers ? (
           <HeaderStrips
             geometry={geometry}
+            markers={markers}
             onSelectRange={onSelectRange}
             onSelectAll={onSelectAll}
           />
@@ -191,8 +193,8 @@ export function PeriodicTable(props: PeriodicTableProps): ReactElement {
           />
         ))}
         {/* After the cells: a saved figure is painted in document order. */}
-        {markers && geometry.insertion !== null ? (
-          <InsertionMark insertion={geometry.insertion} offset={offset} />
+        {markers ? (
+          <InsertionMark geometry={geometry} headers={headers} />
         ) : null}
       </div>
       {legend ? <CategoryLegend /> : null}
