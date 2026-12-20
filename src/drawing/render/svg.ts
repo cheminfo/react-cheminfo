@@ -21,9 +21,6 @@ import type { Primitive, Scene, SceneItem } from './primitives.ts';
 import { spinClass, spinRuns } from './spinning.ts';
 import type { DrawingStyle } from './style.ts';
 
-/** The namespace of the attributes a drawing writes. */
-export const DRAW_NAMESPACE = 'https://draw.cheminfo.org/ns/1';
-
 /** A molecule of the drawing, as its group in the SVG names it. */
 export interface MoleculeGroup {
   /** Identifier of the group, `m1`, `m2`… */

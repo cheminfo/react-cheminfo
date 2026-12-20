@@ -14,6 +14,10 @@ import { figureAddress } from '../../download/core/figureSource.ts';
 import type { FigureStates } from '../../download/core/figureState.ts';
 import { setPageFigureSource } from '../../download/core/pageFigureSource.ts';
 import { useFigureCopyShortcut } from '../../download/ui/useFigureCopyShortcut.ts';
+import {
+  linkedFigureValue,
+  settleLinkedFigure,
+} from '../../share/core/linkedFigure.ts';
 import { figureOutputKey, readFigureOutput } from '../core/figureOutput.ts';
 import type { HostOutputs } from '../core/hostOutputs.ts';
 import type { HostSettings } from '../core/hostSettings.ts';
@@ -85,11 +89,16 @@ export interface HostHandlers {
 /** Once per page: React may mount the caller twice, the host is greeted once. */
 let started = false;
 
+/** Once per page too: the figure its link carries is opened once. */
+let opened = false;
+
 /**
  * Introduce the tool to its parent frame, or to the window that opened it, and
  * serve that host for the life of the page. Framed or not, Ctrl+C with no text
  * selected and no editor focused copies the figure the tool hands back, as a host would take it —
- * see {@link HostHandlers.copyShortcut}.
+ * see {@link HostHandlers.copyShortcut}. A link carrying one of the tool's
+ * figures (`?figure=`) opens it through the same `load` as a host handing it
+ * back, and the page says what the link could not carry.
  *
  * Call it after the hook that applies the address: effects run in order, so
  * the address has been applied by the time the host is greeted, and a host's
@@ -131,6 +140,22 @@ export function useHostConnection(
       }),
     [tool],
   );
+
+  useEffect(() => {
+    const value = linkedFigureValue();
+    if (opened || value === undefined) return;
+    opened = true;
+    import('../core/openLinkedFigure.ts')
+      .then(({ openLinkedFigure }) =>
+        openLinkedFigure(value, tool.name, (inputs) =>
+          latest.current.load(inputs),
+        ),
+      )
+      .catch(() => {
+        opened = false;
+      })
+      .finally(settleLinkedFigure);
+  }, [tool]);
 
   useEffect(() => {
     if (started) return;

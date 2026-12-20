@@ -22,6 +22,12 @@ export {
   pipeBytes,
   toBase64Url,
 } from './linkBytes.ts';
+export {
+  FIGURE_PARAM,
+  forgetLinkedFigure,
+  linkedFigureShown,
+  opensLinkedFigure,
+} from './linkedFigure.ts';
 export type { LinkTextLimits } from './linkText.ts';
 export { packLinkText, unpackLinkText } from './linkText.ts';
 export {

@@ -71,9 +71,14 @@ afterEach(() => {
  * One load of the page: its cells, its session, and what it said.
  * @param store - The drafts every load shares.
  * @param limit - How many drafts it keeps.
+ * @param create - What makes its session, as the page that loads it does.
  * @returns The page.
  */
-function page(store: DraftStore<Doc>, limit?: number) {
+function page(
+  store: DraftStore<Doc>,
+  limit?: number,
+  create = createDraftSession,
+) {
   const cells = {
     document: cell<Doc>({ items: [] }),
     file: cell<DocumentFile<Doc> | null>(null),
@@ -81,7 +86,7 @@ function page(store: DraftStore<Doc>, limit?: number) {
   };
   const said: string[] = [];
   let watcher: (() => void) | undefined;
-  const session = createDraftSession<Doc>({
+  const session = create<Doc>({
     scope: 'test-cheminfo',
     store,
     cells,
@@ -165,6 +170,42 @@ test('a page opened on a link does not replace it with the last work', async () 
 
   expect(linked.cells.document.value).toStrictEqual({ items: [] });
   expect(linked.said).toStrictEqual([]);
+});
+
+test('a page opened on the figure its link carries keeps that one, and leaves it out of the address', async () => {
+  const store = createDraftStore({ name: 'test-figure', read: readDoc });
+  await store.put({
+    id: 'last',
+    document: { items: ['last work'] },
+    createdAt: 1,
+    updatedAt: 1,
+  });
+  const addresses: string[] = [];
+  const address = { pathname: '/', search: '?panel=page&figure=1.A', hash: '' };
+  vi.stubGlobal('location', address);
+  vi.stubGlobal('history', {
+    state: null,
+    replaceState: (_state: unknown, _title: string, url: string) => {
+      addresses.push(url);
+    },
+  });
+  vi.resetModules();
+  const [fresh, figure] = await Promise.all([
+    import('../createDraftSession.ts'),
+    import('../../../share/core/linkedFigure.ts'),
+  ]);
+  const opened = page(store, undefined, fresh.createDraftSession);
+  const starting = opened.session.start({ linked: false });
+
+  // The tool opens the figure while the drafts wait for it.
+  opened.cells.document.value = { items: ['figure'] };
+  figure.settleLinkedFigure();
+  await starting;
+
+  expect(opened.cells.document.value).toStrictEqual({ items: ['figure'] });
+  expect(opened.cells.draftId.value).not.toBe('last');
+  expect(opened.said).toStrictEqual([]);
+  expect(addresses).toStrictEqual(['/?panel=page']);
 });
 
 test('the file a document is kept in comes back with its draft', async () => {

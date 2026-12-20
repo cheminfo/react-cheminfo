@@ -19,7 +19,12 @@ import {
 } from '../../router/core/query.ts';
 import { EMBED_PARAM, HIDE_PARAM } from '../../share/core/config.ts';
 import { escapeAttribute } from '../../share/core/escape.ts';
+import { FIGURE_PARAM } from '../../share/core/linkedFigure.ts';
 
+import { drawingFigure } from './drawingMetadata.ts';
+import type { FigureLink } from './figureLink.ts';
+import { linkAttribute, linkTo } from './figureLink.ts';
+import type { LinkedFigureContent } from './figureLinkPacking.ts';
 import { figureRevision } from './figureRevision.ts';
 import {
   FIGURE_SOURCE_NAMESPACE,
@@ -58,11 +63,13 @@ export interface FigureSource extends FigureStates {
   revision?: string;
 }
 
-// What only a framing page asks for: the figure itself never depends on it.
-const FRAME_PARAMS: ReadonlySet<string> = new Set([
+// What only a framing page asks for, which the figure never depends on, and
+// the figure the page itself was opened on, which it may no longer show.
+const LEFT_OUT: ReadonlySet<string> = new Set([
   EMBED_PARAM,
   HIDE_PARAM,
   CARD_PARAM,
+  FIGURE_PARAM,
 ]);
 
 /**
@@ -70,6 +77,10 @@ const FRAME_PARAMS: ReadonlySet<string> = new Set([
  * named before. It goes into the figure's own `<metadata>` when it has one, so
  * a file that keeps its data there, and leaves that element out of what it
  * checks, still checks the same.
+ *
+ * A figure its site can open again also states the link that does it, so a
+ * PDF, a Word document or any other program can put it around the picture
+ * (`readFigureLink`).
  * @param svg - The figure, as an SVG document.
  * @param source - Where it came from, and what it was drawn from.
  * @returns The figure, saying where it came from.
@@ -79,8 +90,24 @@ export async function withFigureSource(
   source: FigureSource,
 ): Promise<string> {
   const text = withoutFigureSource(svg);
-  const element = await sourceElement(source, text);
+  const element = await sourceElement(source, text, await linkOf(source, text));
   return withMetadataElement(text, element) ?? svg;
+}
+
+/**
+ * The figure a link carries, as the file it was made from: everything a site
+ * opens it from, and no picture.
+ * @param content - What the link carries.
+ * @param source - The site that drew it, and the page it opened.
+ * @returns The figure, as an SVG document.
+ */
+export async function linkedFigureSvg(
+  content: LinkedFigureContent,
+  source: Pick<FigureSource, 'site' | 'href'>,
+): Promise<string> {
+  const svg = drawingFigure(content.drawing);
+  const element = await sourceElement({ ...source, ...content.states }, svg);
+  return withMetadataElement(svg, element) ?? svg;
 }
 
 /**
@@ -107,22 +134,36 @@ export function readFigureSource(svg: string): FigureSource | undefined {
 /**
  * The address a figure records: the page's own, without what only a framing
  * page asks for — the dropped chrome, the parts left out, the card — so it
- * opens the page whole, and a host adds its own framing back.
+ * opens the page whole, and a host adds its own framing back; and without the
+ * figure the page was opened on, which may not be the one it shows.
  * @param href - The page's address, as the location holds it.
  * @returns The address.
  */
 export function figureAddress(href: string): string {
   const url = new URL(href);
   const entries = parseQueryEntries(url.search).filter(
-    ([key]) => !FRAME_PARAMS.has(key),
+    ([key]) => !LEFT_OUT.has(key),
   );
   const query = formatQueryEntries(entries);
   return `${url.origin}${url.pathname}${query === '' ? '' : `?${query}`}`;
 }
 
+// Saving a figure never fails over its link: it is then saved without one.
+async function linkOf(
+  source: FigureSource,
+  figure: string,
+): Promise<FigureLink | undefined> {
+  try {
+    return await linkTo(source, figure);
+  } catch {
+    return undefined;
+  }
+}
+
 async function sourceElement(
   source: FigureSource,
   figure: string,
+  link?: FigureLink,
 ): Promise<string> {
   const revision = source.revision ?? figureRevision(source.site);
   const attributes = [
@@ -135,7 +176,7 @@ async function sourceElement(
       ? []
       : [`revision="${escapeAttribute(revision)}"`]),
   ];
-  const open = `<cheminfo:source xmlns:cheminfo="${FIGURE_SOURCE_NAMESPACE}" ${attributes.join(' ')}`;
+  const open = `<cheminfo:source xmlns:cheminfo="${FIGURE_SOURCE_NAMESPACE}" ${attributes.join(' ')}${linkAttribute(link)}`;
   const [parts, digest] = await Promise.all([
     stateElements(source),
     figureDigest(figure),

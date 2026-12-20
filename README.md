@@ -1556,6 +1556,24 @@ useHostConnection(TOOL, {
   `.<site>.zip`. `savedRevisionAddress` (`/core`) accepts only another
   deployment of the running site's own Pages project, never an address a file
   chooses.
+- **A figure opens from a link, with no file and no server.** Every figure a
+  site can open again states a link to itself — the page that drew it and
+  `?figure=<its state, packed>` — which `readFigureLink(svg)` (`/core`) reads,
+  so a PDF, a Word document or a page puts it around the picture. On the site,
+  `useHostConnection` hands the figure to the same `load` a host's figure goes
+  to: a site writes nothing for it. `figureLink(svg, { maxLength })` makes a
+  shorter one, `SAFE_FIGURE_LINK` (2,000 characters) being what every program
+  on Windows passes on whole, and says what the link `carries`: the `whole`
+  figure, a `reduced` one, or `none`.
+- **A link too short says what it lost.** Only measured curves are ever
+  reduced — a list of numbers beside an axis of the same length — first rounded,
+  with every point kept, then with fewer points; everything else is exact or
+  the link carries `none`. The page that opens it shows, until it is closed,
+  how far off a value may be, how many points are left, how many pictures are
+  missing, or that the figure was too large, cut short or unreadable.
+  `createDraftSession` keeps the figure as the tab's own work and takes it out
+  of the address; a site with drafts of its own calls `linkedFigureShown` and
+  `forgetLinkedFigure` (`/core`).
 
 ```ts
 useHostConnection(TOOL, {

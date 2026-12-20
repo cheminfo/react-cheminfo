@@ -13,6 +13,18 @@ export {
   FIGURE_STATE_ENCODING,
   MAX_FIGURE_STATE_BYTES,
 } from './figurePacking.ts';
+export type {
+  FigureLink,
+  FigureLinkCarries,
+  FigureLinkOptions,
+} from './figureLink.ts';
+export {
+  MAX_FIGURE_LINK,
+  SAFE_FIGURE_LINK,
+  figureLink,
+  readFigureLink,
+} from './figureLink.ts';
+export type { FigureLinkLoss } from './linkedCurves.ts';
 export type { FigureSource } from './figureSource.ts';
 export {
   FIGURE_SOURCE_NAMESPACE,

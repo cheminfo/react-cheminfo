@@ -30,7 +30,7 @@ test('a figure carries its data, view and preferences as JSON, and opens again o
   });
 
   expect(svg).toMatch(
-    /<cheminfo:source xmlns:cheminfo="https:\/\/www\.cheminfo\.org\/ns\/source\/2" site="3d" href="[^"]+" generator="3d\.cheminfo\.org 1\.2\.0" digest="[\da-f]{64}"><cheminfo:data version="1" encoding="json">\{"smiles":"CCO",/,
+    /<cheminfo:source xmlns:cheminfo="https:\/\/www\.cheminfo\.org\/ns\/source\/2" site="3d" href="[^"]+" generator="3d\.cheminfo\.org 1\.2\.0" link="[^"]+" digest="[\da-f]{64}"><cheminfo:data version="1" encoding="json">\{"smiles":"CCO",/,
   );
   expect(svg).toContain(
     '<cheminfo:view version="2" encoding="json">{"camera":[0,0,5]}</cheminfo:view><cheminfo:preferences version="1" encoding="json">{"panels":["conformers"]}</cheminfo:preferences></cheminfo:source></metadata><rect',

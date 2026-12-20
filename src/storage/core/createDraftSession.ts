@@ -1,10 +1,13 @@
 import type { ChromeKey } from '../../i18n/core/chromeCatalog.ts';
 import { CHROME_CATALOG } from '../../i18n/core/chromeCatalog.ts';
 import type { MessageValues } from '../../i18n/core/messageValues.ts';
+import {
+  forgetLinkedFigure,
+  linkedFigureShown,
+} from '../../share/core/linkedFigure.ts';
 
 import type { Autosave } from './createAutosave.ts';
 import { createAutosave } from './createAutosave.ts';
-import type { Draft } from './createDraftStore.ts';
 import { createRestoreGuard } from './createRestoreGuard.ts';
 import { createTabClaims } from './createTabClaims.ts';
 import type { DocumentFile } from './documentFile.ts';
@@ -13,7 +16,7 @@ import {
   DRAFT_LIMIT,
   afterPaint,
   documentFile,
-  draftFile,
+  draftOf,
   tidyDrafts,
 } from './draftFiles.ts';
 import { keepStarted } from './draftKeeping.ts';
@@ -165,14 +168,7 @@ export function createDraftSession<D>(
       if (written.delete(kept.id)) changed();
       return;
     }
-    const draft: Draft<D> = {
-      id: kept.id,
-      document: kept.document,
-      createdAt: kept.createdAt,
-      updatedAt: Date.now(),
-    };
-    if (kept.file) draft.file = draftFile(kept.file, kept.document, keepSaved);
-    await store.put(draft);
+    await store.put(draftOf(kept, keepSaved));
     await tidy(kept.id);
     if (!written.has(kept.id)) {
       written.add(kept.id);
@@ -195,8 +191,9 @@ export function createDraftSession<D>(
     try {
       const available = await store.isAvailable();
       status.available.value = available;
+      const onFigure = await linkedFigureShown();
       if (!available) return () => undefined;
-      if (!linked) {
+      if (!linked && !onFigure) {
         reopening ??= reopenLastWork({
           claims,
           guard,
@@ -221,6 +218,8 @@ export function createDraftSession<D>(
         keep(document, file, id);
       });
     });
+    // The figure is now this tab's draft, which a reload reopens as it was left.
+    if (!isEmpty(cells.document.peek())) forgetLinkedFigure();
     return () => {
       stop();
       const ending = autosave;

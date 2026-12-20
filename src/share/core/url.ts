@@ -1,6 +1,7 @@
 import type { ShareConfig } from './config.ts';
 import { applyShareConfig } from './config.ts';
 import { escapeAttribute } from './escape.ts';
+import { withoutLinkedFigure } from './linkedFigure.ts';
 import type { ShareParamCodecs, ShareVocabulary } from './vocabulary.ts';
 
 /** What {@link buildShareUrl} needs to write a link. */
@@ -13,7 +14,8 @@ export interface ShareUrlOptions<
    */
   base: string;
   /**
-   * The address as it stands, so the tool's own inputs travel with the link.
+   * The address as it stands, so the tool's own inputs travel with the link;
+   * the figure the page was opened on does not.
    * @default ''
    */
   search?: string;
@@ -33,7 +35,8 @@ export function buildShareUrl<
   Codecs extends ShareParamCodecs = Record<string, never>,
 >(options: ShareUrlOptions<Codecs>): string {
   const { base, search = '', config, vocabulary } = options;
-  const query = applyShareConfig(search, config, vocabulary);
+  const inputs = withoutLinkedFigure(search);
+  const query = applyShareConfig(inputs, config, vocabulary);
   const address = trimAddress(base);
   return query === '' ? address : `${address}?${query}`;
 }

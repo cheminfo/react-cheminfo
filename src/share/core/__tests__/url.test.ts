@@ -50,6 +50,17 @@ test('the current address can be handed over as it is', () => {
   expect(url).toBe('https://example.org/course/?mf=CH4&hide=about');
 });
 
+test('the figure the page was opened on does not travel with the page as it now stands', () => {
+  const url = buildShareUrl({
+    base: BASE,
+    search: '?mf=CH4&figure=3.abc',
+    config: parseShareConfig('', BARE_VOCABULARY),
+    vocabulary: BARE_VOCABULARY,
+  });
+
+  expect(url).toBe('https://chemcalc.org/mf-finder?mf=CH4');
+});
+
 test('an embedded link leaves out the header parts it no longer has', () => {
   const url = buildShareUrl({
     base: BASE,

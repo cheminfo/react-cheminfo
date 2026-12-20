@@ -1,6 +1,6 @@
 import equal from 'fast-deep-equal/es6/index.js';
 
-import type { DraftFile, DraftStore } from './createDraftStore.ts';
+import type { Draft, DraftFile, DraftStore } from './createDraftStore.ts';
 import type { DocumentFile } from './documentFile.ts';
 
 /**
@@ -22,6 +22,19 @@ export function draftFile<D>(
   if (modified && keepSaved) kept.saved = file.saved;
   if (file.parts) kept.parts = file.parts;
   return kept;
+}
+
+/**
+ * The draft a document is written as, changed now.
+ * @param kept - The document, with its draft and its file.
+ * @param keepSaved - Whether the saved document is kept beside it.
+ * @returns The draft.
+ */
+export function draftOf<D>(kept: KeptDraft<D>, keepSaved: boolean): Draft<D> {
+  const { id, document, file, createdAt } = kept;
+  const draft: Draft<D> = { id, document, createdAt, updatedAt: Date.now() };
+  if (file) draft.file = draftFile(file, document, keepSaved);
+  return draft;
 }
 
 /**

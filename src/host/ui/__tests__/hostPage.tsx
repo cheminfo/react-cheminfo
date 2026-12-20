@@ -10,10 +10,11 @@ import type { HostHandlers } from '../useHostConnection.ts';
  * @returns The tool's component, and the figure helpers of that same page.
  */
 export async function loadToolPage(tool: ToolInterface) {
-  const [connection, revision, pageSource] = await Promise.all([
+  const [connection, revision, pageSource, source] = await Promise.all([
     import('../useHostConnection.ts'),
     import('../../../download/core/figureRevision.ts'),
     import('../../../download/core/pageFigureSource.ts'),
+    import('../../../download/core/figureSource.ts'),
   ]);
   function Tool(props: { handlers: HostHandlers }): ReactElement {
     connection.useHostConnection(tool, props.handlers);
@@ -21,6 +22,7 @@ export async function loadToolPage(tool: ToolInterface) {
   }
   return {
     Tool,
+    figureAddress: source.figureAddress,
     figureRevision: revision.figureRevision,
     withPageFigureSource: pageSource.withPageFigureSource,
   };

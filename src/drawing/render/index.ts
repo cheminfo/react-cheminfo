@@ -111,4 +111,5 @@ export type { DrawingStyle } from './style.ts';
 export type { StyleLengthRange } from './parseStyle.ts';
 export { DRAWING_STYLE_LIMITS, parseDrawingStyle } from './parseStyle.ts';
 export type { MoleculeGroup, SvgOptions } from './svg.ts';
-export { DRAW_NAMESPACE, sceneBody, sheetBody } from './svg.ts';
+export { DRAW_NAMESPACE } from '../../download/core/drawingMetadata.ts';
+export { sceneBody, sheetBody } from './svg.ts';
