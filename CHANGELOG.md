@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.171.2](https://github.com/cheminfo/react-cheminfo/compare/v0.171.1...v0.171.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* draw a dashed dot, and a smooth side bent by its control points ([8a982d6](https://github.com/cheminfo/react-cheminfo/commit/8a982d62b957d67cdde9203e0c7098f03825f4b3))
+* keep the corners of a freehand stroke and close its small loops ([b5f1275](https://github.com/cheminfo/react-cheminfo/commit/b5f1275ad97ad7977285aa05cd80cec706d33157))
+
 ## [0.171.1](https://github.com/cheminfo/react-cheminfo/compare/v0.171.0...v0.171.1) (2026-12-19)
 
 
