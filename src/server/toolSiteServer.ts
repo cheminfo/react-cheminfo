@@ -126,6 +126,8 @@ export async function toolSiteServer(
       api: OPERATOR_API,
       pages: operations.pages ?? OPERATOR_PAGES,
     },
+    // The operations answer it themselves, and more to `MONITOR_TOKEN`.
+    health: operations === undefined,
   });
   return app;
 }

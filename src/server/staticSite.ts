@@ -60,6 +60,12 @@ export interface StaticSiteOptions {
    * @default undefined - no operator
    */
   operator?: OperatorPages;
+  /**
+   * Whether `/health` is answered here; `false` when the server registers its
+   * own.
+   * @default true
+   */
+  health?: boolean;
 }
 
 /** A page: the file with the snippet in its head, and the tag a browser checks. */
@@ -91,12 +97,12 @@ export async function staticSite(
   fastify: FastifyInstance,
   options: StaticSiteOptions,
 ): Promise<void> {
-  const { trackingScript, operator } = options;
+  const { trackingScript, operator, health = true } = options;
   const { redirects = {}, reserved = ['/v1/'] } = options;
   const root = resolve(options.root);
   const basePath = normalizeBasePath(options.basePath ?? '');
 
-  await healthRoute(fastify);
+  if (health) await healthRoute(fastify);
 
   const files = await listSiteFiles(root);
   if (files === undefined) {

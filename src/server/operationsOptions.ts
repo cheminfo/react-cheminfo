@@ -13,8 +13,8 @@ export interface SiteOperationsOptions {
    */
   dataDirectory: string;
   /**
-   * Where `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `COOKIE_SECRET`, `ADMIN_TOKEN`
-   * and `ADMIN_SIGN_IN_LIMIT` are read.
+   * Where `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `COOKIE_SECRET`, `ADMIN_TOKEN`,
+   * `ADMIN_SIGN_IN_LIMIT` and `MONITOR_TOKEN` are read.
    * @default process.env
    */
   env?: ServerEnvironment;
