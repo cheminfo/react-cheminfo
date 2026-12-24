@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.176.0](https://github.com/cheminfo/react-cheminfo/compare/v0.175.0...v0.176.0) (2026-12-24)
+
+
+### Features
+
+* give toolSiteServer an operator: sign-in, logs, monitoring and access rules ([74b309a](https://github.com/cheminfo/react-cheminfo/commit/74b309a61d6b3e7b0c3ee532e7f076082311afa3))
+
 ## [0.175.0](https://github.com/cheminfo/react-cheminfo/compare/v0.174.0...v0.175.0) (2026-12-20)
 
 
