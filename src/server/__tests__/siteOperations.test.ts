@@ -212,3 +212,22 @@ function page(title: string, tag = ''): string {
   const head = tag === '' ? '' : `${tag}\n`;
   return `<!doctype html><html><head><title>${title}</title>${head}</head></html>`;
 }
+
+test('/health says ok to a probe, and how the server is doing to the token', async () => {
+  const app = await server({ MONITOR_TOKEN: 'token-of-the-monitor' });
+  const probe = await app.inject('/health');
+  const wrong = await app.inject({ url: '/health', headers: OPERATOR });
+  const read = await app.inject({
+    url: '/health',
+    headers: { authorization: 'Bearer token-of-the-monitor' },
+  });
+  await app.close();
+
+  expect([probe.statusCode, probe.json()]).toStrictEqual([
+    200,
+    { status: 'ok' },
+  ]);
+  expect(wrong.statusCode).toBe(401);
+  expect(read.statusCode).toBe(200);
+  expect(Object.keys(read.json()).toSorted()).toContain('host');
+});

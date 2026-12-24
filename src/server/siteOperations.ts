@@ -104,6 +104,12 @@ export async function openOperations(
       },
       { prefix: OPERATOR_API },
     );
+    // Outside the rules, so a probe is never refused.
+    monitoring.registerServerHealth(app, {
+      store: monitor,
+      token: env.MONITOR_TOKEN,
+      dataDirectory,
+    });
     // Outside the rules, so a client they refuse still reads why.
     monitoring.registerAccessStatus(app, {
       store: monitor,

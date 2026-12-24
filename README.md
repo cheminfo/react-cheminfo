@@ -2359,6 +2359,7 @@ Install its three optional peers beside it: `fastify-apache-logs`,
 | `/v1/admin/session`, `login`, `logout`, `password`, `users`      | the accounts, from `service-accounts-backend`                    |
 | `/v1/admin/monitor/…`                                            | the monitor, from `service-monitor-backend`, to an account alone |
 | `/v1/access/status`                                              | what the access rules allow the client that asks                 |
+| `/health`                                                        | `ok` to a probe, the state of the server to `MONITOR_TOKEN`      |
 | `/system`, `/accounts` and below, in any language (`/fr/system`) | the home page, not indexed, for the site to draw the page        |
 
 - **The first account** is `ADMIN_USERNAME` (`admin`) with `ADMIN_PASSWORD`.
@@ -2371,6 +2372,9 @@ Install its three optional peers beside it: `fastify-apache-logs`,
   There is none at first: everybody is served.
 - **`COOKIE_SECRET`** signs the sessions. Unset, a key is drawn once and kept in
   `sqlite/session.key`. `ADMIN_TOKEN` and `ADMIN_SIGN_IN_LIMIT` are read too.
+- **`MONITOR_TOKEN`**, sent to `/health` as `Authorization: Bearer <token>`,
+  reads the processor, the memory, the disk and the requests of the server.
+  Unset, `/health` says `ok` and nothing more.
 - Behind a proxy, set `TRUST_PROXY`, or every request has the proxy's address.
 
 The same build is also served by a static host, which has no operator. The
