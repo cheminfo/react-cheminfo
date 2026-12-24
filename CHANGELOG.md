@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.177.0](https://github.com/cheminfo/react-cheminfo/compare/v0.176.0...v0.177.0) (2026-12-24)
+
+
+### Features
+
+* tell the monitor token the state of the server at /health ([#205](https://github.com/cheminfo/react-cheminfo/issues/205)) ([ce31afe](https://github.com/cheminfo/react-cheminfo/commit/ce31afe91401b8a8a6573d4a2892da8d89beef9c))
+
 ## [0.176.0](https://github.com/cheminfo/react-cheminfo/compare/v0.175.0...v0.176.0) (2026-12-24)
 
 
