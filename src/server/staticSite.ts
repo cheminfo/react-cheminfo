@@ -4,11 +4,14 @@ import { join, relative, resolve, sep } from 'node:path';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
 import { digestHex } from '../download/core/digestHex.ts';
+import { operatorTag } from '../operations/core/operatorTag.ts';
 import { joinBasePath, normalizeBasePath } from '../router/core/basePath.ts';
 import { injectTrackingScript } from '../seo/core/trackingScript.ts';
 import { escapeAttribute } from '../share/core/escape.ts';
 
 import { healthRoute } from './healthRoute.ts';
+import type { OperatorPages } from './operatorPages.ts';
+import { resolveOperatorPage } from './operatorPages.ts';
 import {
   ALLOW_ORIGIN,
   BUNDLE_CACHE,
@@ -50,6 +53,13 @@ export interface StaticSiteOptions {
    * @default '' - the site owns the root of its host
    */
   basePath?: string;
+  /**
+   * The pages of the operator, which only a server has: each answers the home
+   * page, kept out of the search engines, and every page says where their
+   * routes are, for `operatorApi` to read.
+   * @default undefined - no operator
+   */
+  operator?: OperatorPages;
 }
 
 /** A page: the file with the snippet in its head, and the tag a browser checks. */
@@ -81,7 +91,8 @@ export async function staticSite(
   fastify: FastifyInstance,
   options: StaticSiteOptions,
 ): Promise<void> {
-  const { trackingScript, redirects = {}, reserved = ['/v1/'] } = options;
+  const { trackingScript, operator } = options;
+  const { redirects = {}, reserved = ['/v1/'] } = options;
   const root = resolve(options.root);
   const basePath = normalizeBasePath(options.basePath ?? '');
 
@@ -92,7 +103,9 @@ export async function staticSite(
     fastify.log.warn({ root }, 'no built site: serving the API alone');
     return;
   }
-  const pages = await readPages(root, files, { trackingScript, basePath });
+  const headTags = [trackingScript];
+  if (operator !== undefined) headTags.unshift(operatorTag(operator.api));
+  const pages = await readPages(root, files, { headTags, basePath });
 
   // An optional peer, installed only by a site that has a server: importing
   // react-cheminfo/server must not need it.
@@ -126,7 +139,11 @@ export async function staticSite(
       );
     }
 
-    const file = resolveAddress(files, pathname);
+    let file = resolveAddress(files, pathname);
+    if (file === undefined && operator !== undefined) {
+      file = resolveOperatorPage(files, pathname, operator.pages);
+      if (file !== undefined) reply.header('x-robots-tag', 'noindex');
+    }
     if (file === undefined) {
       return sendPage(request, reply, pages.get('404.html'), 404);
     }
@@ -140,30 +157,26 @@ export async function staticSite(
 }
 
 /**
- * Read every page of the build once, with the snippet in its head and the
+ * Read every page of the build once, with the tags in its head and the
  * mount in its `<base>`.
  * @param root - The build.
  * @param files - Its files.
  * @param stamp - What is written into every page.
- * @param stamp.trackingScript - The snippet, if any.
+ * @param stamp.headTags - What goes at the end of the head: the snippet, if any.
  * @param stamp.basePath - The mount, `''` for none.
  * @returns The pages, by file.
  */
 async function readPages(
   root: string,
   files: ReadonlySet<string>,
-  stamp: { trackingScript: string | undefined; basePath: string },
+  stamp: { headTags: ReadonlyArray<string | undefined>; basePath: string },
 ): Promise<Map<string, Page>> {
   const htmlFiles = [...files].filter((file) => file.endsWith('.html'));
   const pages = await Promise.all(
     htmlFiles.map(async (file) => {
-      const html = stampBase(
-        injectTrackingScript(
-          await readFile(join(root, file), 'utf8'),
-          stamp.trackingScript,
-        ),
-        stamp.basePath,
-      );
+      let html = await readFile(join(root, file), 'utf8');
+      for (const tag of stamp.headTags) html = injectTrackingScript(html, tag);
+      html = stampBase(html, stamp.basePath);
       return [file, { html, etag: await etagOf(html) }] as const;
     }),
   );

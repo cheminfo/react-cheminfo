@@ -73,6 +73,7 @@ export * from './moleculesClient/core/index.ts';
 export * from './moleculesSources/core/index.ts';
 export * from './moleculesToken/core/index.ts';
 export * from './number/core/index.ts';
+export * from './operations/core/index.ts';
 export * from './orbital/core/index.ts';
 // OSIRIS predictions, OpenChemLib handed in by the caller.
 export * from './osiris/core/index.ts';

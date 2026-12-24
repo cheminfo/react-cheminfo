@@ -2337,6 +2337,55 @@ The pieces are exported on their own for a backend that is not a tool site:
 `listenSite` (listen, and close on a signal, then run `onClose`), and the
 type-only `FastifyTyped` (`@fastify/type-provider-typebox` is an optional peer).
 
+#### An operator: sign-in, logs, monitoring and access rules
+
+`operations` gives the server an operator. Left out, nothing changes and nothing
+is written on the disk.
+
+```ts
+toolSiteServer({
+  siteId: 'osiris',
+  config,
+  operations: { dataDirectory: process.env.DATA_DIR || 'data' },
+  registerApi,
+});
+```
+
+Install its three optional peers beside it: `fastify-apache-logs`,
+`service-accounts-backend` and `service-monitor-backend`.
+
+| Address                                                          | What it answers                                                  |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `/v1/admin/session`, `login`, `logout`, `password`, `users`      | the accounts, from `service-accounts-backend`                    |
+| `/v1/admin/monitor/…`                                            | the monitor, from `service-monitor-backend`, to an account alone |
+| `/v1/access/status`                                              | what the access rules allow the client that asks                 |
+| `/system`, `/accounts` and below, in any language (`/fr/system`) | the home page, not indexed, for the site to draw the page        |
+
+- **The first account** is `ADMIN_USERNAME` (`admin`) with `ADMIN_PASSWORD`.
+  Once an account exists, both are ignored: the password is changed on the
+  Accounts page. Without `ADMIN_PASSWORD`, no account is created.
+- **Every request** is in `logs/http`, and every line logged in `logs/service`,
+  for good. The requests of the API are also in `sqlite/monitor.sqlite`, which
+  is filled again from the logs when it is deleted.
+- **The access rules** judge what `registerApi` registers, `/docs` included.
+  There is none at first: everybody is served.
+- **`COOKIE_SECRET`** signs the sessions. Unset, a key is drawn once and kept in
+  `sqlite/session.key`. `ADMIN_TOKEN` and `ADMIN_SIGN_IN_LIMIT` are read too.
+- Behind a proxy, set `TRUST_PROXY`, or every request has the proxy's address.
+
+The same build is also served by a static host, which has no operator. The
+server writes a tag in the head of its pages, and `operatorApi()` of
+`react-cheminfo/core` reads it: `/v1/admin` on the server, `undefined` anywhere
+else. A page asks nothing of the network to know that it has no sign-in to offer.
+
+```ts
+const api = operatorApi();
+export const accounts =
+  api === undefined
+    ? undefined
+    : createAccountSession(createAccountsClient(withBase(api)));
+```
+
 ### A single-page app, served by its backend
 
 A backend that serves a Vite single-page app answers every address the app

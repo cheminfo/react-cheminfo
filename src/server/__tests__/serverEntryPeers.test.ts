@@ -14,7 +14,17 @@ const PEERS = new Set([
   'react',
   'react-dom',
   'vite',
+  'fastify-apache-logs',
+  'service-accounts-backend',
+  'service-monitor-backend',
 ]);
+
+/** What `operations` of `toolSiteServer` asks the site to install. */
+const OPERATIONS_PEERS = [
+  'fastify-apache-logs',
+  'service-accounts-backend',
+  'service-monitor-backend',
+];
 
 test('importing react-cheminfo/server loads no optional peer', () => {
   const graph = staticGraph(ENTRY);
@@ -34,10 +44,13 @@ test('importing react-cheminfo/server loads no optional peer', () => {
   expect(offenders).toStrictEqual([]);
 });
 
-test('what the server imports on its first call is a dependency, never an optional peer', () => {
+test('what the server imports on its first call is a dependency, but for the operator’s packages', () => {
   const manifest = JSON.parse(
     readFileSync(resolve(import.meta.dirname, '../../../package.json'), 'utf8'),
-  ) as { dependencies?: Record<string, string> };
+  ) as {
+    dependencies?: Record<string, string>;
+    peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+  };
   const onFirstCall = new Set<string>();
   for (const file of staticGraph(ENTRY).keys()) {
     const imports = readFileSync(file, 'utf8').matchAll(
@@ -53,8 +66,16 @@ test('what the server imports on its first call is a dependency, never an option
   expect([...onFirstCall].toSorted()).toStrictEqual([
     '@fastify/static',
     'fastify',
+    ...OPERATIONS_PEERS,
   ]);
   expect(
-    [...onFirstCall].filter((name) => !(name in (manifest.dependencies ?? {}))),
+    [...onFirstCall]
+      .filter((name) => !(name in (manifest.dependencies ?? {})))
+      .toSorted(),
+  ).toStrictEqual(OPERATIONS_PEERS);
+  expect(
+    OPERATIONS_PEERS.filter(
+      (name) => manifest.peerDependenciesMeta?.[name]?.optional !== true,
+    ),
   ).toStrictEqual([]);
 });

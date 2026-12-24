@@ -17,6 +17,8 @@ export type { HealthRouteOptions } from './server/healthRoute.ts';
 export { healthRoute } from './server/healthRoute.ts';
 export type { ListenSiteOptions } from './server/listenSite.ts';
 export { listenSite } from './server/listenSite.ts';
+export type { SiteOperationsOptions } from './server/operationsOptions.ts';
+export type { OperatorPages } from './server/operatorPages.ts';
 export {
   openchemlibResourcesPath,
   readOpenchemlibResources,
