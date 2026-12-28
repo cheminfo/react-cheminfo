@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+import { notifyMessages } from '../../../i18n/core/session.ts';
 import type { RouteMeta } from '../routes.ts';
 import { startDocumentMeta } from '../startDocumentMeta.ts';
 
@@ -84,6 +85,62 @@ test('a follow rewrites the head on every move, until it is stopped', () => {
     'https://smiles.cheminfo.org/exercises',
   );
   expect(router.following()).toBe(0);
+});
+
+test('a follow writes the head again when the words of another language arrive, until it is stopped', () => {
+  const router = createRouter('/');
+  let arrived = false;
+  const routes = () => [
+    {
+      path: '/',
+      title: arrived ? 'Système' : 'System',
+      description: 'The health of the server.',
+    },
+  ];
+
+  const page = withDocument((document) => {
+    const stop = startDocumentMeta({
+      site: 'smiles',
+      routes,
+      url: router.read,
+      follow: router.follow,
+    });
+
+    expect(document.title).toBe('System — smiles.cheminfo.org');
+
+    arrived = true;
+    notifyMessages();
+
+    expect(document.title).toBe('Système — smiles.cheminfo.org');
+
+    stop();
+    arrived = false;
+    notifyMessages();
+  });
+
+  expect(page.title).toBe('Système — smiles.cheminfo.org');
+});
+
+test('with no follow the head is written once, and the words arriving leave it alone', () => {
+  let arrived = false;
+
+  const page = withDocument(() => {
+    startDocumentMeta({
+      site: 'smiles',
+      routes: () => [
+        {
+          path: '/',
+          title: arrived ? 'Système' : 'System',
+          description: 'The health of the server.',
+        },
+      ],
+      url: () => '/',
+    });
+    arrived = true;
+    notifyMessages();
+  });
+
+  expect(page.title).toBe('System — smiles.cheminfo.org');
 });
 
 test('with no follow the head is written once, and stopping does nothing', () => {

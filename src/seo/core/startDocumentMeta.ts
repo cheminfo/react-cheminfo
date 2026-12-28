@@ -8,6 +8,8 @@
  * says only where its address is read and how a change to it is noticed.
  */
 
+import { subscribeToMessages } from '../../i18n/core/session.ts';
+
 import { writeDocumentMeta } from './documentMeta.ts';
 import type { PageMetaOptions } from './pageMeta.ts';
 import { pageDocumentMeta } from './pageMeta.ts';
@@ -26,8 +28,10 @@ export interface StartDocumentMetaOptions extends Omit<
   /**
    * How a change of page is noticed: `effect` from `@preact/signals-react`
    * follows whichever signals `url` reads and hands back the function that
-   * stops it. Left out, the head is written once, which is what a site calling
-   * this from its own `popstate` handler wants.
+   * stops it. The head is also written again when the words of another
+   * language arrive, since a table that is a function of the language names its
+   * routes in them. Left out, the head is written once, which is what a site
+   * calling this from its own `popstate` handler wants.
    * @default undefined — the head is written once
    */
   follow?: (write: () => void) => () => void;
@@ -60,12 +64,16 @@ export function startDocumentMeta(
     writeDocumentMeta(pageDocumentMeta({ ...page, url: url() }));
   };
 
-  return (follow ?? writeOnce)(write);
-}
-
-function writeOnce(write: () => void): () => void {
-  write();
-  return stopNothing;
+  if (follow === undefined) {
+    write();
+    return stopNothing;
+  }
+  const stopFollowing = follow(write);
+  const stopMessages = subscribeToMessages(write);
+  return () => {
+    stopFollowing();
+    stopMessages();
+  };
 }
 
 function stopNothing(): void {
