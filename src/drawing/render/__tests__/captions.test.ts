@@ -218,6 +218,27 @@ test('a caption sits on its anchor by its first baseline, its top or its bottom'
   ).toStrictEqual([-3]);
 });
 
+test('a caption of two lines sits on its anchor by its first baseline, its top or its bottom', () => {
+  const lines = { ...CAPTION, text: 'NaOH\nΔ', align: 'center' } as const;
+  const boxOf = (caption: DrawText) =>
+    primitivesBounds([captionPrimitive(caption, STYLE)]);
+
+  expect(captionPrimitive(lines, STYLE).baselines).toStrictEqual([0, 12]);
+
+  // Over an arrow, the last line ends on the anchor and the first grows up.
+  const over = { ...lines, verticalAlign: 'bottom' } as const;
+
+  expect(captionPrimitive(over, STYLE).baselines).toStrictEqual([-15, -3]);
+  expect(boxOf(over)?.y).toBe(-24);
+  expect(boxOf(over)?.height).toBe(24);
+
+  // Under it, the first line starts on the anchor and the last grows down.
+  const under = { ...lines, verticalAlign: 'top' } as const;
+
+  expect(captionPrimitive(under, STYLE).baselines).toStrictEqual([9, 21]);
+  expect(boxOf(under)?.y).toBe(0);
+});
+
 test('a compound number is one bold line, written with the compound it names', () => {
   const number: DrawText = {
     type: 'text',
