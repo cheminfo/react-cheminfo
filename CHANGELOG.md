@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.178.0](https://github.com/cheminfo/react-cheminfo/compare/v0.177.0...v0.178.0) (2026-12-28)
+
+
+### Features
+
+* a folder panel draws the names of its drafts, and a site keeps its drafts under their first name ([7febbab](https://github.com/cheminfo/react-cheminfo/commit/7febbab155207861484608a573bc9da177918111))
+* a typed number outside its bounds stays in the box of a setting ([73eca7e](https://github.com/cheminfo/react-cheminfo/commit/73eca7e818c1318510cbd4f2419d8e6d455f6a2f))
+* createEditorDocuments takes the formats, view, workspace, figure reading and backup entries of a site ([ff2f9b7](https://github.com/cheminfo/react-cheminfo/commit/ff2f9b71ebcbb29213b159742443f273cc085fb6))
+* Ctrl+S is heard before a text box can keep it, and a button saves in one format ([05a9807](https://github.com/cheminfo/react-cheminfo/commit/05a980705e1b1189614408c104bccff75cd2e9a1))
+* formats of one extension, a note on what a format left out, loose backup restore ([19715eb](https://github.com/cheminfo/react-cheminfo/commit/19715eb87a6f59784d858f7a8e9c67b320ecf793))
+* give any tooltip the help card of a HelpContent ([f401763](https://github.com/cheminfo/react-cheminfo/commit/f401763e540fa2bbcac9a45323b6be7952d1fc18))
+* share the bench model of the physics workbenches ([a2d56e9](https://github.com/cheminfo/react-cheminfo/commit/a2d56e9203a41038ce4586651fea8afe9360f693))
+* share the bench state and tools of the physics workbenches ([2d43896](https://github.com/cheminfo/react-cheminfo/commit/2d4389693d133b2d24fad46a6b0876e3ee99505b))
+* share the canvas frame of the bench ([9132af3](https://github.com/cheminfo/react-cheminfo/commit/9132af395f1983a7096eee920b22288270274b80))
+* share the off-screen figure and the tool card of the bench ([563f8b0](https://github.com/cheminfo/react-cheminfo/commit/563f8b0d1991d04734ea70f6328cc462c743aab2))
+* share the palette tools, selection marks and press of the bench ([a35688a](https://github.com/cheminfo/react-cheminfo/commit/a35688ae34ffbff095ef58136f7b1e9d65618020))
+* share the settings of a piece in the panel ([4c58ca6](https://github.com/cheminfo/react-cheminfo/commit/4c58ca61ee3b4c1f7a5c33bcdcb43d89cf925c38))
+* word the System and Accounts pages of every site in five languages ([51e30dc](https://github.com/cheminfo/react-cheminfo/commit/51e30dc5c33c4c15246467313ac2333d02165414))
+
 ## [0.177.0](https://github.com/cheminfo/react-cheminfo/compare/v0.176.0...v0.177.0) (2026-12-24)
 
 
