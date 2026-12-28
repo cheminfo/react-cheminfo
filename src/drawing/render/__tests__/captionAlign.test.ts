@@ -66,3 +66,14 @@ test('a caption in Times is aligned on the width Times gives it', () => {
     y: 50,
   });
 });
+
+test('a caption is laid out with the metrics of its own font', () => {
+  const family = "'Times New Roman', Times, serif";
+  const times = captionPrimitive({ ...CAPTION, family }, STYLE);
+
+  expect(times.family).toBe(family);
+  expect(times.widths[0]).toBeCloseTo(
+    textWidth('EtN', 10, false, 'times') + textWidth('3', 7, false, 'times'),
+    6,
+  );
+});
