@@ -161,3 +161,12 @@ test('a site whose drafts were first kept under another name keeps reading them 
 
   expect(kept.map((document) => document.name)).toStrictEqual(['Pendulum']);
 });
+
+test('the drafts keep the family’s twenty unless the site asks for another number', () => {
+  expect(editor().documents.draftSession.limit).toBe(20);
+  expect(editor([], { limit: 3 }).documents.draftSession.limit).toBe(3);
+  expect(
+    editor([], { limit: Number.POSITIVE_INFINITY }).documents.draftSession
+      .limit,
+  ).toBe(Number.POSITIVE_INFINITY);
+});

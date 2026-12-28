@@ -1260,6 +1260,7 @@
   "drafts.empty": "Your work is kept here as you go, and comes back after a reload or a crash.",
   "drafts.unavailable": "This browser does not let the page keep drafts: save your work to keep it.",
   "drafts.usage": "Kept in this browser only, the latest {count}: {size}. Save or back up what you want to keep.",
+  "drafts.usageAll": "Kept in this browser only: {size}. Save or back up what you want to keep.",
   "drafts.otherTab": "Another tab",
   "drafts.otherTabTooltip": "Open in another tab: switch to that tab to work on it",
   "drafts.onScreenTooltip": "The document on screen",

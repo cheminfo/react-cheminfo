@@ -1260,6 +1260,7 @@
   "drafts.empty": "Su trabajo se guarda aquí sobre la marcha, y vuelve tras una recarga o un fallo.",
   "drafts.unavailable": "Este navegador no permite que la página guarde borradores: guarde su trabajo para conservarlo.",
   "drafts.usage": "Guardados solo en este navegador, los últimos {count}: {size}. Guarde o haga una copia de lo que quiera conservar.",
+  "drafts.usageAll": "Guardados solo en este navegador: {size}. Guarde o haga una copia de lo que quiera conservar.",
   "drafts.otherTab": "Otra pestaña",
   "drafts.otherTabTooltip": "Abierto en otra pestaña: cambie a esa pestaña para trabajar en él",
   "drafts.onScreenTooltip": "El documento en pantalla",

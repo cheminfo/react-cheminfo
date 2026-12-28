@@ -30,7 +30,7 @@ export function createEditorDocuments<D>(
   const { notify, figure, shown, language, entries } = options;
   const { readFigure, view, workspace, documentGenerator } = options;
   const { extraFormats = [], draftsName } = options;
-  const { limit = 10, keepSaved = true, stem = () => 'figure' } = options;
+  const { limit, keepSaved = true, stem = () => 'figure' } = options;
   const { generator = `${site}.cheminfo.org` } = options;
   const { document: onScreen, file, draftId } = cells;
   const name = `${site}-cheminfo`;
@@ -49,8 +49,8 @@ export function createEditorDocuments<D>(
       open(document, { forget: true });
     },
     notify,
-    limit,
     keepSaved,
+    ...(limit === undefined ? {} : { limit }),
     ...(shown ? { shown } : {}),
     ...(language ? { language } : {}),
   });

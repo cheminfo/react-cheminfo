@@ -1260,6 +1260,7 @@
   "drafts.empty": "Ihre Arbeit wird hier laufend aufbewahrt und kommt nach einem Neuladen oder Absturz zurück.",
   "drafts.unavailable": "Dieser Browser lässt die Seite keine Entwürfe aufbewahren: Speichern Sie Ihre Arbeit, um sie zu behalten.",
   "drafts.usage": "Nur in diesem Browser aufbewahrt, die letzten {count}: {size}. Speichern oder sichern Sie, was Sie behalten wollen.",
+  "drafts.usageAll": "Nur in diesem Browser aufbewahrt: {size}. Speichern oder sichern Sie, was Sie behalten wollen.",
   "drafts.otherTab": "Anderer Tab",
   "drafts.otherTabTooltip": "In einem anderen Tab geöffnet: Wechseln Sie zu diesem Tab, um daran zu arbeiten",
   "drafts.onScreenTooltip": "Das angezeigte Dokument",

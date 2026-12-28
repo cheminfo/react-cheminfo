@@ -108,7 +108,7 @@ export interface EditorDocumentsOptions<D> {
   stem?: () => string;
   /**
    * How many drafts are kept.
-   * @default 10
+   * @default 20
    */
   limit?: number;
   /**

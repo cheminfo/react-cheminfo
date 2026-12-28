@@ -67,8 +67,9 @@ export interface DraftsSectionProps<D> {
  * The work this browser keeps as it is done, so a reload or a crash loses
  * nothing: every document not saved anywhere, and every saved one changed
  * since. A saved document left as it is leaves the list, and the page keeps
- * the latest {@link DRAFT_LIMIT} by default. The rows are drawn grey with
- * "Not saved", so nobody takes a draft for a document kept on purpose.
+ * the latest {@link DRAFT_LIMIT} by default, or as many as its session was told
+ * to. The rows are drawn grey with "Not saved", so nobody takes a draft for a
+ * document kept on purpose.
  * @param props - See {@link DraftsSectionProps}.
  * @returns The section.
  */
@@ -76,6 +77,7 @@ export function DraftsSection<D>(props: DraftsSectionProps<D>): ReactElement {
   const { store, session, available, version, currentId, live, file } = props;
   const { name = defaultName, renderName, thumbnail, notify } = props;
   const t = useChromeT();
+  const limit = session.limit ?? DRAFT_LIMIT;
   const needle = usePanelNeedle();
   const load = useCallback(async () => {
     const [drafts, elsewhere, usage] = await Promise.all([
@@ -146,10 +148,14 @@ export function DraftsSection<D>(props: DraftsSectionProps<D>): ReactElement {
       )}
       {listing.data?.usage && unsaved.length > 0 ? (
         <p className="folder-panel__note">
-          {t('drafts.usage', {
-            size: formatBytes(listing.data.usage.usage),
-            count: DRAFT_LIMIT,
-          })}
+          {Number.isFinite(limit)
+            ? t('drafts.usage', {
+                size: formatBytes(listing.data.usage.usage),
+                count: limit,
+              })
+            : t('drafts.usageAll', {
+                size: formatBytes(listing.data.usage.usage),
+              })}
         </p>
       ) : null}
     </FolderSection>

@@ -232,6 +232,7 @@ export function createDraftSession<D>(
   };
 
   return {
+    limit,
     start,
     keep: (keepOptions) => keepStarted(start, keepOptions),
     flush: () => autosave.flush(),

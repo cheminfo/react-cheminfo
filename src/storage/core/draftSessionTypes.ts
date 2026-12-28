@@ -76,6 +76,11 @@ export interface DraftSessionOptions<D> {
 /** What a site does with its drafts. */
 export interface DraftSession {
   /**
+   * How many drafts are kept, `Number.POSITIVE_INFINITY` when every one is.
+   * @default 20
+   */
+  limit?: number;
+  /**
    * Keep the document as a draft from now on, after reopening the last one
    * when the page opened on nothing a link asked for.
    * @returns A function that stops it.

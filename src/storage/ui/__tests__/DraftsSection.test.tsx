@@ -36,7 +36,21 @@ beforeEach(() => {
 afterEach(() => {
   unmountRoot();
   vi.unstubAllGlobals();
+  Reflect.deleteProperty(globalThis.navigator, 'storage');
 });
+
+function noteSays(): string | undefined {
+  return host
+    .querySelector('.folder-panel__note')
+    ?.textContent?.replaceAll(/\s/g, ' ');
+}
+
+function storageSays(usage: number): void {
+  Object.defineProperty(globalThis.navigator, 'storage', {
+    configurable: true,
+    value: { estimate: () => Promise.resolve({ usage, quota: 1e9 }) },
+  });
+}
 
 const NOW = Date.now();
 
@@ -199,4 +213,31 @@ test('the draft on screen leaves the list the moment it is saved', async () => {
     'Einstein.tex.svgUnsaved changes1 hour ago',
     'UntitledNot savedjust nowAnother tab',
   ]);
+});
+
+test('the note under the drafts says how many are kept, the family’s twenty unless told otherwise', async () => {
+  storageSays(2_097_152);
+  await show(sessionOf());
+
+  expect(noteSays()).toBe(
+    'Kept in this browser only, the latest 20: 2.0 MB. Save or back up what you want to keep.',
+  );
+});
+
+test('a session that keeps every draft says so, with no count', async () => {
+  storageSays(2_097_152);
+  await show({ ...sessionOf(), limit: Number.POSITIVE_INFINITY });
+
+  expect(noteSays()).toBe(
+    'Kept in this browser only: 2.0 MB. Save or back up what you want to keep.',
+  );
+});
+
+test('a session that keeps three drafts says three', async () => {
+  storageSays(2_097_152);
+  await show({ ...sessionOf(), limit: 3 });
+
+  expect(noteSays()).toBe(
+    'Kept in this browser only, the latest 3: 2.0 MB. Save or back up what you want to keep.',
+  );
 });

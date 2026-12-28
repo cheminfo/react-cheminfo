@@ -1260,6 +1260,7 @@
   "drafts.empty": "Il tuo lavoro è conservato qui man mano, e torna dopo un ricaricamento o un arresto.",
   "drafts.unavailable": "Questo browser non permette alla pagina di conservare bozze: salva il tuo lavoro per tenerlo.",
   "drafts.usage": "Conservate solo in questo browser, le ultime {count}: {size}. Salva o fai un backup di ciò che vuoi tenere.",
+  "drafts.usageAll": "Conservate solo in questo browser: {size}. Salva o fai un backup di ciò che vuoi tenere.",
   "drafts.otherTab": "Altra scheda",
   "drafts.otherTabTooltip": "Aperta in un’altra scheda: passa a quella scheda per lavorarci",
   "drafts.onScreenTooltip": "Il documento sullo schermo",
