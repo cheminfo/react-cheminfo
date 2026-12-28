@@ -4,7 +4,7 @@ import { act } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import { NoResizeObserver } from '../../../__tests__/dom.ts';
+import { NoResizeObserver, typeInto } from '../../../__tests__/dom.ts';
 import { host, mountRoot, root, unmountRoot } from '../../../__tests__/root.ts';
 import {
   cardsAfterTheDelay,
@@ -181,6 +181,30 @@ test('a number stops at its own largest value when nothing else bounds it', () =
   });
 
   expect(edits).toStrictEqual([500]);
+});
+
+test('a number on its way to another stays typed, and is brought within bounds when the box is left', () => {
+  const edits: number[] = [];
+  mount(
+    field({
+      value: 100,
+      onChange: (next) => {
+        edits.push(next);
+      },
+    }),
+  );
+  const box = inputOf('[data-testid="value-focal"]');
+  typeInto(box, '5');
+  typeInto(box, '50');
+  typeInto(box, '900');
+
+  expect(edits).toStrictEqual([50]);
+
+  act(() => {
+    box.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+  });
+
+  expect(edits).toStrictEqual([50, 500]);
 });
 
 test('a switch is on when its value is not zero, with its test id on the box', () => {

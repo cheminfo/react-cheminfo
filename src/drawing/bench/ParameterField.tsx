@@ -1,9 +1,11 @@
 /**
  * One setting of a piece in the panel: a number typed into a box, a switch, or
  * a choice picked from a list grouped under headings, each with its unit and,
- * where the setting needs one, the question mark that explains it. A list may
- * be drawn in two rows, with the formula of the choice picked beside it and
- * its note under. The classes are the site's to style: `bench-field`, its
+ * where the setting needs one, the question mark that explains it. A number
+ * typed outside its bounds stays in the box and goes no further until it is
+ * within them or the box is left. A list may be drawn in two rows, with the
+ * formula of the choice picked beside it and its note under. The classes are
+ * the site's to style: `bench-field`, its
  * `--switch` and `--choice` forms, and `bench-field__label`, `__switch`,
  * `__row`, `__select`, `__formula` and `__note`.
  */
@@ -132,24 +134,28 @@ export function ParameterField<Audience extends string = string>(
       </div>
     );
   }
+  const largest =
+    maxOf === undefined || values === undefined
+      ? max
+      : Math.min(max, maxOf(values));
   return (
     <label className="bench-field">
       {label}
       <NumberInput
         value={value}
         min={min}
-        max={
-          maxOf === undefined || values === undefined
-            ? max
-            : Math.min(max, maxOf(values))
-        }
+        max={largest}
         step={step}
         integer={integer}
         size="small"
         fill
         ariaLabel={name}
         testId={testId}
-        onChange={onChange}
+        onChange={(next) => {
+          // A number on its way to another — the 0 of 0.47 below a minimum of
+          // 0.1 — stays typed; the box brings it within bounds when left.
+          if (next >= min && next <= largest) onChange(next);
+        }}
       />
     </label>
   );
