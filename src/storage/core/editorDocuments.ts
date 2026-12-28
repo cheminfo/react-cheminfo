@@ -112,9 +112,12 @@ export function createEditorDocuments<D>(
     saver,
     markSaved,
     openSaved: (document) => {
-      open(document.data, { forget: false });
-      keepNowhere();
-      markSaved(document);
+      // One change: the draft of the document it replaces stays as it was.
+      signals.batch(() => {
+        open(document.data, { forget: false });
+        keepNowhere();
+        markSaved(document);
+      });
     },
     keepInFile: (handle) => {
       file.value = {

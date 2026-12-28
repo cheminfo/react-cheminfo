@@ -139,7 +139,10 @@ export interface EditorDocuments<D> {
   saver: DocumentSaver<D>;
   /** Remember that the document on screen is the one just saved. */
   markSaved: (document: SavedDocument<D>) => void;
-  /** Open a document saved in this browser; undo brings back the one before. */
+  /**
+   * Open a document saved in this browser, in one change: undo brings back
+   * the one before, and the draft of that one stays in the Drafts list.
+   */
   openSaved: (document: SavedDocument<D>) => void;
   /** Keep the document in the file it was opened from, which Save writes. */
   keepInFile: (handle: FileSystemFileHandle) => void;
