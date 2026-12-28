@@ -32,7 +32,10 @@ export function saveMessage(
   const saved = savedSentence(outcome, t);
   const { note } = outcome;
   return {
-    text: note === undefined ? saved : t('saving.withNote', { saved, note }),
+    text:
+      note === undefined || note.trim() === ''
+        ? saved
+        : t('saving.withNote', { saved, note }),
     intent: 'success',
   };
 }

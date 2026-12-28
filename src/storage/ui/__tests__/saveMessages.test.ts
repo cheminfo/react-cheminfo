@@ -45,3 +45,18 @@ test('a name another document took is said before the note', () => {
     'saving.withNote(saved=saving.savedRenamed(name=a (2).cdx,wanted=a.cdx),note=Left out: arrows.)',
   );
 });
+
+test('a blank note says nothing more than the save does', () => {
+  expect(
+    saveMessage(
+      { kind: 'saved', target: 'file', name: 'a.cdx', note: '' },
+      say,
+    ),
+  ).toStrictEqual({ text: 'saving.saved(name=a.cdx)', intent: 'success' });
+  expect(
+    saveMessage(
+      { kind: 'saved', target: 'file', name: 'a.cdx', note: '  ' },
+      say,
+    )?.text,
+  ).toBe('saving.saved(name=a.cdx)');
+});
