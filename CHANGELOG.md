@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.181.0](https://github.com/cheminfo/react-cheminfo/compare/v0.180.1...v0.181.0) (2026-12-28)
+
+
+### Features
+
+* share the fake file pickers of a browser suite ([104d0c5](https://github.com/cheminfo/react-cheminfo/commit/104d0c524065a0ed71e6147945f33a40b585de38))
+
+
+### Bug Fixes
+
+* a blank note adds nothing to what a save says ([b4cad82](https://github.com/cheminfo/react-cheminfo/commit/b4cad82db73d9964d54bfcdd15e8bf569d94cae5))
+
 ## [0.180.1](https://github.com/cheminfo/react-cheminfo/compare/v0.180.0...v0.180.1) (2026-12-28)
 
 
