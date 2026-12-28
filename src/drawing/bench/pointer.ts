@@ -74,22 +74,40 @@ export function placeAt<K extends string, Place extends string>(
   return piece === undefined ? 'empty' : placeOf(piece);
 }
 
+/** How a drawing marks its pieces and its captions. */
+export interface TargetUnderOptions {
+  /**
+   * The `data-testid` a caption is drawn with.
+   * @default 'caption'
+   */
+  captionTestId?: string;
+  /**
+   * The `data-` attributes, one word each, that also mark a piece and name it
+   * beside `data-id`: the front of a piece, the end of a cable.
+   * @default [] — only `data-id` names a piece
+   */
+  pieceMarks?: readonly string[];
+}
+
 /**
  * What the drawing marks under the pointer: a piece, a caption, or the bench
  * itself; nothing over a card or a box laid over the bench.
  * @param target - The element under the pointer.
- * @param captionTestId - The `data-testid` a caption is drawn with.
- * @default captionTestId 'caption'
+ * @param options - How the drawing marks its pieces and its captions.
+ * @default options {} — a caption is `caption`, a piece is named by `data-id`
  * @returns What it marks, or null.
  */
 export function targetUnder(
   target: EventTarget | null,
-  captionTestId = 'caption',
+  options: TargetUnderOptions = {},
 ): BenchTarget | null {
   if (!(target instanceof Element)) return null;
-  const piece = target.closest<SVGElement>('[data-testid="piece"]');
+  const { captionTestId = 'caption', pieceMarks = [] } = options;
+  let marks = '[data-testid="piece"]';
+  for (const mark of pieceMarks) marks += `, [data-${mark}]`;
+  const piece = target.closest<SVGElement>(marks);
   if (piece !== null) {
-    const id = piece.dataset.id;
+    const id = pieceNamed(piece, pieceMarks);
     return id === undefined ? null : { kind: 'piece', id };
   }
   if (target.closest(`[data-testid="${CSS.escape(captionTestId)}"]`) !== null) {
@@ -99,4 +117,17 @@ export function targetUnder(
     return { kind: 'bench' };
   }
   return null;
+}
+
+function pieceNamed(
+  element: SVGElement,
+  marks: readonly string[],
+): string | undefined {
+  const { id } = element.dataset;
+  if (id !== undefined) return id;
+  for (const mark of marks) {
+    const named = element.dataset[mark];
+    if (named !== undefined) return named;
+  }
+  return undefined;
 }

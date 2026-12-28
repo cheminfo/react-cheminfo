@@ -30,6 +30,21 @@ export {
   withReadGroups,
 } from './groups.ts';
 export type {
+  BenchFrameShown,
+  BenchHandles,
+  BenchSelectionMarksProps,
+} from './BenchSelectionMarks.tsx';
+export { BenchSelectionMarks } from './BenchSelectionMarks.tsx';
+export type { BenchPressOptions } from './benchPress.ts';
+export { createBenchPress } from './benchPress.ts';
+export type {
+  BenchToolButtonsProps,
+  BenchToolTooltipProps,
+  MoreTool,
+  ToolIcon,
+} from './BenchToolButtons.tsx';
+export { BenchToolButtons, BenchToolTooltip } from './BenchToolButtons.tsx';
+export type {
   BenchHistory,
   BenchHistoryOptions,
   BenchTyping,
@@ -39,7 +54,7 @@ export type { BenchKey } from './keys.ts';
 export { CLOCKWISE_KEY, SHIFT_CAP, isBenchKey } from './keys.ts';
 export type { BenchMarquee, PickAreaOptions } from './pickArea.ts';
 export { createPickArea } from './pickArea.ts';
-export type { BenchPlace, BenchTarget } from './pointer.ts';
+export type { BenchPlace, BenchTarget, TargetUnderOptions } from './pointer.ts';
 export { boxPoint, canvasPoint, placeAt, targetUnder } from './pointer.ts';
 export { readBench, readPart } from './readBench.ts';
 export type { BenchSelection, BenchSelectionOptions } from './selection.ts';

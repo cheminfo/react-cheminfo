@@ -81,9 +81,11 @@ function start(
     commit: (next, selected) => {
       bench.value = next;
       if (selected === undefined) return;
-      if (selected === null) selection.value = [];
-      else
+      if (selected === null) {
+        selection.value = [];
+      } else {
         selection.value = typeof selected === 'string' ? [selected] : selected;
+      }
     },
     signals: SIGNALS,
     unlocked: options.unlocked,

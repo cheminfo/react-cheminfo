@@ -11,6 +11,8 @@ import type { ShortcutRow } from '../../guide/ui/ShortcutList.tsx';
 /** The tools that pick items up rather than make them. */
 export type PickTool = 'select' | 'lasso' | 'erase';
 
+const PICK_TOOLS: ReadonlySet<string> = new Set(['select', 'lasso', 'erase']);
+
 /** What the pointer does on a bench that writes captions. */
 export type BenchToolId = PickTool | 'text';
 
@@ -43,12 +45,12 @@ export interface BenchTool<Text = string> {
 }
 
 /**
- * Whether a tool picks items up.
+ * Whether a tool picks items up, whatever other tools a bench adds to them.
  * @param tool - The tool.
  * @returns Whether it is Select, Lasso or Erase.
  */
-export function isPickTool(tool: BenchToolId): tool is PickTool {
-  return tool !== 'text';
+export function isPickTool(tool: string): tool is PickTool {
+  return PICK_TOOLS.has(tool);
 }
 
 /**

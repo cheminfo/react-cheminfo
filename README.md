@@ -2986,10 +2986,12 @@ as `FigureSize`.
   `createBenchHistory` (the undo history, groups reconciled, a bench opened
   anew), `createBenchSelection` (select all, group, remove, erase),
   `createPickArea` (the box, the lasso and the eraser dragged across empty
-  space) and `createBenchTools` (the tool in hand and the caption being typed).
-  The table of tools and keys (`toolOfKey`, `gestureRows`, `isBenchKey`) and the
-  pointer's place (`placeAt`, `targetUnder`, `canvasPoint`, `boxPoint`) are
-  shared too.
+  space), `createBenchPress` (a press on a piece or a caption, and the drag that
+  follows) and `createBenchTools` (the tool in hand and the caption being
+  typed). The table of tools and keys (`toolOfKey`, `gestureRows`,
+  `isBenchKey`), the palette's `<BenchToolButtons>`, the selection's
+  `<BenchSelectionMarks>` and the pointer's place
+  (`placeAt`, `targetUnder`, `canvasPoint`, `boxPoint`) are shared too.
 
 The components draw class names the site styles; the curve handles and the
 fields are styled by `react-cheminfo/styles/drawing.css`. A panel's settings kept in a

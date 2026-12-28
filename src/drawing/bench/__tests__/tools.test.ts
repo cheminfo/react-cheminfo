@@ -34,13 +34,14 @@ test('a tool is named with its key, as written when it is not the key itself', (
   expect(toolCap(TOOLS, 'select')).toBe('Esc');
 });
 
-test('only Select, Lasso and Erase pick items up', () => {
+test('only Select, Lasso and Erase pick items up, whatever tools a bench adds', () => {
   expect([
     isPickTool('select'),
     isPickTool('lasso'),
     isPickTool('erase'),
     isPickTool('text'),
-  ]).toStrictEqual([true, true, true, false]);
+    isPickTool('wire'),
+  ]).toStrictEqual([true, true, true, false, false]);
 });
 
 test('gestures that share their keys are said on one row, one after the other', () => {

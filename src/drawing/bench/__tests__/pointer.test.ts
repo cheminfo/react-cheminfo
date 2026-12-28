@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { expect, test } from 'vitest';
 
+import type { TargetUnderOptions } from '../pointer.ts';
 import { boxPoint, canvasPoint, placeAt, targetUnder } from '../pointer.ts';
 import type { Piece } from '../types.ts';
 
@@ -85,22 +86,44 @@ test('the drawing marks a piece, a caption or the bench under the pointer, and n
         <g data-testid="piece" data-id="lens1"><circle id="lens" /></g>
         <g data-testid="piece"><circle id="nameless" /></g>
         <g data-testid="caption"><text id="words">Focus</text></g>
-        <g data-testid="note"><text id="note">Note</text></g>
+        <g data-testid="text-box"><text id="note">Note</text></g>
         <rect id="paper" />
       </svg>
     </div>
     <div class="empty-guide"><button id="start">Start</button></div>
     <div class="card"><button id="card">Card</button></div>`;
-  const at = (id: string, captionTestId?: string) =>
-    targetUnder(document.querySelector(`#${id}`), captionTestId);
+  const at = (id: string, options?: TargetUnderOptions) =>
+    targetUnder(document.querySelector(`#${id}`), options);
 
   expect(at('lens')).toStrictEqual({ kind: 'piece', id: 'lens1' });
   expect(at('nameless')).toBeNull();
   expect(at('words')).toStrictEqual({ kind: 'caption' });
   expect(at('note')).toStrictEqual({ kind: 'bench' });
-  expect(at('note', 'note')).toStrictEqual({ kind: 'caption' });
+  expect(at('note', { captionTestId: 'text-box' })).toStrictEqual({
+    kind: 'caption',
+  });
   expect(at('paper')).toStrictEqual({ kind: 'bench' });
   expect(at('start')).toStrictEqual({ kind: 'bench' });
   expect(at('card')).toBeNull();
   expect(targetUnder(null)).toBeNull();
+});
+
+test('a front of a piece and the end of a cable name their piece when the drawing says so', () => {
+  document.body.innerHTML = `
+    <div class="bench-frame">
+      <svg>
+        <g data-testid="piece" data-id="beaker1"><rect id="beaker" /></g>
+        <g data-front="beaker1"><rect id="front" /></g>
+        <g data-cable="cable1"><circle id="end" /></g>
+      </svg>
+    </div>`;
+  const marks = { pieceMarks: ['front', 'cable'] };
+  const at = (id: string, options?: TargetUnderOptions) =>
+    targetUnder(document.querySelector(`#${id}`), options);
+
+  expect(at('beaker', marks)).toStrictEqual({ kind: 'piece', id: 'beaker1' });
+  expect(at('front', marks)).toStrictEqual({ kind: 'piece', id: 'beaker1' });
+  expect(at('end', marks)).toStrictEqual({ kind: 'piece', id: 'cable1' });
+  expect(at('front')).toStrictEqual({ kind: 'bench' });
+  expect(at('end')).toStrictEqual({ kind: 'bench' });
 });
