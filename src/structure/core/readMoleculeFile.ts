@@ -23,7 +23,8 @@ export interface MoleculeFileInput extends Blob {
  * - `.xlsx`: the first sheet, read with `read-excel-file`, loaded only then.
  *   A date cell becomes `YYYY-MM-DD`.
  * - `.xls`: refused with a message asking for `.xlsx`.
- * - Anything else is read as UTF-8 text by `readMoleculeTable`: an SDF, a
+ * - Anything else is read by `readMoleculeTable` from the bytes of the file,
+ *   which decodes them as UTF-8 or, when they are not, as latin1: an SDF, a
  *   molfile, a CSV or TSV table, or one SMILES per line.
  * - `MOLECULE_TABLE_FILES` is the matching `accept` of a file input.
  * @param file - The file.
@@ -42,9 +43,11 @@ export async function readMoleculeFile(
     );
   }
   if (name.endsWith('.xlsx') || file.type === XLSX_TYPE) {
-    return moleculeTableFromRows(await sheetRows(file), 'xlsx', options);
+    return moleculeTableFromRows(await sheetRows(file), 'xlsx', {
+      header: options.header,
+    });
   }
-  return readMoleculeTable(await file.text(), options);
+  return readMoleculeTable(await file.arrayBuffer(), options);
 }
 
 const XLSX_TYPE =

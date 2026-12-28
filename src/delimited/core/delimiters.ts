@@ -62,3 +62,12 @@ export const DELIMITER_CHOICES: readonly DelimiterChoice[] = [
 
 /** The separator used when a caller does not name one. */
 export const DEFAULT_DELIMITER = '\t';
+
+/**
+ * The separators a file we read is guessed to use, in order of preference:
+ * where two fit equally well, the earlier one wins. A semicolon comes before a
+ * comma because a name carries commas (`2,3-dimethylbutane`) and so does a
+ * number written in a comma-decimal locale (`1,5`), while neither carries a
+ * semicolon.
+ */
+export const DELIMITER_CANDIDATES: readonly string[] = ['\t', ';', ','];

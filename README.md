@@ -250,7 +250,7 @@ through a wildcard subpath exactly as `react-science` serves its own.
 | **Hooks & state**          | `createWorkerChannel`, `persistBucket`, `persistSignalBucket`, `createViewerSlot`, `workerPoolSize`, `createKindChannel`, `createEnvelopeChannel`, `createLatestRuns`, `createSerialRunner`                                                                                                                                                                                                                                                                                                                                                                                                                                             | `useDebouncedValue`, `useContainerSize`, `useListKeyboardNavigation`, `useDisclosure`, `useMediaQuery`, `useScrollToSelected`, `useFileDrop`, `useDropTarget`, `isInteractiveTarget`, `fromControl`, `fromPortal`, `followPointer`, `tryCapturePointer`, `createPointerDrags`, `useMeasuredFold`, `revealInScrollers`, `useRevealOnce`, `usePointerDrag`, `addKeyLayer`, `useKeyLayer`, `offerKey`, `usePressOutside`, `pressedOutside` |
 | **Requests**               | `fetchJson`, `ApiError`, `readApiError`, `keySetParam`, `readHiddenParts`, `formatHiddenParts`, `fitDescription`, `DESCRIPTION_MIN`, `DESCRIPTION_MAX`, `openingRoute`, `anchorHref`, `causeOf`, `gzipBody`, `pause`, `retryAfter`, `isRetryableStatus`, `untilAborted`, `fetchBytes`, `fetchFile`, `isAbortError`, `isCancellation`, `fireAndForget`, `fetchText`, `packLinkText`, `unpackLinkText`                                                                                                                                                                                                                                    | `useAsync` (signal, `pending`)                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **What a run logged**      | `LogLine`, `groupLogEntries`, `logMessages`, `plainLogLines`, `logIntent`, `worstLogLevel`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `<LogBadge>`, `<LogCallouts>`, `<LogGroupList>`, `useLogEntries`, `logIcon`                                                                                                                                                                                                                                                                                                                                                             |
-| **Chemistry**              | `atomicOrbitalsOf`, `configurationOf`, `classifyMolfile`, `readStructure`, `readMoleculeFile`, `readMoleculeTable`, `toMolfileExport`, `predictOsiris`, `proveOsirisTables`, `lipinskiViolations`, `passesVeber`, `readCanonicalIdCode`, `greatestCommonDivisor`, `leastCommonMultiple`                                                                                                                                                                                                                                                                                                                                                 | `AtomicOrbitalViewer` (`/orbital`), `StructureEditor`, `Structure`, `MoleculeExport` (`/structure`)                                                                                                                                                                                                                                                                                                                                     |
+| **Chemistry**              | `atomicOrbitalsOf`, `configurationOf`, `classifyMolfile`, `readStructure`, `moleculeTableEntries`, `sdfMoleculeTable`, `looksLikeSdf`, `MOLECULE_TABLE_FILES`, `toMolfileExport`, `predictOsiris`, `proveOsirisTables`, `lipinskiViolations`, `passesVeber`, `readCanonicalIdCode`, `greatestCommonDivisor`, `leastCommonMultiple`                                                                                                                                                                                                                                                                                                      | `AtomicOrbitalViewer` (`/orbital`), `StructureEditor`, `Structure`, `MoleculeExport` (`/structure`); `readMoleculeFile`, `readMoleculeTable`, `moleculeTableFromRows`, `moleculeTableLayout` (`/structure`)                                                                                                                                                                                                                             |
 | **Conformers**             | `generateConformers`, `continueConformers`, `refineConformers`, `conformerShape`, `isSameMinimum`, `DEFAULT_CONFORMER_OPTIONS`, `CONFORMER_STRATEGIES` (all `/conformers`); `GeometryRelaxer`, `readRelaxableGeometry`, `centredRmsd`                                                                                                                                                                                                                                                                                                                                                                                                   | —                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | **Spectrum charts**        | `chartScale`, `chartAxisScale`, `plotRect`, `zoomDomain`, `zoomSelection`, `labelStackBaselines`, `layoutAnnotationBoxes`, `profilePath`, `stickPath`, `guidePlacement`, `readoutPlacement`, `stackCapacity`, `nextSpectrumColor`, `panelStyles`, `nearestSeries`, `statusBar`, `statusCutStyle`, `statusRoomLeftStyle`, `statusBarWrapStyle`, `statusWholeStyle`, `statusSlotStyle`, `statusRowStyle`                                                                                                                                                                                                                                  | `Axes`, `AxisGuide`, `ChartTracker`, `ChartStack`, `SelectionRect`, `TraceLegend`, `PlotCaption`, `useChartZoom`, `useChartPointer`, `useChartSize`, `SidePanelStack`, `PanelRail`, `PanelRow`, `Section`, `FilterInput`, `AboutDialogFrame`, `DocumentationDialogFrame`, `FigureDownload`, `useFigureDownload`                                                                                                                         |
 | **Infrared and Raman**     | `loadIrSpectra`, `toIrSpectrum`, `pickBands`, `pickBandAt`, `editBandsAt`, `bandsFromIrPeaks`, `irPeaksFromBands`, `bandsFromRamanPeaks`, `ramanPeaksFromBands`, `bandsFromUvPeaks`, `uvPeaksFromBands`, `loadUvVisSpectra`, `loadRamanSpectra` (`/raman`), `assignBands`, `BAND_ASSIGNMENTS`, `irSpectrumToJcamp`, `IR_MODE_RULES`, `IR_TECHNIQUE_RULES`, `nearestBandAt`, `planBandLabels`, `irReducer` (all `/ir`), `readHostIrSpectra`, `readHostRamanSpectra`, `readHostUvSpectra` (`/uvvis`), `createHostSpectraSession`, `spectrumLabel` (all `/ir`)                                                                             | `IrEditor`, `IrChart`, `BandsPanel`, `SpectraPanel`, `MetadataPanel`, `useIrEditor` (all `/ir`); `RamanEditor` (`/raman`); `UvVisEditor`, `FluorescenceEditor` (`/uvvis`), `useSpectraDocument` (`/ir`)                                                                                                                                                                                                                                 |
@@ -606,32 +606,52 @@ import { StructureEditor } from 'react-cheminfo/structure';
 
 `readMoleculeFile` reads a dropped or chosen file into one table, whatever the
 chemist exported: an SDF or a molfile, a CSV or TSV table, a `.smi` list, or
-the first sheet of an `.xlsx` workbook.
+the first sheet of an `.xlsx` workbook. `moleculeTableEntries` then gives one
+entry per molecule.
 
 ```ts
 import {
   MOLECULE_TABLE_FILES,
+  moleculeTableEntries,
   readMoleculeFile,
 } from 'react-cheminfo/structure';
 
 <input type="file" accept={MOLECULE_TABLE_FILES} />;
 
 const table = await readMoleculeFile(file);
-for (const row of table.rows) {
-  const structure = row.cells[table.structureColumn ?? 0];
+for (const { structure, label, line, fields } of moleculeTableEntries(table)) {
+  // structure: 'CCO', label: 'ethanol', line: 2, fields: { CAS: '64-17-5' }
 }
 ```
 
+- **The file is decoded from its bytes**: UTF-16 when a byte-order mark says
+  so, UTF-8, or latin1 when the bytes are not UTF-8. `readMoleculeTable` takes
+  text or bytes, so a file is never read with `file.text()`.
+- **The separator is guessed** among tab, semicolon, pipe and comma: the one
+  that cuts the most lines into the same number of cells, so a column of names
+  such as `1,2,4-trichlorobenzene` does not turn a TSV into a CSV. A tie goes
+  to the earlier of them, the comma being the one a name holds. Comment lines
+  never count. A file the separator cuts few rows of is a list, one structure
+  per line and then its name. Pass `{ delimiter }` to name the separator,
+  `{ delimiters }` to choose among others.
 - **Every cell is text**, trimmed, and every row says the line it came from, so
-  a message can point back at it. A molfile cell is kept as written.
+  a message can point back at it. A molfile cell is kept as written, and blank
+  lines and `#` lines are skipped.
 - **The structure column is found by parsing the cells**, not by trusting a
-  header; a header only breaks a tie. The label column is the one a header
-  calls `Name`, `Title`, `ID`, `CAS`…
+  header; a header only breaks a tie. When nothing parses, it is the first
+  column, so every row can be reported. The label column is the one a header
+  calls `Name`, `Title`, `IUPAC_NAME`, `ID`, `CAS`…
 - **The header is guessed**: a row of words above rows of structures. Pass
   `{ header: true }` or `{ header: false }` when the page knows better.
+- **An entry is named by its label column**, and by the next column a header
+  calls a name or an identifier when its row leaves it empty; every other cell
+  holding something is a field, under the name of its column.
 - A `.xls` workbook is refused with a message asking for `.xlsx`.
 - `readMoleculeTable` reads pasted text the same way, and
-  `moleculeTableFromRows` lays out rows another reader produced.
+  `moleculeTableFromRows` lays out rows another reader produced. Finding the
+  structure column parses the cells, so these are behind
+  `react-cheminfo/structure`; `react-cheminfo/core` keeps `moleculeTableEntries`
+  and `sdfMoleculeTable`, which need no openchemlib.
 
 ### `ColorScaleSelect`
 

@@ -1,6 +1,7 @@
 export type { DelimiterChoice, DelimiterId } from './delimiters.ts';
 export {
   DEFAULT_DELIMITER,
+  DELIMITER_CANDIDATES,
   DELIMITER_CHOICES,
   delimiterChoice,
 } from './delimiters.ts';

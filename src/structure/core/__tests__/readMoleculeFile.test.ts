@@ -50,3 +50,29 @@ test('a blob with no name is read as text', async () => {
   expect(table.format).toBe('lines');
   expect(table.rows).toStrictEqual([{ line: 1, cells: ['CCO', 'ethanol'] }]);
 });
+
+test('a text file is decoded from its bytes, latin1 included', async () => {
+  const bytes = readFileSync(join(import.meta.dirname, 'data/latin1.smi'));
+  const table = await readMoleculeFile(new File([bytes], 'list.smi'));
+
+  expect(table.format).toBe('lines');
+  expect(table.rows).toStrictEqual([
+    { line: 1, cells: ['CCO', 'café'] },
+    { line: 2, cells: ['c1ccccc1', 'benzène'] },
+  ]);
+});
+
+test('the separator a caller names is used, and a workbook ignores it', async () => {
+  const csv = await readMoleculeFile(new File(['CCO\nCCC'], 'list.csv'), {
+    delimiter: ',',
+  });
+  const bytes = readFileSync(join(import.meta.dirname, 'data/molecules.xlsx'));
+  const workbook = await readMoleculeFile(new File([bytes], 'molecules.xlsx'), {
+    delimiter: ';',
+  });
+
+  expect(csv.format).toBe('delimited');
+  expect(csv.delimiter).toBe(',');
+  expect(workbook.format).toBe('xlsx');
+  expect('delimiter' in workbook).toBe(false);
+});

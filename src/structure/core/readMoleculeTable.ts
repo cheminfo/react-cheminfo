@@ -1,3 +1,6 @@
+import type { TextData } from 'cheminfo-types';
+import { ensureString } from 'ensure-string';
+
 import {
   detectDelimiter,
   readDelimitedRows,
@@ -11,41 +14,60 @@ import type {
   MoleculeTableRow,
   ReadMoleculeTableOptions,
 } from './moleculeTableTypes.ts';
+import { MOLECULE_TABLE_DELIMITERS } from './moleculeTableTypes.ts';
 import { looksLikeMolfile } from './molfile.ts';
 
 /**
  * Reads molecules written as text into a table.
  *
+ * - Bytes are decoded as UTF-16 when a byte-order mark says so, as UTF-8, or as
+ *   latin1 when they are not valid UTF-8.
  * - An SDF or a molfile is read with `sdf-parser` (see `sdfMoleculeTable`).
- * - A table separated by tabs, commas or semicolons is read cell by cell, with
- *   quoting honoured.
+ * - A table separated by tabs, commas, semicolons or pipes is read cell by
+ *   cell, with quoting honoured.
  * - Anything else is one structure per line, then a name after a blank, as in
  *   a Daylight `.smi` file.
  * - Blank lines and lines starting with `#` are skipped.
  * - The structure column, the label column and the header are guessed (see
  *   `moleculeTableLayout`).
- * @param text - The file, as text.
+ * @param input - The file, as text or as the bytes it was read in.
  * @param options - See {@link ReadMoleculeTableOptions}.
  * @returns The table.
  */
 export function readMoleculeTable(
-  text: string,
+  input: TextData,
   options: ReadMoleculeTableOptions = {},
 ): MoleculeTable {
+  const text = ensureString(input);
   if (looksLikeSdf(text) || looksLikeMolfile(text)) {
     return sdfMoleculeTable(text);
   }
 
-  const delimiter = detectDelimiter(text);
+  const delimiter =
+    options.delimiter ??
+    detectDelimiter(
+      withoutComments(text),
+      options.delimiters ?? MOLECULE_TABLE_DELIMITERS,
+    );
   const rows = readDelimitedRows(text, { delimiter });
-  if (isColumned(rows)) {
-    return moleculeTableFromRows(rows, 'delimited', { ...options, delimiter });
+  if (options.delimiter !== undefined || isColumned(rows)) {
+    return moleculeTableFromRows(rows, 'delimited', {
+      header: options.header,
+      delimiter,
+    });
   }
-  return moleculeTableFromRows(lineRows(text), 'lines', options);
+  return moleculeTableFromRows(lineRows(text), 'lines', {
+    header: options.header,
+  });
 }
 
 /** How rows already cut into cells become a table. */
-export interface MoleculeTableFromRowsOptions extends ReadMoleculeTableOptions {
+export interface MoleculeTableFromRowsOptions {
+  /**
+   * Whether the first row names the columns.
+   * @default undefined — guessed from the content
+   */
+  header?: boolean;
   /**
    * What separated the columns, reported on the table.
    * @default undefined
@@ -76,7 +98,7 @@ export function moleculeTableFromRows(
   let width = 0;
   for (const row of rows) {
     const trimmed = trimCells(row.cells);
-    if (isEmpty(trimmed) || (trimmed[0] ?? '').startsWith('#')) continue;
+    if (isEmpty(trimmed) || isComment(trimmed)) continue;
     kept.push({ line: row.line, cells: trimmed });
     cells.push(trimmed);
     width = Math.max(width, trimmed.length);
@@ -117,11 +139,36 @@ export function moleculeTableFromRows(
  * @returns True when more than half the rows have several cells.
  */
 function isColumned(rows: readonly MoleculeTableRow[]): boolean {
+  let counted = 0;
   let columned = 0;
   for (const row of rows) {
+    if (isComment(row.cells)) continue;
+    counted++;
     if (row.cells.length > 1) columned++;
   }
-  return rows.length > 0 && columned * 2 > rows.length;
+  return counted > 0 && columned * 2 > counted;
+}
+
+function isComment(cells: readonly string[]): boolean {
+  return (cells[0] ?? '').trimStart().startsWith('#');
+}
+
+/** How many lines are looked through to find those the separator is guessed from. */
+const GUESSED_FROM_LINES = 200;
+
+/**
+ * The head of the text without its comment lines: a note such as
+ * `# exported on 2026-01-02, by me` says nothing about the columns.
+ * @param text - The file, as text.
+ * @returns The first lines that are not comments.
+ */
+function withoutComments(text: string): string {
+  const lines = text.split('\n', GUESSED_FROM_LINES);
+  const kept: string[] = [];
+  for (const line of lines) {
+    if (!line.trimStart().startsWith('#')) kept.push(line);
+  }
+  return kept.join('\n');
 }
 
 /**

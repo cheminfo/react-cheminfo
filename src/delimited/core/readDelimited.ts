@@ -1,4 +1,4 @@
-import { DEFAULT_DELIMITER } from './delimiters.ts';
+import { DEFAULT_DELIMITER, DELIMITER_CANDIDATES } from './delimiters.ts';
 
 /** How a table is read back. */
 export interface ReadDelimitedOptions {
@@ -7,6 +7,11 @@ export interface ReadDelimitedOptions {
    * @default undefined — the separator is detected
    */
   delimiter?: string;
+  /**
+   * The separators the guess chooses among, when `delimiter` is left out.
+   * @default undefined — `DELIMITER_CANDIDATES`: tab, semicolon and comma
+   */
+  delimiters?: readonly string[];
 }
 
 /** One row of delimited text, and where it starts. */
@@ -59,7 +64,8 @@ export function readDelimitedRows(
 ): DelimitedRow[] {
   const content = text.codePointAt(0) === 0xfe_ff ? text.slice(1) : text;
   if (content === '') return [];
-  const delimiter = options.delimiter ?? detectDelimiter(content);
+  const delimiter =
+    options.delimiter ?? detectDelimiter(content, options.delimiters);
 
   const rows: DelimitedRow[] = [];
   let row: string[] = [];
@@ -117,21 +123,30 @@ export function readDelimitedRows(
 /**
  * Guess what separates the cells of a piece of delimited text.
  *
- * The candidates are counted outside quotes over the first few lines, so a
- * comma inside a compound name does not win against the tabs actually
- * separating the columns.
+ * The first few lines are read outside quotes, so a comma inside a compound
+ * name does not win against the tabs actually separating the columns. The
+ * separator is the one that cuts the most lines into the same number of cells:
+ * names such as `1,2,4-trichlorobenzene` put a different number of commas on
+ * each line, while the tabs of a table stay as many as its columns. Where two
+ * separators agree on that, the earlier one of the list wins, so the commas of
+ * the decimals of a table written with tabs do not take it.
  * @param text - The file, as text.
+ * @param candidates - The separators to choose among.
  * @returns The separator, falling back to the tab when nothing separates
  *   anything.
  */
-export function detectDelimiter(text: string): string {
+export function detectDelimiter(
+  text: string,
+  candidates: readonly string[] = DELIMITER_CANDIDATES,
+): string {
+  const lines = countCandidates(text, candidates);
   let best = DEFAULT_DELIMITER;
-  let bestCount = 0;
-  for (const candidate of CANDIDATES) {
-    const count = countOutsideQuotes(text, candidate);
-    if (count > bestCount) {
-      best = candidate;
-      bestCount = count;
+  let bestAgreeing = 0;
+  for (let index = 0; index < candidates.length; index++) {
+    const agreeing = agreeingLines(lines, index);
+    if (agreeing > bestAgreeing) {
+      best = candidates[index] ?? best;
+      bestAgreeing = agreeing;
     }
   }
   return best;
@@ -141,18 +156,30 @@ function isBlank(row: readonly string[]): boolean {
   return row.length === 1 && row[0] === '';
 }
 
-/** The separators a file we read is allowed to use, in order of preference. */
-const CANDIDATES: readonly string[] = ['\t', ',', ';'];
-
 /** How many lines of the file the guess is made from. */
 const SAMPLED_LINES = 10;
 
-function countOutsideQuotes(text: string, delimiter: string): number {
-  let count = 0;
-  let lines = 0;
+/**
+ * How often each candidate occurs on each of the first lines, outside quotes.
+ * A line holding nothing is not counted as one.
+ * @param text - The file, as text.
+ * @param candidates - The separators to count.
+ * @returns One array of counts per line, in the order of the candidates.
+ */
+function countCandidates(
+  text: string,
+  candidates: readonly string[],
+): number[][] {
+  const lines: number[][] = [];
+  let counts = new Array<number>(candidates.length).fill(0);
+  let written = false;
   let quoted = false;
 
-  for (let index = 0; index < text.length; index++) {
+  for (
+    let index = 0;
+    index < text.length && lines.length < SAMPLED_LINES;
+    index++
+  ) {
     const character = text.charAt(index);
     if (quoted) {
       if (character === '"') {
@@ -164,14 +191,37 @@ function countOutsideQuotes(text: string, delimiter: string): number {
       }
       continue;
     }
-    if (character === '"') {
-      quoted = true;
-    } else if (character === delimiter) {
-      count++;
-    } else if (character === '\n') {
-      lines++;
-      if (lines >= SAMPLED_LINES) break;
+    if (character === '\n') {
+      if (written) lines.push(counts);
+      counts = new Array<number>(candidates.length).fill(0);
+      written = false;
+      continue;
     }
+    if (character === '"') quoted = true;
+    const candidate = candidates.indexOf(character);
+    if (candidate !== -1) counts[candidate] = (counts[candidate] ?? 0) + 1;
+    if (character !== ' ' && character !== '\r') written = true;
   }
-  return count;
+  if (written && lines.length < SAMPLED_LINES) lines.push(counts);
+  return lines;
+}
+
+/**
+ * How many lines hold a separator exactly as often as most of the lines that
+ * hold it do.
+ * @param lines - What `countCandidates` counted.
+ * @param candidate - Which separator to look at.
+ * @returns The number of lines it cuts into the same number of cells.
+ */
+function agreeingLines(lines: readonly number[][], candidate: number): number {
+  const frequencies = new Map<number, number>();
+  for (const counts of lines) {
+    const count = counts[candidate] ?? 0;
+    if (count > 0) frequencies.set(count, (frequencies.get(count) ?? 0) + 1);
+  }
+  let agreeing = 0;
+  for (const occurrences of frequencies.values()) {
+    if (occurrences > agreeing) agreeing = occurrences;
+  }
+  return agreeing;
 }

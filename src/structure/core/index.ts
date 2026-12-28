@@ -50,11 +50,8 @@ export type {
   MoleculeFileRow,
 } from './moleculeFileTypes.ts';
 export { MOLECULE_FILE_LIMIT } from './moleculeFileTypes.ts';
-export type {
-  MoleculeTableLayout,
-  MoleculeTableLayoutOptions,
-} from './moleculeTableLayout.ts';
-export { isStructureCell, moleculeTableLayout } from './moleculeTableLayout.ts';
+export type { MoleculeEntry } from './moleculeTableEntries.ts';
+export { moleculeTableEntries } from './moleculeTableEntries.ts';
 export {
   MOLFILE_COLUMN,
   looksLikeSdf,
@@ -66,14 +63,10 @@ export type {
   MoleculeTableRow,
   ReadMoleculeTableOptions,
 } from './moleculeTableTypes.ts';
-export { MOLECULE_TABLE_FILES } from './moleculeTableTypes.ts';
-export type { MoleculeFileInput } from './readMoleculeFile.ts';
-export { readMoleculeFile } from './readMoleculeFile.ts';
-export type { MoleculeTableFromRowsOptions } from './readMoleculeTable.ts';
 export {
-  moleculeTableFromRows,
-  readMoleculeTable,
-} from './readMoleculeTable.ts';
+  MOLECULE_TABLE_DELIMITERS,
+  MOLECULE_TABLE_FILES,
+} from './moleculeTableTypes.ts';
 export type { MolfileClassification, MolfileVersion } from './molfile.ts';
 export {
   classifyMolfile,

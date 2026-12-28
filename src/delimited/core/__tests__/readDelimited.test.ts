@@ -107,3 +107,51 @@ test('a quoted cell spanning two lines moves the next row down by one', () => {
     { cells: ['y', 'z'], line: 3 },
   ]);
 });
+
+test('the separator is the one that cuts every line the same way', () => {
+  // Three commas over two lines, against one tab per line.
+  const text =
+    'Name\tSMILES\n1,2,4-trichlorobenzene\tClc1ccc(Cl)c(Cl)c1\n1,2-dichloroethane\tClCCCl\n';
+
+  expect(detectDelimiter(text)).toBe('\t');
+  expect(readDelimited(text)[1]).toStrictEqual([
+    '1,2,4-trichlorobenzene',
+    'Clc1ccc(Cl)c(Cl)c1',
+  ]);
+});
+
+test('where two separators cut every line alike, the earlier candidate wins', () => {
+  expect(detectDelimiter('a\tb,c')).toBe('\t');
+  expect(detectDelimiter('a\tb;c')).toBe('\t');
+  expect(detectDelimiter('a,b;c')).toBe(';');
+  expect(detectDelimiter('a;b;c,d\n1;2;3,4')).toBe(';');
+  expect(detectDelimiter('a,b\n1,2')).toBe(',');
+});
+
+test('the commas of decimals and of locants do not take the table from its tabs or semicolons', () => {
+  expect(detectDelimiter('100,5\t20,3\n101,5\t21,3')).toBe('\t');
+  expect(detectDelimiter('1;2,5\n2;3,5\n3;4,5')).toBe(';');
+  expect(
+    detectDelimiter(
+      'CC(C)C(C)C;2,3-dimethylbutane\nCC(C)CC(C)C;2,4-dimethylpentane',
+    ),
+  ).toBe(';');
+  expect(readDelimited('1;2,5\n2;3,5')).toStrictEqual([
+    ['1', '2,5'],
+    ['2', '3,5'],
+  ]);
+});
+
+test('a trailing blank line, or a line of spaces, is not a line of the guess', () => {
+  expect(detectDelimiter('a;b\n1;2\n')).toBe(';');
+  expect(detectDelimiter('a;b\n   \n1;2\n\n')).toBe(';');
+});
+
+test('the separators the guess chooses among can be named', () => {
+  expect(detectDelimiter('a|b\n1|2')).toBe('\t');
+  expect(detectDelimiter('a|b\n1|2', ['\t', '|'])).toBe('|');
+  expect(readDelimited('a|b\n1|2', { delimiters: ['|'] })).toStrictEqual([
+    ['a', 'b'],
+    ['1', '2'],
+  ]);
+});

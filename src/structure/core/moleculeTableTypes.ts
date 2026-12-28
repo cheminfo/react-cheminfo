@@ -6,9 +6,23 @@ export const MOLECULE_TABLE_FILES =
   '.sdf,.sd,.mol,.csv,.tsv,.txt,.smi,.smiles,.xlsx';
 
 /**
+ * The separators the columns of a table of molecules are guessed among: tab,
+ * semicolon, pipe and comma. Where two cut every line alike the earlier one
+ * wins, and the comma comes last because it is the one a name holds: a table
+ * is written with a semicolon or a pipe when the names carry commas.
+ */
+export const MOLECULE_TABLE_DELIMITERS: readonly string[] = [
+  '\t',
+  ';',
+  '|',
+  ',',
+];
+
+/**
  * How the molecules were written.
  * - `sdf`: an SDF, or a single molfile.
- * - `delimited`: a table, its columns separated by tabs, commas or semicolons.
+ * - `delimited`: a table, its columns separated by tabs, commas, semicolons or
+ *   pipes.
  * - `lines`: one line notation per line, then a name after a blank, as in a
  *   Daylight `.smi` file.
  * - `xlsx`: the first sheet of a workbook.
@@ -43,8 +57,9 @@ export interface MoleculeTable {
   /** Whether the first row of the file named the columns. */
   header: boolean;
   /**
-   * The column holding the structures: SMILES, SMARTS or molfiles.
-   * @default undefined — no column holds a structure
+   * The column holding the structures: SMILES, SMARTS or molfiles. It is the
+   * column that parses, else the one a header calls `SMILES`, else the first.
+   * @default undefined — the table has no column at all
    */
   structureColumn?: number;
   /**
@@ -64,4 +79,16 @@ export interface ReadMoleculeTableOptions {
    * @default undefined — guessed from the content
    */
   header?: boolean;
+  /**
+   * What separates the cells of a table, when the file is one. Naming it also
+   * reads the file as a table whatever its content, where a guess falls back
+   * to one structure per line when the separator cuts few rows.
+   * @default undefined — guessed among `delimiters`
+   */
+  delimiter?: string;
+  /**
+   * The separators the guess chooses among.
+   * @default undefined — `MOLECULE_TABLE_DELIMITERS`: tab, semicolon, pipe and comma
+   */
+  delimiters?: readonly string[];
 }

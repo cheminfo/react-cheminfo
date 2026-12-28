@@ -13,8 +13,9 @@ export interface MoleculeTableLayout {
   /** Whether the first row names the columns. */
   header: boolean;
   /**
-   * The column holding the structures.
-   * @default undefined — no column holds a structure
+   * The column holding the structures: the one that parses, else the one a
+   * header calls `SMILES`, else the first.
+   * @default undefined — the table has no column at all
    */
   structureColumn?: number;
   /**
@@ -43,6 +44,9 @@ export interface MoleculeTableLayoutOptions {
  *   wins over `Formula`.
  * - The first row is a header when it holds words and no structure, and either
  *   names a structure or label column or sits above rows of structures.
+ * - When nothing parses and no header names one, the first column is the
+ *   structure column: its cells are structures that could not be read, which
+ *   the caller reports row by row.
  * - The label column is the one a header calls `Name`, `Title`, `ID`, `CAS`…,
  *   or else the first other column holding anything.
  * @param rows - The rows, each an array of trimmed cells, the first row
@@ -65,7 +69,8 @@ export function moleculeTableLayout(
   }
 
   const names = header ? first : undefined;
-  const structureColumn = bestStructureColumn(counts, names);
+  const structureColumn =
+    bestStructureColumn(counts, names) ?? (hasColumns(rows) ? 0 : undefined);
   const labelColumn = moleculeLabelColumn(
     rows,
     header ? 1 : 0,
@@ -186,6 +191,13 @@ function bestStructureColumn(
 function hasStructures(counts: number[]): boolean {
   for (const count of counts) {
     if (count > 0) return true;
+  }
+  return false;
+}
+
+function hasColumns(rows: ReadonlyArray<readonly string[]>): boolean {
+  for (const row of rows) {
+    if (row.length > 0) return true;
   }
   return false;
 }
