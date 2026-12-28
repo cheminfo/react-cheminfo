@@ -12,6 +12,17 @@ export function fileStem(name: string): string {
 }
 
 /**
+ * Whether a file name ends with an extension, whatever the case: a file
+ * another program wrote is `FIGURE.SVG` as often as `figure.svg`.
+ * @param name - The file name.
+ * @param extension - The extension, dot included, e.g. `.svg`.
+ * @returns Whether the name ends with it.
+ */
+export function hasExtension(name: string, extension: string): boolean {
+  return name.toLowerCase().endsWith(extension.toLowerCase());
+}
+
+/**
  * Whether a folder already holds an entry of that name, a file or a folder.
  * Asked just before a file is made, it says whether the file is the caller's
  * own, which it may take away again when its write fails.

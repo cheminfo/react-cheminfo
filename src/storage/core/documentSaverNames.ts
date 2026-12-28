@@ -6,7 +6,7 @@ import type {
   SaveFormat,
   WrittenContent,
 } from './documentSaverTypes.ts';
-import { fileStem } from './folderChecks.ts';
+import { fileStem, hasExtension } from './folderChecks.ts';
 import type { SiteFolder } from './siteFolderTypes.ts';
 
 /**
@@ -20,11 +20,28 @@ export function formatOfName<D>(
   formats: readonly [SaveFormat<D>, ...Array<SaveFormat<D>>],
   name: string,
 ): SaveFormat<D> {
-  const matching = formats.filter((format) => name.endsWith(format.extension));
+  const matching = formats.filter((format) =>
+    hasExtension(name, format.extension),
+  );
   return (
     matching.toSorted((a, b) => b.extension.length - a.extension.length)[0] ??
     formats[0]
   );
+}
+
+/**
+ * Whether a file of that name is one of the site's own: it ends with the
+ * extension of one of the formats, whatever the case. Anything else, a photo
+ * or a file of another program, is not written over with a document.
+ * @param formats - The site's formats, the usual one first.
+ * @param name - The file name.
+ * @returns Whether a format writes it.
+ */
+export function writesName<D>(
+  formats: readonly [SaveFormat<D>, ...Array<SaveFormat<D>>],
+  name: string,
+): boolean {
+  return formats.some((format) => hasExtension(name, format.extension));
 }
 
 /**
@@ -43,7 +60,7 @@ export function formatOfFile<D>(
 ): SaveFormat<D> {
   const last =
     id === undefined ? undefined : formats.find((format) => format.id === id);
-  return last && name.endsWith(last.extension)
+  return last && hasExtension(name, last.extension)
     ? last
     : formatOfName(formats, name);
 }
@@ -75,7 +92,9 @@ export function stemOf<D>(
   name: string,
 ): string {
   const { extension } = formatOfName(formats, name);
-  return name.endsWith(extension) ? name.slice(0, -extension.length) : name;
+  return hasExtension(name, extension)
+    ? name.slice(0, -extension.length)
+    : name;
 }
 
 /**

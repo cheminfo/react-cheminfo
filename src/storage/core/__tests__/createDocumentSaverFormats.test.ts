@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { downloadBlob } from '../../../download/core/downloadBlob.ts';
 import { createDocumentSaver } from '../createDocumentSaver.ts';
 import type { DocumentFile } from '../documentFile.ts';
-import { formatOfFile } from '../documentSaverNames.ts';
+import { formatOfFile, stemOf } from '../documentSaverNames.ts';
 import type { SaveFormat } from '../documentSaverTypes.ts';
 
 import { cell, fakeFile } from './fakeFileSystem.ts';
@@ -182,4 +182,12 @@ test('a file renamed to another extension is written in the format its name says
   expect(
     formatOfFile([WHOLE, BY_PAGE, CHEMDRAW], 'figure.pic', 'gone').id,
   ).toBe('whole');
+});
+
+test('a file named in capitals is read in the format its name says, whatever the case', () => {
+  expect(
+    formatOfFile([WHOLE, BY_PAGE, CHEMDRAW], 'FIGURE.CDX', undefined).id,
+  ).toBe('chemdraw');
+  expect(stemOf([WHOLE, BY_PAGE, CHEMDRAW], 'FIGURE.CDX')).toBe('FIGURE');
+  expect(stemOf([WHOLE, BY_PAGE, CHEMDRAW], 'Figure.Pic')).toBe('Figure');
 });

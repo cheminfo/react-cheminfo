@@ -1,3 +1,4 @@
+import { hasExtension } from './folderChecks.ts';
 import type { FolderEntry } from './siteFolderTypes.ts';
 
 /** How deep a search goes below the folder open in the panel. */
@@ -82,7 +83,7 @@ export async function searchFiles(
 }
 
 function isSiteFile(name: string, extensions: readonly string[]): boolean {
-  return extensions.some((end) => name.endsWith(end));
+  return extensions.some((end) => hasExtension(name, end));
 }
 
 async function entryOf(handle: FileSystemFileHandle): Promise<FolderEntry> {

@@ -226,3 +226,33 @@ test('nothing to save says so, and a refused write says why', async () => {
     message: 'Not allowed.',
   });
 });
+
+test('a file named in capitals is written over, whatever the case of its extension', async () => {
+  const opened = fakeFile('REPORT.WRITE.HTML');
+  const { saver, file } = saverOf();
+  file.value = { name: opened.handle.name, handle: opened.handle, saved: '' };
+
+  const outcome = await saver.save();
+
+  expect(outcome).toStrictEqual({
+    kind: 'saved',
+    target: 'file',
+    name: 'REPORT.WRITE.HTML',
+  });
+  expect(opened.written).toStrictEqual(['<p>Aspirin</p>']);
+});
+
+test('a file no format of the site writes is never written over: Save asks where', async () => {
+  const photo = fakeFile('photo.png');
+  const { saver, file } = saverOf();
+  file.value = { name: photo.handle.name, handle: photo.handle, saved: '' };
+
+  const outcome = await saver.save();
+
+  expect(outcome).toStrictEqual({ kind: 'choose' });
+  expect(photo.written).toStrictEqual([]);
+  expect(saver.suggestion()).toMatchObject({
+    name: 'photo.png',
+    format: 'document',
+  });
+});

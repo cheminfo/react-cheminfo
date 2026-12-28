@@ -12,6 +12,7 @@ import {
   namesInBrowser,
   namesInFolder,
   suggestedChoice,
+  writesName,
 } from './documentSaverNames.ts';
 import type {
   DocumentSaver,
@@ -158,7 +159,7 @@ export function createDocumentSaver<D>(
       const document = options.document();
       if (document === undefined) return { kind: 'empty' };
       const kept = file.peek();
-      if (kept?.handle) {
+      if (kept?.handle && writesName(formats, kept.handle.name)) {
         return writeOver(kept.handle, document, kept.parts, kept.format);
       }
       if (kept?.savedId && savedDocuments) {

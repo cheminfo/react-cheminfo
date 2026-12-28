@@ -53,3 +53,17 @@ test('a search reads every folder below, saying where each file is', async () =>
     ['Raoult.tex.svg', ['Week 2']],
   ]);
 });
+
+test('a file is the site’s whatever the case of its extension', async () => {
+  const folder = directoryOf('Course', {
+    'Lab.TEX.SVG': 4,
+    'lab.tex.svg': 2,
+    'Lab.tex.png': 8,
+  });
+  const files = await listFiles(folder, ['.tex.svg']);
+
+  expect(files.map((file) => file.name)).toStrictEqual([
+    'Lab.TEX.SVG',
+    'lab.tex.svg',
+  ]);
+});
