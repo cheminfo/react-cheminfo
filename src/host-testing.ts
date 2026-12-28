@@ -96,6 +96,14 @@ export {
   settledCardHeight,
 } from './host/testing/cardHeight.ts';
 export { stubFolderPicker } from './host/testing/folderPicker.ts';
+export {
+  addFakePicture,
+  fakeFilePickers,
+  fakeFileText,
+  fakeFileWrites,
+  fakePickerAsks,
+  renameFakeFile,
+} from './host/testing/filePickers.ts';
 export type {
   SaveFigureOptions,
   SavedFigure,
