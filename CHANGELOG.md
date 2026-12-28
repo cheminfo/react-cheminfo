@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.180.0](https://github.com/cheminfo/react-cheminfo/compare/v0.179.0...v0.180.0) (2026-12-28)
+
+
+### Features
+
+* a bench frame takes a callback ref for its drawing ([e321002](https://github.com/cheminfo/react-cheminfo/commit/e3210020ddc0c0564fe4ff5be42055d8a9a8c03f))
+* export splitWritten ([a7f83a1](https://github.com/cheminfo/react-cheminfo/commit/a7f83a19d4998480ee5d32ec90d4e9c51d22898a))
+
+
+### Bug Fixes
+
+* write the chrome of a prerendered page in the language of its address ([f8c044a](https://github.com/cheminfo/react-cheminfo/commit/f8c044aea0315c86a0c87806a49986cba9b756df))
+
 ## [0.179.0](https://github.com/cheminfo/react-cheminfo/compare/v0.178.0...v0.179.0) (2026-12-28)
 
 
