@@ -32,6 +32,24 @@ test('the older names a browser may report for a zone are understood', () => {
   expect(paperFor('Asia/Calcutta', [])).toBe(A4);
 });
 
+test('outside the Americas, only Manila, Easter Island and Hawaii are on US Letter', () => {
+  const elsewhere: string[] = [];
+  for (const zone of Intl.supportedValuesOf('timeZone')) {
+    if (
+      paperFor(zone, ['en-US']) === US_LETTER &&
+      !zone.startsWith('America/')
+    ) {
+      elsewhere.push(zone);
+    }
+  }
+
+  expect(elsewhere.toSorted()).toStrictEqual([
+    'Asia/Manila',
+    'Pacific/Easter',
+    'Pacific/Honolulu',
+  ]);
+});
+
 test('a zone naming no place leaves it to the region of the language', () => {
   expect(paperFor('UTC', ['en-US'])).toBe(US_LETTER);
   expect(paperFor('Etc/UTC', ['fr-CH', 'en-US'])).toBe(A4);

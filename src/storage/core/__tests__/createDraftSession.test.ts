@@ -452,3 +452,65 @@ test('a draft another tab took meanwhile is left to it: this tab goes on in its 
     items: ['benzene', 'toluene'],
   });
 });
+
+test('a document emptied by its edits is no longer kept', async () => {
+  const store = createDraftStore({ name: 'test-emptied', read: readDoc });
+  const tab = page(store);
+  await tab.session.start({ linked: false });
+  tab.change({ items: ['benzene'] });
+  await tab.session.flush();
+
+  await expect(store.list()).resolves.toHaveLength(1);
+
+  tab.change({ items: [] });
+  await tab.session.flush();
+
+  await expect(store.list()).resolves.toStrictEqual([]);
+});
+
+test('a new document starts another draft and leaves the first one kept', async () => {
+  const store = createDraftStore({ name: 'test-new', read: readDoc });
+  const tab = page(store);
+  await tab.session.start({ linked: false });
+  tab.change({ items: ['benzene'] });
+  await tab.session.flush();
+  const first = tab.cells.draftId.value;
+
+  // New: an empty document, kept in no draft.
+  tab.cells.draftId.value = null;
+  tab.change({ items: [] });
+  await tab.session.flush();
+
+  expect(tab.cells.draftId.value).toBeNull();
+
+  tab.change({ items: ['toluene'] });
+  await tab.session.flush();
+
+  const kept = await store.list();
+  const byId = new Map(kept.map((draft) => [draft.id, draft.document]));
+
+  expect(tab.cells.draftId.value).not.toBe(first);
+  expect(byId.size).toBe(2);
+  expect(byId.get(first ?? '')).toStrictEqual({ items: ['benzene'] });
+  expect(byId.get(tab.cells.draftId.value ?? '')).toStrictEqual({
+    items: ['toluene'],
+  });
+});
+
+test('undo after New brings the document back into the draft that already holds it', async () => {
+  const store = createDraftStore({ name: 'test-undo-new', read: readDoc });
+  const tab = page(store);
+  await tab.session.start({ linked: false });
+  const benzene = { items: ['benzene'] };
+  tab.change(benzene);
+  await tab.session.flush();
+  const first = tab.cells.draftId.value;
+
+  tab.cells.draftId.value = null;
+  tab.change({ items: [] });
+  tab.change(benzene);
+  await tab.session.flush();
+
+  expect(tab.cells.draftId.value).toBe(first);
+  await expect(store.list()).resolves.toHaveLength(1);
+});

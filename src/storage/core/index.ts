@@ -88,7 +88,7 @@ export { createDraftSession } from './createDraftSession.ts';
 export type {
   EditorDocuments,
   EditorDocumentsOptions,
-} from './editorDocuments.ts';
+} from './editorDocumentsTypes.ts';
 export { createEditorDocuments } from './editorDocuments.ts';
 export type {
   LinkWorkspacesOptions,

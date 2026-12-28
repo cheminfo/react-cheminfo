@@ -32,6 +32,22 @@ export interface FigureSaveFormatsOptions<D> {
    */
   documentOf: (states: CarriedFigureStates) => D | undefined;
   /**
+   * The document a figure holds, read from its text, for a site whose figure
+   * keeps its document in a form of its own rather than in the states it
+   * carries. It reads the figure in place of `documentOf`, under the same
+   * condition: the document exactly as the browser keeps it.
+   * @param svg - The figure's text.
+   * @returns The document, or `undefined` when the figure holds none.
+   * @default undefined — `documentOf` reads the states the figure carries
+   */
+  readFigure?: (svg: string) => Promise<D | undefined> | D | undefined;
+  /**
+   * Where the view stands, which the site's own file keeps when the visitor
+   * asks for it.
+   * @default undefined — the document holds no view
+   */
+  view?: () => unknown;
+  /**
    * The preferences a document keeps as its workspace, keyed as the site's
    * bucket keeps them.
    * @default undefined — the document holds the figure alone
@@ -54,7 +70,8 @@ export interface FigureSaveFormatsOptions<D> {
 export function figureSaveFormats<D>(
   options: FigureSaveFormatsOptions<D>,
 ): [SaveFormat<D>, SaveFormat<D>] {
-  const { site, figure, documentOf, workspace, generator } = options;
+  const { site, figure, documentOf, readFigure } = options;
+  const { view, workspace, generator } = options;
   return [
     {
       id: 'svg',
@@ -69,6 +86,7 @@ export function figureSaveFormats<D>(
       readBack: async (content) => {
         const svg =
           typeof content === 'string' ? content : await content.text();
+        if (readFigure) return readFigure(svg);
         const states = await readFigureStates(svg, site);
         return states === undefined ? undefined : documentOf(states);
       },
@@ -81,19 +99,9 @@ export function figureSaveFormats<D>(
         description: 'ZIP',
         accept: { 'application/zip': ['.zip'] },
       },
-      holdsParts: workspace !== undefined,
+      holdsParts: workspace !== undefined || view !== undefined,
       write: async (document, parts, name) => {
         const stem = name.slice(0, -siteDocumentExtension(site).length);
-        const kept =
-          parts?.workspace && workspace
-            ? {
-                preferences: {
-                  id: crypto.randomUUID(),
-                  name: stem,
-                  preferences: workspace(),
-                },
-              }
-            : {};
         return writeSiteDocument(
           {
             data: [
@@ -102,7 +110,16 @@ export function figureSaveFormats<D>(
                 content: await figure(document),
               },
             ],
-            ...kept,
+            ...(parts?.view && view ? { view: view() } : {}),
+            ...(parts?.workspace && workspace
+              ? {
+                  preferences: {
+                    id: crypto.randomUUID(),
+                    name: stem,
+                    preferences: workspace(),
+                  },
+                }
+              : {}),
           },
           { site, ...(generator ? { generator } : {}) },
         );
