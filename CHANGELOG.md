@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.179.0](https://github.com/cheminfo/react-cheminfo/compare/v0.178.0...v0.179.0) (2026-12-28)
+
+
+### Features
+
+* a folder panel opens its files the site's own way ([1e804bc](https://github.com/cheminfo/react-cheminfo/commit/1e804bc670d4bc6ed503b37d9f6aca92274bf2cf))
+* one reader for a list of molecules, from bytes to entries ([86154ee](https://github.com/cheminfo/react-cheminfo/commit/86154ee8e6afd58b621f8c9107c2dfb9a81eebf6))
+
+
+### Bug Fixes
+
+* opening a saved document leaves the draft of the one it replaces ([20f5a62](https://github.com/cheminfo/react-cheminfo/commit/20f5a6223c630966a8322438ac1c6344632f1dcf))
+
 ## [0.178.0](https://github.com/cheminfo/react-cheminfo/compare/v0.177.0...v0.178.0) (2026-12-28)
 
 
