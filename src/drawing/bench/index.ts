@@ -54,6 +54,12 @@ export type {
 export { createBenchHistory } from './history.ts';
 export type { BenchKey } from './keys.ts';
 export { CLOCKWISE_KEY, SHIFT_CAP, isBenchKey } from './keys.ts';
+export type { ParameterFieldProps } from './ParameterField.tsx';
+export { ParameterField } from './ParameterField.tsx';
+export type { SettingsListProps } from './SettingsList.tsx';
+export { SettingsList } from './SettingsList.tsx';
+export type { SettingsRun } from './visibleGroups.ts';
+export { visibleGroups } from './visibleGroups.ts';
 export type { BenchMarquee, PickAreaOptions } from './pickArea.ts';
 export { createPickArea } from './pickArea.ts';
 export type { BenchPlace, BenchTarget, TargetUnderOptions } from './pointer.ts';
