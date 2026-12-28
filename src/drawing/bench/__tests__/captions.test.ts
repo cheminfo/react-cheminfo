@@ -70,6 +70,14 @@ test('a caption is changed, moved, and taken away when emptied or removed', () =
   expect(removeCaption(moved, 'nowhere')).toBe(moved);
 });
 
+test('the last caption taken away leaves the paper on the bench', () => {
+  const page = { width: 500, height: 300, x: -10, y: 20 };
+  const written = addCaption({ pieces: [], page }, { x: 0, y: 0 }, 'Focus');
+  const id = written.id as string;
+
+  expect(removeCaption(written.bench, id)).toStrictEqual({ pieces: [], page });
+});
+
 test('captions are read back as the family writes them, a name carried twice dropped', () => {
   const read = readBench(
     {
