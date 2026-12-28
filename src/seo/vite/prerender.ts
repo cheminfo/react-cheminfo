@@ -29,9 +29,9 @@ import { dirname, join, resolve } from 'node:path';
 
 import type { Logger, Plugin } from 'vite';
 
-import { CHROME_CATALOG } from '../../i18n/core/chromeCatalog.ts';
 import type { Language } from '../../i18n/core/languages.ts';
 import { DEFAULT_LANGUAGE } from '../../i18n/core/languages.ts';
+import { provideChromeCatalog } from '../../i18n/vite/provideChromeCatalog.ts';
 import { withLanguagePath } from '../../language/core/languagePath.ts';
 import { trimTrailingSlash } from '../../router/core/address.ts';
 import { assertRoutes } from '../core/assertRoutes.ts';
@@ -120,14 +120,9 @@ export function cheminfoPrerender(options: PrerenderOptions): Plugin {
     // the bundler is about to report with an ENOENT on `index.html`.
     async closeBundle(error?: Error) {
       if (serve || error) return;
-      // The crawl path names the family in the chrome's own words, and every
-      // language but the default arrives as a chunk of its own, so they are all
-      // fetched before a single file is written.
-      await Promise.all(
-        languages
-          .filter((language) => language !== DEFAULT_LANGUAGE)
-          .map((language) => CHROME_CATALOG.load(language)),
-      );
+      // The crawl path names the family in the chrome's own words, so every
+      // language is read before a single file is written.
+      provideChromeCatalog();
 
       const template = readFileSync(join(out, 'index.html'), 'utf8');
 

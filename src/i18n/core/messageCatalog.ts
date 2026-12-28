@@ -172,6 +172,21 @@ export class MessageCatalog<TKey extends string = string> {
   }
 
   /**
+   * Put a language's messages in memory without fetching them.
+   *
+   * For code that runs in Node, whose loaders cannot: a page's are written
+   * without `with { type: 'json' }`, which Node refuses for a JSON module, so
+   * `load` there resolves empty and every message reads in English.
+   * @param language - Language the messages are written in.
+   * @param messages - Its messages.
+   */
+  public provide(language: Language, messages: Messages): void {
+    this.#loaded.set(language, messages);
+    this.#pending.delete(language);
+    notifyMessages();
+  }
+
+  /**
    * Start fetching a language without waiting for it. Safe to call on every
    * render: a language already in memory, or already on its way, costs
    * nothing.

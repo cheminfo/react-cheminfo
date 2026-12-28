@@ -22,6 +22,7 @@ import type { SiteId, SiteRecord } from '../../ecosystem/core/sites.ts';
 import { CHROME_CATALOG } from '../../i18n/core/chromeCatalog.ts';
 import type { Language } from '../../i18n/core/languages.ts';
 import { DEFAULT_LANGUAGE } from '../../i18n/core/languages.ts';
+import { provideChromeCatalog } from '../../i18n/vite/provideChromeCatalog.ts';
 import { withLanguagePath } from '../../language/core/languagePath.ts';
 import { escapeAttribute, escapeText } from '../../share/core/escape.ts';
 import {
@@ -70,9 +71,7 @@ export async function notFoundPageHtml(
   for (const language of options.languages ?? []) {
     if (language !== DEFAULT_LANGUAGE) others.push(language);
   }
-  const loads: Array<Promise<unknown>> = [];
-  for (const language of others) loads.push(CHROME_CATALOG.load(language));
-  await Promise.all(loads);
+  provideChromeCatalog();
   const mark = await markOf(site, options.glyph);
 
   const title = escapeText(

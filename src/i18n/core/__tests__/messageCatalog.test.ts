@@ -84,6 +84,29 @@ test('loading the same language twice fetches it once', async () => {
   expect(fetched).toBe(1);
 });
 
+test('messages put in memory are read at once, and their loader is never asked', async () => {
+  let fetched = 0;
+  const messages = new MessageCatalog<keyof typeof EN>({
+    id: 'test',
+    repository: 'cheminfo/test',
+    directory: 'src/locales',
+    source: EN,
+    translations: {
+      de: async () => {
+        fetched++;
+        return { default: { 'greeting.hello': 'Hallo' } };
+      },
+    },
+  });
+  messages.provide('de', { 'greeting.hello': 'Guten Tag' });
+
+  expect(messages.translate('greeting.hello', 'de')).toBe('Guten Tag');
+  await expect(messages.load('de')).resolves.toStrictEqual({
+    'greeting.hello': 'Guten Tag',
+  });
+  expect(fetched).toBe(0);
+});
+
 test('the languages are those with messages, English included', () => {
   expect(catalog().languages).toStrictEqual(['en', 'fr', 'de']);
 });
