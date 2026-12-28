@@ -67,6 +67,7 @@ export type {
   WrittenContent,
 } from './documentSaverTypes.ts';
 export { createDocumentSaver } from './createDocumentSaver.ts';
+export { splitWritten } from './documentSaverNames.ts';
 export type { DocumentPlace, PlaceKind } from './documentPlace.ts';
 export { documentPlace, placeKind } from './documentPlace.ts';
 export type { MoveOutcome, MoveToFolderOptions } from './moveToFolder.ts';
