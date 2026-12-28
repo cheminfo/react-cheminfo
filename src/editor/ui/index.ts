@@ -15,6 +15,8 @@ export { EditorFileBar } from './EditorFileBar.tsx';
 export type {
   EditorFolderDrafts,
   EditorFolderExamples,
+  EditorFolderPanelBaseProps,
+  EditorFolderPanelOpenFileProps,
   EditorFolderPanelProps,
   EditorFolderSaved,
 } from './EditorFolderPanel.tsx';
