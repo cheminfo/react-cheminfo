@@ -2981,7 +2981,15 @@ as `FigureSize`.
   (`groupItems`, `removeItems`), selections moved, scaled or turned together
   (`moveItems`, `transformItems`, `turnItems`), the items a box or a lasso takes
   in (`itemsInBox`, `itemsInLoop`, with the model's `BenchGeometry`) and
-  `readBench` over saved JSON are the same on every site.
+  `readBench` over saved JSON are the same on every site. What a bench keeps in
+  the site's own signals is a factory taking them by injection:
+  `createBenchHistory` (the undo history, groups reconciled, a bench opened
+  anew), `createBenchSelection` (select all, group, remove, erase),
+  `createPickArea` (the box, the lasso and the eraser dragged across empty
+  space) and `createBenchTools` (the tool in hand and the caption being typed).
+  The table of tools and keys (`toolOfKey`, `gestureRows`, `isBenchKey`) and the
+  pointer's place (`placeAt`, `targetUnder`, `canvasPoint`, `boxPoint`) are
+  shared too.
 
 The components draw class names the site styles; the curve handles and the
 fields are styled by `react-cheminfo/styles/drawing.css`. A panel's settings kept in a

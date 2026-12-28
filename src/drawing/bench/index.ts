@@ -29,7 +29,21 @@ export {
   ungroupItems,
   withReadGroups,
 } from './groups.ts';
+export type {
+  BenchHistory,
+  BenchHistoryOptions,
+  BenchTyping,
+} from './history.ts';
+export { createBenchHistory } from './history.ts';
+export type { BenchKey } from './keys.ts';
+export { CLOCKWISE_KEY, SHIFT_CAP, isBenchKey } from './keys.ts';
+export type { BenchMarquee, PickAreaOptions } from './pickArea.ts';
+export { createPickArea } from './pickArea.ts';
+export type { BenchPlace, BenchTarget } from './pointer.ts';
+export { boxPoint, canvasPoint, placeAt, targetUnder } from './pointer.ts';
 export { readBench, readPart } from './readBench.ts';
+export type { BenchSelection, BenchSelectionOptions } from './selection.ts';
+export { createBenchSelection } from './selection.ts';
 export type { BenchGeometry } from './selectionArea.ts';
 export {
   captionGeometry,
@@ -46,6 +60,16 @@ export {
   textBoxById,
   updateTextBox,
 } from './textBoxes.ts';
+export type { BenchToolOptions, BenchTools } from './toolState.ts';
+export { createBenchTools } from './toolState.ts';
+export type { BenchTool, BenchToolId, PickTool, ToolGesture } from './tools.ts';
+export {
+  gestureRows,
+  isPickTool,
+  toolCap,
+  toolLabel,
+  toolOfKey,
+} from './tools.ts';
 export type { Turn } from './transform.ts';
 export {
   moveItems,
