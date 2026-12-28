@@ -29,6 +29,8 @@ export {
   ungroupItems,
   withReadGroups,
 } from './groups.ts';
+export type { BenchFrameProps, BenchFrameView } from './BenchFrame.tsx';
+export { BenchFrame } from './BenchFrame.tsx';
 export type {
   BenchFrameShown,
   BenchHandles,

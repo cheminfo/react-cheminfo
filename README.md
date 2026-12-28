@@ -2992,9 +2992,11 @@ as `FigureSize`.
   follows) and `createBenchTools` (the tool in hand and the caption being
   typed). The table of tools and keys (`toolOfKey`, `gestureRows`,
   `isBenchKey`), the palette's `<BenchToolButtons>`, the Hints panel's
-  `benchToolCard`, the selection's
-  `<BenchSelectionMarks>` and the pointer's place
-  (`placeAt`, `targetUnder`, `canvasPoint`, `boxPoint`) are shared too.
+  `benchToolCard`, the selection's `<BenchSelectionMarks>`, the canvas
+  `<BenchFrame>` (the sheets, the figure as its children, the marks and the
+  piece a click would put down over it, the wheel and the right button) and the
+  pointer's place (`placeAt`, `targetUnder`, `canvasPoint`, `boxPoint`) are
+  shared too.
 
 The components draw class names the site styles; the curve handles and the
 fields are styled by `react-cheminfo/styles/drawing.css`. A panel's settings kept in a
