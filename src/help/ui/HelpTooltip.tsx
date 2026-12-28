@@ -4,7 +4,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import type { HelpContent } from './HelpBody.tsx';
 import { HelpBody } from './HelpBody.tsx';
-import { HELP_OPEN_DELAY } from './helpDelay.ts';
+import { HELP_LINK_CLOSE_DELAY, HELP_OPEN_DELAY } from './helpDelay.ts';
 import { useHelpCards } from './useHelpCards.ts';
 
 /** What {@link HelpTooltip} wraps, and what it says about it. */
@@ -66,7 +66,7 @@ export function HelpTooltip(props: HelpTooltipProps): ReactElement {
       content={<HelpBody content={content} width={width} />}
       placement={placement}
       hoverOpenDelay={HELP_OPEN_DELAY}
-      hoverCloseDelay={hasLink ? HOVER_CLOSE_DELAY : 0}
+      hoverCloseDelay={hasLink ? HELP_LINK_CLOSE_DELAY : 0}
       interactionKind={hasLink ? 'hover' : 'hover-target'}
       targetTagName="span"
       popoverClassName={
@@ -79,6 +79,3 @@ export function HelpTooltip(props: HelpTooltipProps): ReactElement {
     </Tooltip>
   );
 }
-
-// Help carrying a link has to outlive the pointer leaving its target.
-const HOVER_CLOSE_DELAY = 300;
