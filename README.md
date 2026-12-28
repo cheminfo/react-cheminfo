@@ -59,7 +59,7 @@ only when it drags a heavy dependency behind it.
 | `react-cheminfo/host-testing`              | a stand-in host and SciPeaks' messages, for e2e tests                                | nothing; Node only                                                                                                   |
 | `react-cheminfo/playwright`                | the browser-suite configuration every site shares                                    | nothing; types from @playwright/test                                                                                 |
 | `react-cheminfo/storage`                   | work kept in the browser, workspaces, documents                                      | React on the backup menu; idb, @zip.js/zip.js                                                                        |
-| `react-cheminfo/drawing`                   | the drawing editors' plane, pages, captions, pickers                                 | mf-parser; React and Blueprint on the components                                                                     |
+| `react-cheminfo/drawing`                   | the drawing editors' plane, pages, captions, pickers, the bench of pieces            | mf-parser; React and Blueprint on the components                                                                     |
 | `react-cheminfo/caption-editor`            | the box a drawing's caption is typed in, and its toolbar                             | prosemirror; React and Blueprint                                                                                     |
 | `react-cheminfo/pdf`                       | a figure written as a PDF that opens again, and read back                            | nothing on import; jspdf, svg2pdf.js and pdf-lib, optional peers, and the Arimo faces (1.8 MB) once a PDF is written |
 | `react-cheminfo/styles/chrome.css`         | the shared tokens and site-header stylesheet                                         | nothing                                                                                                              |
@@ -2970,6 +2970,18 @@ as `FigureSize`.
   caller keeps a download. The kinds of file are the site's, as `PickerType`.
 - **Pieces of the canvas:** the dashed selection outline and its handles, the
   page mask, the swatch row, a full-screen stage, `usePrinting` and `useSeen`.
+- **A bench of pieces:** optics, mechanics, circuits and electrochemistry set a
+  figure up as `Piece`s standing where they are put, each with the settings its
+  kind declares in a `Catalog`. `addPiece`, `movePiece`, `turnPiece`,
+  `setPieceValue` and `removePiece` change a `Bench` and give the same one back
+  when nothing moves; a setting is kept by `keptValue` within its bounds, the
+  nearest of its `choices`, or what another setting of the piece allows
+  (`maxOf`). Captions are `addCaption`, `updateCaption` and `removeCaption`;
+  `addTextBox` and `updateTextBox` write a text box as a whole. Groups
+  (`groupItems`, `removeItems`), selections moved, scaled or turned together
+  (`moveItems`, `transformItems`, `turnItems`), the items a box or a lasso takes
+  in (`itemsInBox`, `itemsInLoop`, with the model's `BenchGeometry`) and
+  `readBench` over saved JSON are the same on every site.
 
 The components draw class names the site styles; the curve handles and the
 fields are styled by `react-cheminfo/styles/drawing.css`. A panel's settings kept in a
