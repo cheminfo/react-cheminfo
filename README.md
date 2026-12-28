@@ -2946,7 +2946,9 @@ site's own buttons in its place. Clear ends the run on the left, after the
 edits and under a rule of its own, grey on every site; only `end` is pushed to
 the right. `<EditorFolderPanel>` lays out the place line,
 drafts, folder, saved documents and examples with the save, backup and search
-row above them; `<EditorPanelStack>` and `<EditorPanelRail>` wire the panels to
+row above them; a file of the folder opens as a figure of the site, or, for a
+site whose figure keeps its document in a form of its own, through `openFile`.
+`<EditorPanelStack>` and `<EditorPanelRail>` wire the panels to
 the site's panel state, and `<PageSetupPanel>` is the first of them. A palette
 entry is `<PaletteEntry>`, read with `paletteClick`, its tooltip from
 `usePaletteWords`, dragged with `createPaletteTransfer` and taken in hand with
