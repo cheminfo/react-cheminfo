@@ -105,6 +105,10 @@ test('the slides are offered as pages, after the papers', () => {
     'Slide 16:9',
     'Slide 4:3',
   ]);
+  expect(SLIDE_SIZES.map((slide) => slide.id)).toStrictEqual([
+    'slide-wide',
+    'slide',
+  ]);
   expect(SLIDE_SIZES[0]?.size).toStrictEqual({ width: 960, height: 540 });
   expect(SLIDE_SIZES[1]?.size).toStrictEqual({ width: 720, height: 540 });
 });
@@ -115,6 +119,10 @@ test('a slide picked lies wide; a paper picked lies the way the page does', () =
 
   expect(pickedPage(slide, A4)).toStrictEqual(slide);
   expect(pickedPage(slide, wide)).toStrictEqual(slide);
+  expect(pickedPage({ width: 720, height: 540 }, A4)).toStrictEqual({
+    width: 720,
+    height: 540,
+  });
   expect(pickedPage(US_LETTER, A4)).toStrictEqual(US_LETTER);
   expect(pickedPage(US_LETTER, slide)).toStrictEqual({
     width: 792,
