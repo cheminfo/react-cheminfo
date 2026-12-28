@@ -7,9 +7,11 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import type { Cell } from '../../../state/core/cells.ts';
+import { createDraftStore } from '../createDraftStore.ts';
 import { createSavedDocuments } from '../createSavedDocuments.ts';
 import type { DocumentFile } from '../documentFile.ts';
 import { createEditorDocuments } from '../editorDocuments.ts';
+import type { EditorDocumentsOptions } from '../editorDocumentsTypes.ts';
 
 import { cell } from './fakeFileSystem.ts';
 import { stubIndexedDB } from './fakeIndexedDB.ts';
@@ -36,7 +38,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function editor(pieces: string[] = []) {
+function editor(
+  pieces: string[] = [],
+  extra: Partial<EditorDocumentsOptions<Bench>> = {},
+) {
   const cells = {
     document: cell<Bench>({ pieces }),
     file: cell<DocumentFile<Bench> | null>(null),
@@ -66,6 +71,7 @@ function editor(pieces: string[] = []) {
     },
     notify: () => undefined,
     figure: () => Promise.resolve('<svg xmlns="http://www.w3.org/2000/svg"/>'),
+    ...extra,
   });
   return { cells, documents, opened };
 }
@@ -127,4 +133,31 @@ test('Save writes the site’s figure first, then its document', () => {
     '.mechanics.svg',
     '.mechanics.zip',
   ]);
+});
+
+test('a site whose drafts were first kept under another name keeps reading them there', async () => {
+  const earlier = createDraftStore<Bench>({
+    name: 'legacy-cheminfo',
+    read: readBench,
+  });
+  await earlier.put({
+    id: 'old',
+    document: { pieces: ['lever'] },
+    createdAt: 1,
+    updatedAt: 2,
+  });
+  const { documents } = editor([], { draftsName: 'legacy-cheminfo' });
+  const listed = await documents.drafts.list();
+
+  expect(listed.map((draft) => draft.id)).toStrictEqual(['old']);
+
+  await documents.saved.save('Pendulum', { pieces: ['mass'] });
+  const own = createSavedDocuments<Bench>({
+    name: 'mechanics-cheminfo',
+    read: readBench,
+  });
+
+  const kept = await own.list();
+
+  expect(kept.map((document) => document.name)).toStrictEqual(['Pendulum']);
 });

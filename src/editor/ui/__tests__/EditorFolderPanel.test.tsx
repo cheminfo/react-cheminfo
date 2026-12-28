@@ -9,7 +9,10 @@ import {
   memoryDocuments,
 } from '../../../storage/core/__tests__/fakeFileSystem.ts';
 import { createDocumentSaver } from '../../../storage/core/createDocumentSaver.ts';
-import type { DraftStore } from '../../../storage/core/createDraftStore.ts';
+import type {
+  Draft,
+  DraftStore,
+} from '../../../storage/core/createDraftStore.ts';
 import type { DocumentFile } from '../../../storage/core/documentFile.ts';
 import type { DraftSession } from '../../../storage/core/draftSessionTypes.ts';
 import type { SiteBackup } from '../../../storage/core/siteBackup.ts';
@@ -188,4 +191,33 @@ test('a site’s own sections come after the examples, its items in the toolbar'
   expect(
     host.querySelector('[role="toolbar"] [aria-label="Explain the variables"]'),
   ).not.toBeNull();
+});
+
+test('a site draws the names of its drafts, given the draft and its document', async () => {
+  const kept: Array<Draft<string>> = [
+    { id: 'one', document: 'benzene', createdAt: 1, updatedAt: 1 },
+  ];
+  await show({
+    drafts: {
+      store: { ...DRAFTS, list: () => Promise.resolve(kept) },
+      session: SESSION,
+      available: true,
+      version: 0,
+      currentId: null,
+      name: (draft, document) => `${draft.id}:${document}`,
+      renderName: (name, draft, document) =>
+        `drawn ${name} for ${draft.id} of ${document}`,
+    },
+  });
+  act(() => {
+    host.querySelector<HTMLButtonElement>('.folder-panel__toggle')?.click();
+  });
+
+  expect(
+    [...host.querySelectorAll('.folder-panel__open')].map(
+      (row) => row.textContent ?? '',
+    ),
+  ).toStrictEqual([
+    expect.stringContaining('drawn one:benzene for one of benzene'),
+  ]);
 });

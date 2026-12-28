@@ -24,6 +24,13 @@ export interface EditorDocumentsOptions<D> {
    * @default `${site}.cheminfo.org`
    */
   generator?: string;
+  /**
+   * The name the drafts are kept under, in this browser's database and in the
+   * keys that tell its tabs apart: for a site whose drafts were first kept
+   * under another name, which they keep so that none is lost.
+   * @default `${site}-cheminfo`
+   */
+  draftsName?: string;
   /** Read a kept document, trusted for nothing. */
   read: (value: unknown) => D | undefined;
   /** The document on screen, the file it is kept in and its draft. */

@@ -38,6 +38,12 @@ export interface EditorFolderDrafts<D> {
    */
   name?: DraftsSectionProps<D>['name'];
   /**
+   * How that name is drawn, given the draft and its document too: a formula
+   * through `<MF>` for the drafts that hold a structure.
+   * @default the name as text
+   */
+  renderName?: DraftsSectionProps<D>['renderName'];
+  /**
    * A small picture of a draft.
    * @default undefined — none
    */
@@ -144,6 +150,7 @@ export function FolderPanelSections<D, E extends FolderExample>(
         live={live}
         file={file}
         name={drafts.name}
+        renderName={drafts.renderName}
         thumbnail={drafts.thumbnail}
         notify={notify}
       />

@@ -29,15 +29,16 @@ export function createEditorDocuments<D>(
   const { site, read, cells, signals, empty, isEmpty, open } = options;
   const { notify, figure, shown, language, entries } = options;
   const { readFigure, view, workspace, documentGenerator } = options;
-  const { extraFormats = [] } = options;
+  const { extraFormats = [], draftsName } = options;
   const { limit = 10, keepSaved = true, stem = () => 'figure' } = options;
   const { generator = `${site}.cheminfo.org` } = options;
   const { document: onScreen, file, draftId } = cells;
   const name = `${site}-cheminfo`;
+  const draftsUnder = draftsName ?? name;
   const draftStatus = createDraftStatus(signals.signal);
-  const drafts = createDraftStore<D>({ name, read });
+  const drafts = createDraftStore<D>({ name: draftsUnder, read });
   const draftSession = createDraftSession<D>({
-    scope: name,
+    scope: draftsUnder,
     store: drafts,
     cells,
     status: draftStatus,
