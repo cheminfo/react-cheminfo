@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.180.1](https://github.com/cheminfo/react-cheminfo/compare/v0.180.0...v0.180.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* keep twenty drafts by default and say so when a site keeps every one ([e8589cb](https://github.com/cheminfo/react-cheminfo/commit/e8589cb746f23d4ca86b8797bed01a977d3777f5))
+* write over only the files a format owns, whatever their case ([5352743](https://github.com/cheminfo/react-cheminfo/commit/5352743abe9d9d8ae71ed9a8117ff8dd6835d3bb))
+* write the head again when the words of another language arrive ([179e832](https://github.com/cheminfo/react-cheminfo/commit/179e832020de68a74b9e2e16edec2cd11c9579ab))
+
 ## [0.180.0](https://github.com/cheminfo/react-cheminfo/compare/v0.179.0...v0.180.0) (2026-12-28)
 
 
