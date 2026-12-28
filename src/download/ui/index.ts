@@ -7,6 +7,8 @@
  * of them holding a reference to the other.
  */
 
+export type { DrawOffScreenOptions } from './drawOffScreen.tsx';
+export { drawOffScreen } from './drawOffScreen.tsx';
 export type { FigureDownloadProps } from './FigureDownload.tsx';
 export { FigureDownload } from './FigureDownload.tsx';
 export type { FigureDownloadPanelProps } from './FigureDownloadPanel.tsx';

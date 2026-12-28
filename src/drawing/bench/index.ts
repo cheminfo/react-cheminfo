@@ -75,6 +75,7 @@ export {
   textBoxById,
   updateTextBox,
 } from './textBoxes.ts';
+export { BENCH_TOOL_ICONS, benchToolCard } from './toolCard.tsx';
 export type { BenchToolOptions, BenchTools } from './toolState.ts';
 export { createBenchTools } from './toolState.ts';
 export type { BenchTool, BenchToolId, PickTool, ToolGesture } from './tools.ts';

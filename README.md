@@ -945,7 +945,9 @@ const { isOpen, setOpen, panel } = useFigureDownload({
 `downloadFigure(target, options)`, `downloadFigureSvg(figure, options)`,
 `figureSvg` and `figurePng` are the same thing without the button, for a site
 saving a figure from its own menu; `withPngDpi` and `pngDpi` write and read the
-resolution of any PNG.
+resolution of any PNG. `drawOffScreen(<svg …/>)` draws a figure the page does
+not show — a document saved in this browser — in a hidden box and reads it the
+way the page's own figure is read; a `ground` paints it on a colour of its own.
 
 `cropFigure(figure)` cuts a figure another page rendered whole — a 3D viewer's
 pane, a chart with the room around it — down to what is painted on it, with a
@@ -2989,7 +2991,8 @@ as `FigureSize`.
   space), `createBenchPress` (a press on a piece or a caption, and the drag that
   follows) and `createBenchTools` (the tool in hand and the caption being
   typed). The table of tools and keys (`toolOfKey`, `gestureRows`,
-  `isBenchKey`), the palette's `<BenchToolButtons>`, the selection's
+  `isBenchKey`), the palette's `<BenchToolButtons>`, the Hints panel's
+  `benchToolCard`, the selection's
   `<BenchSelectionMarks>` and the pointer's place
   (`placeAt`, `targetUnder`, `canvasPoint`, `boxPoint`) are shared too.
 
