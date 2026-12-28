@@ -64,6 +64,7 @@ export type {
   SaveChoice,
   SaveFormat,
   SaveOutcome,
+  WrittenContent,
 } from './documentSaverTypes.ts';
 export { createDocumentSaver } from './createDocumentSaver.ts';
 export type { DocumentPlace, PlaceKind } from './documentPlace.ts';

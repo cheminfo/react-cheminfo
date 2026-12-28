@@ -21,6 +21,7 @@ export function draftFile<D>(
   if (file.savedId) kept.savedId = file.savedId;
   if (modified && keepSaved) kept.saved = file.saved;
   if (file.parts) kept.parts = file.parts;
+  if (file.format) kept.format = file.format;
   return kept;
 }
 
@@ -57,6 +58,7 @@ export function documentFile<D>(
     ...(file.savedId ? { savedId: file.savedId } : {}),
     saved,
     ...(file.parts ? { parts: file.parts } : {}),
+    ...(file.format ? { format: file.format } : {}),
   };
 }
 

@@ -1222,6 +1222,7 @@
   "saving.savedRenamed": "Als {name} gespeichert: {wanted} war schon vergeben.",
   "saving.savedBrowser": "{name} in diesem Browser gespeichert.",
   "saving.downloaded": "{name} heruntergeladen.",
+  "saving.withNote": "{saved} {note}",
   "saving.nameInFolder": "Im Ordner „{folder}“ dieses Computers speichern",
   "saving.ask": "Jedes Mal fragen, wo",
   "saving.askDescription": "Jedes neue Dokument fragt, wo es gespeichert wird.",

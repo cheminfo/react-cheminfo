@@ -10,6 +10,13 @@ import type {
 import type { PickerType } from './fileAccess.ts';
 import type { MoveOutcome } from './moveToFolder.ts';
 
+/**
+ * What a format writes: the file's content, or the content with a sentence
+ * saying what the file could not hold, which Save reports beside the name.
+ */
+export type WrittenContent =
+  Blob | string | { content: Blob | string; note: string };
+
 /** A format a site saves its documents in. */
 export interface SaveFormat<D> {
   /** Its identifier, e.g. `document` or `svg`. */
@@ -29,15 +36,24 @@ export interface SaveFormat<D> {
    */
   holdsParts?: boolean;
   /**
+   * Whether Save as offers it now: a format that needs the page laid out on
+   * sheets, or a document of a kind it can hold, is left out of the dialog
+   * while it cannot be written. Read each time the dialog opens; a file that
+   * is already in it is still written in it.
+   * @default undefined — always offered
+   */
+  available?: () => boolean;
+  /**
    * The file's content, given the name it is saved under: drawn from the
    * document it is given, never from the page on screen, since a move out of
-   * the browser writes every saved document through it.
+   * the browser writes every saved document through it. A format that has to
+   * leave something out says so with a note, which Save reports.
    */
   write: (
     document: D,
     parts: DocumentPartsKept | undefined,
     name: string,
-  ) => Promise<Blob | string> | Blob | string;
+  ) => Promise<WrittenContent> | WrittenContent;
   /**
    * The document a file of this format holds, read back from what `write`
    * wrote, or `undefined` when it holds none; one that throws holds none. A
@@ -112,6 +128,11 @@ export type SaveOutcome =
       name: string;
       /** The name asked for, when another document already took it. */
       wanted?: string;
+      /**
+       * What the format left out of the file, in the words it gave.
+       * @default undefined — it left nothing out
+       */
+      note?: string;
     }
   | { kind: 'choose' }
   /** A new document, going where Save was told: the page asks its name. */

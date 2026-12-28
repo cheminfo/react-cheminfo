@@ -4,6 +4,7 @@ import { errorMessage } from '../../error/core/toError.ts';
 
 import type { SavedDocument, SavedDocuments } from './createSavedDocuments.ts';
 import type { Cell, DocumentFile } from './documentFile.ts';
+import { splitWritten } from './documentSaverNames.ts';
 import type { SaveFormat } from './documentSaverTypes.ts';
 import { freeFileName, writeFile } from './fileAccess.ts';
 import {
@@ -186,7 +187,9 @@ async function writeUnderFreeName<D>(
     fileStem(document.name),
     format.extension,
   );
-  const content = await format.write(document.data, undefined, name);
+  const { content } = splitWritten(
+    await format.write(document.data, undefined, name),
+  );
   if (!(await holdsDocument(format, content, document.data))) return undefined;
   if (await holdsEntry(directory, name)) return NAME_TAKEN;
   const handle = await directory.getFileHandle(name, { create: true });

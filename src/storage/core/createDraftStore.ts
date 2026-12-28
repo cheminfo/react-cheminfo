@@ -31,6 +31,11 @@ export interface DraftFile<D> {
    * @default undefined — the document alone
    */
   parts?: DocumentPartsKept;
+  /**
+   * The format the file was last written in, where its name does not tell it.
+   * @default undefined — the name tells
+   */
+  format?: string;
 }
 
 /** One document kept in this browser as it changes. */
@@ -168,11 +173,12 @@ function readFile<D>(
   read: (value: unknown) => D | undefined,
 ): DraftFile<D> | undefined {
   if (!isPlainRecord(value)) return undefined;
-  const { name, handle, savedId, modified, saved, parts } = value;
+  const { name, handle, savedId, modified, saved, parts, format } = value;
   if (typeof name !== 'string' || name === '') return undefined;
   const file: DraftFile<D> = { name, modified: modified !== false };
   if (isFileHandle(handle)) file.handle = handle;
   if (typeof savedId === 'string' && savedId !== '') file.savedId = savedId;
+  if (typeof format === 'string' && format !== '') file.format = format;
   const savedDocument = read(saved);
   if (savedDocument !== undefined) file.saved = savedDocument;
   if (isPlainRecord(parts)) {

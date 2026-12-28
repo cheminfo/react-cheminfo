@@ -48,10 +48,12 @@ export interface DraftsSectionProps<D> {
    */
   name?: (draft: Draft<D>, document: D) => string;
   /**
-   * How the name is drawn, e.g. a formula through `<MF>`.
+   * How the name is drawn, e.g. a formula through `<MF>`, given the draft and
+   * its document too, for a site that draws a name of its own only while the
+   * draft has no file.
    * @default the name as text
    */
-  renderName?: (name: string) => ReactNode;
+  renderName?: (name: string, draft: Draft<D>, document: D) => ReactNode;
   /**
    * A small picture of a draft, drawn at the start of its row.
    * @default undefined — the name alone
@@ -117,7 +119,7 @@ export function DraftsSection<D>(props: DraftsSectionProps<D>): ReactElement {
             <DraftRow
               key={draft.id}
               draft={draft}
-              label={renderName ? renderName(label) : label}
+              label={renderName ? renderName(label, draft, document) : label}
               thumbnail={thumbnail?.(document)}
               current={draft.id === currentId}
               elsewhere={listing.data?.elsewhere.has(draft.id) ?? false}

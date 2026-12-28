@@ -31,6 +31,15 @@ export interface BackupEntryCodec<D> {
    * @default undefined — `draft`
    */
   name?: (document: D) => string | undefined;
+  /**
+   * Whether a file of the site's own format that the backup's table of
+   * contents does not list is restored too, as a draft of its own: a lone file
+   * picked in place of an archive, a file an archive holds beside its table, or
+   * an archive made by hand with no table at all. Only for a site that keeps
+   * drafts, and whose format is one that opens in any viewer, such as an SVG.
+   * @default false — only what the table of contents lists comes back
+   */
+  loose?: boolean;
 }
 
 /** Each entry the JSON the site stores, read again by the site's own reader. */

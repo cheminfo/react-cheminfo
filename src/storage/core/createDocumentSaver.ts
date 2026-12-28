@@ -1,4 +1,3 @@
-import { downloadBlob } from '../../download/core/downloadBlob.ts';
 import { errorMessage } from '../../error/core/toError.ts';
 import {
   readStorageText,
@@ -10,7 +9,6 @@ import { createSiteFolder } from './createSiteFolder.ts';
 import type { DocumentPartsKept, SaveTarget } from './documentFile.ts';
 import { SAVE_TARGETS } from './documentFile.ts';
 import {
-  formatOfName,
   namesInBrowser,
   namesInFolder,
   suggestedChoice,
@@ -19,15 +17,10 @@ import type {
   DocumentSaver,
   DocumentSaverOptions,
   SaveChoice,
-  SaveFormat,
   SaveOutcome,
 } from './documentSaverTypes.ts';
-import {
-  canPickFiles,
-  canPickFolders,
-  chooseSaveFile,
-  writeFile,
-} from './fileAccess.ts';
+import { createDocumentWriter } from './documentWriter.ts';
+import { canPickFiles, canPickFolders, chooseSaveFile } from './fileAccess.ts';
 import { fileStem } from './folderChecks.ts';
 import { moveToFolder } from './moveToFolder.ts';
 import { saveInBrowser } from './saveInBrowser.ts';
@@ -62,9 +55,10 @@ export function createDocumentSaver<D>(
     return targets().find((target) => target === stored);
   }
 
-  function formatOf(id: string): SaveFormat<D> {
-    return formats.find((format) => format.id === id) ?? formats[0];
-  }
+  const { formatOf, writeOver, download } = createDocumentWriter({
+    formats,
+    file,
+  });
 
   function suggestion(): SaveChoice {
     return suggestedChoice(formats, file.peek(), {
@@ -72,27 +66,6 @@ export function createDocumentSaver<D>(
       remembered: remembered(),
       stem,
     });
-  }
-
-  async function writeOver(
-    handle: FileSystemFileHandle,
-    document: D,
-    parts: DocumentPartsKept | undefined,
-  ): Promise<SaveOutcome> {
-    const format = formatOfName(formats, handle.name);
-    try {
-      await writeFile(handle, async () =>
-        format.write(document, parts, handle.name),
-      );
-    } catch (error) {
-      return {
-        kind: 'failed',
-        name: handle.name,
-        message: errorMessage(error),
-      };
-    }
-    file.value = { name: handle.name, handle, saved: document, ...kept(parts) };
-    return { kind: 'saved', target: 'file', name: handle.name };
   }
 
   async function inFolder(
@@ -106,7 +79,7 @@ export function createDocumentSaver<D>(
       extension: formatOf(choice.format).extension,
       replace: choice.replace === true,
       kept: file.peek()?.handle,
-      write: (handle) => writeOver(handle, document, parts),
+      write: (handle) => writeOver(handle, document, parts, choice.format),
     });
     return outcome ?? download(choice, document, parts);
   }
@@ -135,27 +108,6 @@ export function createDocumentSaver<D>(
     }
   }
 
-  async function download(
-    choice: SaveChoice,
-    document: D,
-    parts: DocumentPartsKept | undefined,
-  ): Promise<SaveOutcome> {
-    const format = formatOf(choice.format);
-    const name = `${choice.name}${format.extension}`;
-    try {
-      const content = await format.write(document, parts, name);
-      const type = Object.keys(format.picker.accept)[0] ?? '';
-      downloadBlob(
-        content instanceof Blob ? content : new Blob([content], { type }),
-        name,
-      );
-    } catch (error) {
-      return { kind: 'failed', name, message: errorMessage(error) };
-    }
-    file.value = { name, saved: document, ...kept(parts) };
-    return { kind: 'saved', target: 'download', name };
-  }
-
   async function saveTo(choice: SaveChoice): Promise<SaveOutcome> {
     const document = options.document();
     if (document === undefined) return { kind: 'empty' };
@@ -175,7 +127,7 @@ export function createDocumentSaver<D>(
       const handle = await chooseSaveFile(name, format.picker);
       if (handle === null) return { kind: 'cancelled' };
       if (handle === undefined) return download(named, document, parts);
-      return writeOver(handle, document, parts);
+      return writeOver(handle, document, parts, format.id);
     }
     if (target === 'folder') return inFolder(named, document, parts);
     return download(named, document, parts);
@@ -206,7 +158,9 @@ export function createDocumentSaver<D>(
       const document = options.document();
       if (document === undefined) return { kind: 'empty' };
       const kept = file.peek();
-      if (kept?.handle) return writeOver(kept.handle, document, kept.parts);
+      if (kept?.handle) {
+        return writeOver(kept.handle, document, kept.parts, kept.format);
+      }
       if (kept?.savedId && savedDocuments) {
         const saved = await savedDocuments.update(kept.savedId, document);
         if (saved) {
@@ -233,10 +187,4 @@ export function createDocumentSaver<D>(
           })
         : { kind: 'moved', count: 0, folder: [] },
   };
-}
-
-function kept(parts: DocumentPartsKept | undefined): {
-  parts?: DocumentPartsKept;
-} {
-  return parts ? { parts } : {};
 }

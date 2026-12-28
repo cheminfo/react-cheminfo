@@ -1,7 +1,11 @@
 import type { SavedDocuments } from './createSavedDocuments.ts';
 import { nameKey } from './createSavedDocuments.ts';
 import type { DocumentFile, SaveTarget } from './documentFile.ts';
-import type { SaveChoice, SaveFormat } from './documentSaverTypes.ts';
+import type {
+  SaveChoice,
+  SaveFormat,
+  WrittenContent,
+} from './documentSaverTypes.ts';
 import { fileStem } from './folderChecks.ts';
 import type { SiteFolder } from './siteFolderTypes.ts';
 
@@ -21,6 +25,43 @@ export function formatOfName<D>(
     matching.toSorted((a, b) => b.extension.length - a.extension.length)[0] ??
     formats[0]
   );
+}
+
+/**
+ * The format a file is in: the one it was last written in, while its name
+ * still ends in that format's extension, else the one its name says. Two
+ * formats of a site may share an extension, which the name cannot tell apart.
+ * @param formats - The site's formats, the usual one first.
+ * @param name - The file name.
+ * @param id - The format the file was last written in, when it is known.
+ * @returns The format.
+ */
+export function formatOfFile<D>(
+  formats: readonly [SaveFormat<D>, ...Array<SaveFormat<D>>],
+  name: string,
+  id: string | undefined,
+): SaveFormat<D> {
+  const last =
+    id === undefined ? undefined : formats.find((format) => format.id === id);
+  return last && name.endsWith(last.extension)
+    ? last
+    : formatOfName(formats, name);
+}
+
+/**
+ * What a format wrote, split into the file's content and the note on what it
+ * left out.
+ * @param written - What the format's `write` gave.
+ * @returns The content, and the note when there is one.
+ */
+export function splitWritten(written: WrittenContent): {
+  content: Blob | string;
+  note?: string;
+} {
+  if (typeof written === 'string' || written instanceof Blob) {
+    return { content: written };
+  }
+  return written;
 }
 
 /**
@@ -130,7 +171,9 @@ export function suggestedChoice<D>(
   return {
     name: target === 'browser' ? name : fileStem(name),
     target,
-    format: kept ? formatOfName(formats, kept.name).id : formats[0].id,
+    format: kept
+      ? formatOfFile(formats, kept.name, kept.format).id
+      : formats[0].id,
     view: kept?.parts?.view ?? false,
     workspace: kept?.parts?.workspace ?? false,
   };

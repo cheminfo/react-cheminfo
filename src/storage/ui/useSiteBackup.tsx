@@ -1,6 +1,7 @@
 import { downloadBlob } from '../../download/core/downloadBlob.ts';
 import { useChromeT } from '../../i18n/ui/useT.ts';
 import type { RestoredBackup, SiteBackup } from '../core/siteBackup.ts';
+import { ARCHIVE_ACCEPT } from '../core/siteBackup.ts';
 
 import type { BackupRestore } from './useBackupRestore.tsx';
 import { useBackupRestore } from './useBackupRestore.tsx';
@@ -31,7 +32,7 @@ export function useSiteBackup(
       if (!restored) throw new Error(t('storage.notABackup'));
       return restoredSentence(restored, t);
     },
-    accept: '.zip,application/zip',
+    accept: backup.accept ?? ARCHIVE_ACCEPT,
     ...(onError ? { onError } : {}),
   });
 }

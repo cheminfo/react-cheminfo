@@ -6,6 +6,9 @@ import { findArchiveManifest } from './backupFiles.ts';
 /** The name a backup's table of contents is written under. */
 export const BACKUP_MANIFEST = 'manifest.json';
 
+// What a draft's identifier may be: the archive is a file anybody can edit.
+const DRAFT_ID = /^[\w-]{1,64}$/;
+
 /** A backup's table of contents: what each file of the archive is. */
 export interface BackupManifest {
   /** The site that wrote it. */
@@ -65,6 +68,7 @@ function manifestFrom(value: unknown): BackupManifest | undefined {
     drafts: drafts.flatMap((entry: unknown) =>
       isPlainRecord(entry) &&
       typeof entry.id === 'string' &&
+      DRAFT_ID.test(entry.id) &&
       typeof entry.path === 'string'
         ? [
             {

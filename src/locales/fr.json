@@ -1222,6 +1222,7 @@
   "saving.savedRenamed": "Enregistré sous {name} : {wanted} était déjà pris.",
   "saving.savedBrowser": "{name} enregistré dans ce navigateur.",
   "saving.downloaded": "{name} téléchargé.",
+  "saving.withNote": "{saved} {note}",
   "saving.nameInFolder": "Enregistrer dans le dossier « {folder} » de cet ordinateur",
   "saving.ask": "Demander où à chaque fois",
   "saving.askDescription": "Chaque nouveau document demande où le garder.",

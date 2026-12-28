@@ -52,6 +52,13 @@ export interface DocumentFile<D> {
    * @default undefined — the data alone
    */
   parts?: DocumentPartsKept;
+  /**
+   * The format the file was last written in, kept only where its name does not
+   * tell it: two formats of a site may share an extension, such as a PDF and
+   * a PDF split by page, and Save writes the one the file already is.
+   * @default undefined — the name tells
+   */
+  format?: string;
   /** The document as it was last saved. */
   saved: D;
 }

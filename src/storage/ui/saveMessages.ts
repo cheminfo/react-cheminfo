@@ -29,20 +29,23 @@ export function saveMessage(
     return { text, intent: 'danger' };
   }
   if (outcome.kind !== 'saved') return undefined;
+  const saved = savedSentence(outcome, t);
+  const { note } = outcome;
+  return {
+    text: note === undefined ? saved : t('saving.withNote', { saved, note }),
+    intent: 'success',
+  };
+}
+
+function savedSentence(
+  outcome: Extract<SaveOutcome, { kind: 'saved' }>,
+  t: (key: string, values?: Record<string, string>) => string,
+): string {
   const { name, wanted, target } = outcome;
-  if (wanted !== undefined) {
-    return {
-      text: t('saving.savedRenamed', { name, wanted }),
-      intent: 'success',
-    };
-  }
-  if (target === 'browser') {
-    return { text: t('saving.savedBrowser', { name }), intent: 'success' };
-  }
-  if (target === 'download') {
-    return { text: t('saving.downloaded', { name }), intent: 'success' };
-  }
-  return { text: t('saving.saved', { name }), intent: 'success' };
+  if (wanted !== undefined) return t('saving.savedRenamed', { name, wanted });
+  if (target === 'browser') return t('saving.savedBrowser', { name });
+  if (target === 'download') return t('saving.downloaded', { name });
+  return t('saving.saved', { name });
 }
 
 /**

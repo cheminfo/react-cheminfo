@@ -54,6 +54,8 @@ export interface DocumentSaverControls {
 interface Asking {
   initial: SaveChoice;
   first: boolean;
+  /** The formats the dialog offers: those available when it opened. */
+  offered: ReadonlySet<string>;
   folderName?: string;
 }
 
@@ -77,7 +79,8 @@ export function useDocumentSaver<D>(
   const inPlace = useSaveInPlace(saver, notify);
 
   function ask(first: boolean): void {
-    setAsking({ initial: saver.suggestion(), first });
+    const initial = saver.suggestion();
+    setAsking({ initial, first, offered: offeredFormats(saver, initial) });
     void saver.folder.current().then((folder) => {
       if (!folder) return;
       setAsking((open) => open && { ...open, folderName: folder.name });
@@ -117,10 +120,7 @@ export function useDocumentSaver<D>(
         onClose={() => {
           setAsking(null);
         }}
-        formats={[
-          dialogFormat(saver.formats[0], t),
-          ...saver.formats.slice(1).map((format) => dialogFormat(format, t)),
-        ]}
+        formats={dialogFormats(saver, asking?.offered, t)}
         initial={
           asking?.initial ?? {
             name: '',
@@ -146,6 +146,42 @@ export function useDocumentSaver<D>(
     </>
   );
   return { save, saveAs, dialog };
+}
+
+// The usual format and the one the file is in are always offered; the others
+// when they say they can be written now.
+function offeredFormats<D>(
+  saver: DocumentSaver<D>,
+  initial: SaveChoice,
+): ReadonlySet<string> {
+  const offered = new Set<string>();
+  for (const [index, format] of saver.formats.entries()) {
+    if (
+      index === 0 ||
+      format.id === initial.format ||
+      format.available?.() !== false
+    ) {
+      offered.add(format.id);
+    }
+  }
+  return offered;
+}
+
+function dialogFormats<D>(
+  saver: DocumentSaver<D>,
+  offered: ReadonlySet<string> | undefined,
+  t: (key: string) => string,
+): [DocumentFormat, ...DocumentFormat[]] {
+  const [usual, ...others] = saver.formats;
+  const formats: [DocumentFormat, ...DocumentFormat[]] = [
+    dialogFormat(usual, t),
+  ];
+  for (const format of others) {
+    if (offered === undefined || offered.has(format.id)) {
+      formats.push(dialogFormat(format, t));
+    }
+  }
+  return formats;
 }
 
 function dialogFormat(

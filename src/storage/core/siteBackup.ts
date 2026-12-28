@@ -1,4 +1,10 @@
-import { readArchive } from './archiveFiles.ts';
+import { isArchive, readArchive } from './archiveFiles.ts';
+import type { BackupDrafts } from './backupDraftsRestore.ts';
+import {
+  loneDraft,
+  restoreDrafts,
+  strayDrafts,
+} from './backupDraftsRestore.ts';
 import type { BackupEntryCodec } from './backupEntries.ts';
 import {
   JSON_ENTRIES,
@@ -9,19 +15,10 @@ import type { ArchiveEntry } from './backupFiles.ts';
 import { backupFileName, filesByPath, writeArchive } from './backupFiles.ts';
 import type { BackupManifest } from './backupManifest.ts';
 import { BACKUP_MANIFEST, readBackupManifest } from './backupManifest.ts';
-import type { Draft, DraftStore } from './createDraftStore.ts';
+import type { Draft } from './createDraftStore.ts';
 import type { SavedDocument, SavedDocuments } from './createSavedDocuments.ts';
-import type { DraftSession } from './draftSessionTypes.ts';
 
-/** The drafts a site keeps several of, for a backup to carry. */
-export interface BackupDrafts<D> {
-  /** Where they are kept. */
-  store: DraftStore<D>;
-  /** The session keeping the one on screen. */
-  session: DraftSession;
-  /** The draft on screen, or null. */
-  current: () => string | null;
-}
+export type { BackupDrafts } from './backupDraftsRestore.ts';
 
 /** What a site backs up. */
 export interface SiteBackupOptions<D> {
@@ -69,7 +66,28 @@ export interface SiteBackup {
   read: (file: Blob) => Promise<RestoredBackup | undefined>;
   /** The name the archive is downloaded under, dated today. */
   fileName: () => string;
+  /**
+   * What the Restore file picker accepts: the archive, and a lone file of the
+   * site's own format when its entries are loose.
+   * @default '.zip,application/zip'
+   */
+  accept?: string;
 }
+
+/** What the Restore file picker accepts for a ZIP archive. */
+export const ARCHIVE_ACCEPT = '.zip,application/zip';
+
+// An archive with no table of contents, which only a loose codec reads.
+const NO_MANIFEST: { manifest: BackupManifest; folder: string } = {
+  manifest: {
+    generator: '',
+    version: 1,
+    exportedAt: 0,
+    documents: [],
+    drafts: [],
+  },
+  folder: '',
+};
 
 /**
  * Everything a site keeps in this browser — the documents saved under a name
@@ -84,7 +102,7 @@ export interface SiteBackup {
 export function createSiteBackup<D>(options: SiteBackupOptions<D>): SiteBackup {
   const { stem, generator, documents, drafts, entries: own } = options;
   const codec = own ?? (JSON_ENTRIES as BackupEntryCodec<D>);
-  const { extension } = codec;
+  const { extension, loose = false } = codec;
   return {
     write: async () => {
       if (drafts) await drafts.session.flush();
@@ -142,10 +160,17 @@ export function createSiteBackup<D>(options: SiteBackupOptions<D>): SiteBackup {
       return writeArchive(entries);
     },
     read: async (file) => {
+      if (drafts && loose && !(await isArchive(file))) {
+        const alone = await loneDraft(codec, file);
+        return {
+          documents: 0,
+          ...(await restoreDrafts(drafts, alone ? [alone] : [])),
+        };
+      }
       const files = await readArchive(file);
       const contents = await readBackupManifest(files);
-      if (!contents) return undefined;
-      const { manifest, folder } = contents;
+      if (!contents && !(drafts && loose)) return undefined;
+      const { manifest, folder } = contents ?? NO_MANIFEST;
       const byPath = filesByPath(files);
       const entriesAt = (paths: ReadonlyArray<{ path: string }>) => {
         const reading: Array<Promise<D | undefined>> = [];
@@ -166,7 +191,7 @@ export function createSiteBackup<D>(options: SiteBackupOptions<D>): SiteBackup {
         drafts: 0,
         copies: 0,
       };
-      if (!drafts || manifest.drafts.length === 0) return result;
+      if (!drafts || (manifest.drafts.length === 0 && !loose)) return result;
       const read = await entriesAt(manifest.drafts);
       const incoming: Array<Draft<D>> = [];
       for (const [index, entry] of manifest.drafts.entries()) {
@@ -181,34 +206,17 @@ export function createSiteBackup<D>(options: SiteBackupOptions<D>): SiteBackup {
           ...(entry.name ? { file: { name: entry.name, modified: true } } : {}),
         });
       }
+      if (loose) {
+        const listed = new Set<string>();
+        for (const { path } of [...manifest.documents, ...manifest.drafts]) {
+          listed.add(folder + path);
+        }
+        incoming.push(...(await strayDrafts(codec, files, listed)));
+      }
       return { ...result, ...(await restoreDrafts(drafts, incoming)) };
     },
     fileName: () => backupFileName(stem, 'zip'),
+    accept:
+      drafts && loose ? `${ARCHIVE_ACCEPT},.${extension}` : ARCHIVE_ACCEPT,
   };
-}
-
-async function restoreDrafts<D>(
-  drafts: BackupDrafts<D>,
-  incoming: Array<Draft<D>>,
-): Promise<{ drafts: number; copies: number }> {
-  const { store, session } = drafts;
-  if (incoming.length === 0) return { drafts: 0, copies: 0 };
-  const elsewhere = await session.heldElsewhere();
-  const current = drafts.current();
-  let copies = 0;
-  const restored = incoming.map((draft) => {
-    if (!elsewhere.has(draft.id)) return draft;
-    copies++;
-    return { ...draft, id: crypto.randomUUID() };
-  });
-  const replacesCurrent =
-    current !== null && restored.some((draft) => draft.id === current);
-  if (replacesCurrent) session.discardPending();
-  else await session.flush();
-  await store.putMany(restored);
-  session.changed();
-  if (replacesCurrent && current !== null) {
-    await session.open(current, { force: true });
-  }
-  return { drafts: restored.length, copies };
 }
