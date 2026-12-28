@@ -70,12 +70,28 @@ function makeSaver(inBrowser = false): DocumentSaver<string> {
 }
 
 function Page(props: { saver: DocumentSaver<string> }): ReactElement {
-  const { dialog } = useDocumentSaver(props.saver, {
+  const { dialog, saveTo } = useDocumentSaver(props.saver, {
     notify: (text) => {
       said.push(text);
     },
   });
-  return dialog;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          saveTo({
+            ...props.saver.suggestion(),
+            name: 'plant',
+            target: 'download',
+          });
+        }}
+      >
+        Save the plant
+      </button>
+      {dialog}
+    </>
+  );
 }
 
 beforeEach(() => {
@@ -175,4 +191,21 @@ test('in Chrome, a file and a folder are offered and no browser is recommended',
     'Download a copy each timeEvery Save adds a new file to your downloads.',
   ]);
   expect(document.querySelector('.save-document-dialog__note')).toBeNull();
+});
+
+test('a button that saves in one format asks nothing, and says what it did', async () => {
+  act(() => {
+    root.render(<Page saver={makeSaver()} />);
+  });
+
+  await act(async () => {
+    document.querySelector('button')?.click();
+    await Promise.resolve();
+  });
+
+  expect(document.querySelector('.save-document-dialog')).toBeNull();
+  expect(
+    vi.mocked(downloadBlob).mock.calls.map((call) => call[1]),
+  ).toStrictEqual(['plant.write.html']);
+  expect(said).toStrictEqual(['Downloaded plant.write.html.']);
 });

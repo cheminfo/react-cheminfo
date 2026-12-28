@@ -3,7 +3,9 @@ import { useEffect, useRef } from 'react';
 /**
  * Save with Ctrl+S, or ⌘S on a Mac, and Save as with Shift added, as on every
  * site of the family: the browser's own "save the page as HTML" is never what
- * a reader of a tool wants, so the keys save what the site saves instead.
+ * a reader of a tool wants, so the keys save what the site saves instead. The
+ * keys are heard before the page hears them, so a text box that keeps the keys
+ * it is given — a caption being typed — hands none of these to the browser.
  * @param save - Saves the page's figure under a name chosen for it; nothing
  * happens while it is `null`, and the browser keeps the key.
  * @param saveAs - Asks how to save it: its name, and whether as the site's
@@ -27,9 +29,9 @@ export function useSaveShortcut(
       event.preventDefault();
       run();
     };
-    globalThis.addEventListener('keydown', onKey);
+    globalThis.addEventListener('keydown', onKey, true);
     return () => {
-      globalThis.removeEventListener('keydown', onKey);
+      globalThis.removeEventListener('keydown', onKey, true);
     };
   }, []);
 }

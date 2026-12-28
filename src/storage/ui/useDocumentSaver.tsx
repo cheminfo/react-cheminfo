@@ -47,6 +47,13 @@ export interface DocumentSaverControls {
   save: () => void;
   /** Save as: the name, the place and the format, every time. */
   saveAs: () => void;
+  /**
+   * Save as a choice says, asking nothing, and say what happened: the button
+   * that writes one format, such as a plant as DEXPI. Call it from its click,
+   * so the browser still opens its picker.
+   * @param choice - The name, the place and the format.
+   */
+  saveTo: (choice: SaveChoice) => void;
   /** The dialog, to render beside the page. */
   dialog: ReactElement;
 }
@@ -108,6 +115,10 @@ export function useDocumentSaver<D>(
     ask(false);
   }
 
+  function saveTo(choice: SaveChoice): void {
+    void saver.saveTo(choice).then(report);
+  }
+
   useSaveShortcut(shortcut ? save : null, shortcut ? saveAs : null);
 
   const holdsParts = saver.formats.some((format) => format.holdsParts);
@@ -138,14 +149,12 @@ export function useDocumentSaver<D>(
         onSave={(choice) => {
           setAsking(null);
           // Called in the click itself, so the browser still opens its picker.
-          void saver
-            .saveTo({ ...choice, target: choice.target ?? 'download' })
-            .then(report);
+          saveTo({ ...choice, target: choice.target ?? 'download' });
         }}
       />
     </>
   );
-  return { save, saveAs, dialog };
+  return { save, saveAs, saveTo, dialog };
 }
 
 // The usual format and the one the file is in are always offered; the others

@@ -92,3 +92,26 @@ test('Shift with Ctrl+S or ⌘S asks how to save, when the site asks', () => {
   expect(control.defaultPrevented).toBe(true);
   expect(command.defaultPrevented).toBe(true);
 });
+
+test('a text box that keeps the keys it is given does not hand Ctrl+S to the browser', () => {
+  let saves = 0;
+  act(() => {
+    root.render(<Saving save={() => saves++} />);
+  });
+  const box = document.createElement('div');
+  box.addEventListener('keydown', (event) => {
+    event.stopPropagation();
+  });
+  container.append(box);
+
+  const event = new KeyboardEvent('keydown', {
+    key: 's',
+    ctrlKey: true,
+    bubbles: true,
+    cancelable: true,
+  });
+  box.dispatchEvent(event);
+
+  expect(saves).toBe(1);
+  expect(event.defaultPrevented).toBe(true);
+});
