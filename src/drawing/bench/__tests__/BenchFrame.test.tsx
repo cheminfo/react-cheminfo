@@ -224,6 +224,24 @@ test('the drawing is handed to its ref, so a drag reads the pointer in its point
   expect(svgRef.current).toBe(element('.bench-figure__svg'));
 });
 
+test('a callback ref is given the drawing too, and let go of it when the frame goes', () => {
+  const given: Array<SVGSVGElement | null> = [];
+  mount({
+    svgRef: (node) => {
+      given.push(node);
+    },
+  });
+
+  expect(given).toStrictEqual([element('.bench-figure__svg')]);
+
+  act(() => {
+    root.unmount();
+  });
+
+  expect(given).toHaveLength(2);
+  expect(given[1]).toBeNull();
+});
+
 test('a press is heard by the capture first, then by the bench; a move over it is a hover', () => {
   const heard: string[] = [];
   mount({

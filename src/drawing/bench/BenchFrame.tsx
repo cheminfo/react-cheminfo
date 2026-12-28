@@ -10,7 +10,7 @@
  * `bench-figure__marks` and `bench-figure__preview`.
  */
 
-import type { PointerEvent, ReactElement, ReactNode, RefObject } from 'react';
+import type { PointerEvent, ReactElement, ReactNode, Ref } from 'react';
 import { useRef } from 'react';
 
 import type { ElementSize } from '../../hooks/ui/useResizeObserver.ts';
@@ -45,8 +45,11 @@ export interface BenchFrameProps {
   onSize: (size: ElementSize) => void;
   /** Where the view moves to, as the wheel or a drag moves it. */
   onCamera: (camera: Camera) => void;
-  /** The drawing, so a drag reads the pointer in its points. */
-  svgRef: RefObject<SVGSVGElement | null>;
+  /**
+   * The drawing, so a drag reads the pointer in its points: a ref object or a
+   * callback ref.
+   */
+  svgRef: Ref<SVGSVGElement>;
   /** What the drawing is called to a screen reader. */
   label: string;
   /** The bench itself pressed, or anything the tool in hand takes. */
